@@ -22,7 +22,7 @@ const ROOM = {
   panels:[[510,'curtain'],[847,'curtain'],[1150,'sound'],[1430,'curtain']],
   props:[[492,'prop_stage_light',50],[652,'set_roadcase',68],[899,'prop_microphone',50],[1070,'prop_stage_light',66],[1350,'prop_speaker',49]]},
  teen: {wall:'#997886', trim:'#b28c9b', floor:'#7e697e', material:'carpet',
-  panels:[[490,'window'],[840,'panel'],[1210,'door'],[1440,'panel']],
+  panels:[[490,'drawers'],[840,'panel'],[1210,'door'],[1440,'panel']],
   props:[[453,'set_pillow',82],[690,'prop_laundry',65],[881,'prop_bookshelf',85],[1130,'set_plant',39],[1340,'prop_laundry',53]]},
  park: {wall:'#83b5bd', trim:'#6a8359', floor:'#829158', material:'grass',
   panels:[[530,'trees'],[1020,'pitch'],[1470,'trees'],[1720,'pitch']],
@@ -96,7 +96,6 @@ function framePiece(g,x,y,w,h,{source='scenery_house',sx=53,sy=36,sw=100,sh=127}
 }
 function windowView(g,x,y,w,h,room) {
  let config={source:'scenery_lounge',sx:393,sy:23,sw:99,sh:151};
- if(room===ROOM.teen) config={source:'scenery_teen',sx:326,sy:28,sw:124,sh:115};
  if(room.material==='wood') config={source:'scenery_house',sx:101,sy:23,sw:113,sh:102};
  framePiece(g,x,y,w,h,config);
 }
@@ -226,6 +225,23 @@ function backdropPanel(g,x,kind,room,index) {
    area(g,'#382d40',x+i*38,y,34,143);
    for(let j=0;j<8;j++) area(g,j%2?'#56435a':'#665066',x+i*38+j*4+1,y+3,2,135);
   }
+  return;
+ }
+ if(kind==='drawers'){
+  area(g,'#463342',x+6,145,175,70);
+  area(g,'#997286',x+10,150,164,57);
+  area(g,'#d5a7a2',x,143,187,7);
+  for(let j=0;j<3;j++){
+   const dy=151+j*18;
+   area(g,'#bd94a0',x+15,dy,155,14);
+   area(g,'#795e72',x+15,dy+13,155,1);
+   for(const dx of [36,137]) {
+    area(g,'#6b4e63',x+dx,dy+6,10,3);
+    area(g,'#dbb4a7',x+dx+1,dy+6,8,1);
+   }
+  }
+  scenerySprite(g,'set_plant',x+158,143,34);
+  scenerySprite(g,'set_books',x+62,143,27);
   return;
  }
  if(kind==='laundry'){

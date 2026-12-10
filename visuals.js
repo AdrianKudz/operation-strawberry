@@ -7,9 +7,10 @@ const SURFACES={
  keyboard:['prop_keyboard',.06,1], brick:['prop_bricks',.16,.92],
  controller:['set_roadcase',.10,1], ball:['prop_exercise_ball',.05,.64],
  weight:['prop_weights',.17,.97], stagebox:['set_roadcase',.10,1], log:['set_log',.15,1],
- laundry:['prop_laundry',.23,.78], speaker:['prop_speaker',.03,.39],
+ laundry:['prop_laundry',.32,.78], speaker:['prop_speaker',.03,.39],
  treadmill:['prop_treadmill',.77,.95]
 };
+const STACKABLE=new Set(['box','crate','junk','stagebox','controller']);
 const POSES={
  Adrian:'calculator', Bob:'remote', Brendan:'keyboard', Dave:'brick', Dev:'sweets',
  George:'mic', Grandma:'iron', Mali:'phone', Paul:'tool'
@@ -76,6 +77,19 @@ function ramp(q,x) {
 function platform(q){
  const x=q.x-renderCam, cx=x+q.artOffset, y=topOf(q,q.x+q.w/2);
  if(q.slope){ramp(q,x);return;}
+ if(q.kind==='shelf'&&q.behavior==='oneway'){
+  const alloy=world.theme==='bike';
+  rect(x,y+3,q.w,6,alloy?'#544b56':'#584034');
+  rect(x,y,q.w,3,alloy?'#c4a7a1':'#c89768');
+  for(const at of [x+7,x+q.w-13]){
+   line(at,y+5,at+8,y+20,alloy?'#7b737b':'#7b5151',4);
+   rect(at-1,y+5,3,3,'#d4ad83');
+  }
+  if(alloy){
+   for(const at of [x+7,x+q.w-8]) rect(at,y+12,4,FLOOR-y-12,'#73636b');
+  }
+  return;
+ }
  if(q.behavior==='bridge'&&!gate.done) return;
  if(!q.key) return;
  if(q.behavior==='splash'){
@@ -112,6 +126,18 @@ function platform(q){
    rect(x+dx,y+1,5,2,'#ffda80');
    rect(x+dx,y+10,5,rise-10,'#815570');
    for(let dy=13;dy<rise-5;dy+=9) rect(x+dx+1,y+dy,3,2,'#d699a3');
+  }
+ } else if(STACKABLE.has(q.kind)&&!q.floating){
+  const depth=FLOOR-y;
+  const maxWidth=(depth+1)/(1-q.anchor)*image.naturalWidth/image.naturalHeight;
+  const n=Math.max(1,Math.ceil(width/maxWidth));
+  const cell=(width-(n-1)*1)/n;
+  const h=cell*image.naturalHeight/image.naturalWidth;
+  for(let i=0;i<n;i++){
+   const left=cx-width/2+i*(cell+1);
+   const bottom=y+h*(1-q.anchor);
+   if(bottom<FLOOR-3) rect(left+3,bottom,cell-6,FLOOR-bottom,'#584451');
+   paintArt(q.key,left,y-h*q.anchor,cell,h);
   }
  } else {
   const top=y-height*q.anchor, drawH=height*compression, drawW=width*compression;
