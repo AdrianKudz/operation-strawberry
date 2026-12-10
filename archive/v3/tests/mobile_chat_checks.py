@@ -2,6 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json
 R=Path(__file__).resolve().parents[1]
+(R/'screenshots').mkdir(exist_ok=True)
 s=(R/'mobile_chat.html').read_text().replace('/*__TEST__*/',"window.__mobileTest={state:()=>({state,idx,x,y,ground,done,gate,dance,hp,phase,dialog:dialog.length,count,treats,damage,ball,blocks,haz}),step:()=>update(1/60),act:action,next:next,move:k=>{keys.clear();if(k)keys.add(k)},audio:()=>ac?.state};")
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox']);page=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=2);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(s);page.wait_for_timeout(100);page.screenshot(path=str(R/'screenshots/chat_menu.png'));page.click('#js-start');page.wait_for_timeout(250);assert page.evaluate('window.__mobileTest.audio()')=='running';

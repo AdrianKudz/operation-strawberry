@@ -1,7 +1,40 @@
+"""Build the standalone Canvas game. Test output is opt-in and separate."""
+from argparse import ArgumentParser
+import base64
+import json
 from pathlib import Path
-import base64,json
-root=Path(__file__).parent
-art={p.stem:'data:image/png;base64,'+base64.b64encode(p.read_bytes()).decode() for p in sorted((root/'assets').glob('*.png')) if not p.stem.startswith('app_icon_')}
-html=(root/'index.template.html').read_text().replace('/*__ART__*/','const ART='+json.dumps(art,separators=(',',':'))+';').replace('/*__LEVELS__*/',(root/'levels.js').read_text()).replace('/*__AUDIO__*/','const SCORE='+ (root/'audio_score.json').read_text()+';\n'+(root/'audio.js').read_text()).replace('/*__GAME__*/',(root/'game.js').read_text())
-(root/'index.html').write_text(html)
-print('Built',root/'index.html',len(html),'characters')
+
+
+ROOT = Path(__file__).resolve().parent
+
+
+def build(output, *, test=False):
+    assets = {
+        image.stem: 'data:image/png;base64,' + base64.b64encode(image.read_bytes()).decode()
+        for image in sorted((ROOT / 'assets').glob('*.png'))
+        if not image.stem.startswith('app_icon_')
+    }
+    game = (ROOT / 'game.js').read_text(encoding='utf-8')
+    hook = (ROOT / 'tests/game_hook.js').read_text(encoding='utf-8') if test else ''
+    parts = {
+        'ART': 'const ART=' + json.dumps(assets, separators=(',', ':')) + ';',
+        'LEVELS': (ROOT / 'levels.js').read_text(encoding='utf-8'),
+        'AUDIO': 'const SCORE=' + (ROOT / 'audio_score.json').read_text(encoding='utf-8')
+        + ';\n' + (ROOT / 'audio.js').read_text(encoding='utf-8'),
+        'GAME': game.replace('/*__TEST__*/', hook),
+    }
+    html = (ROOT / 'index.template.html').read_text(encoding='utf-8')
+    for name, source in parts.items():
+        html = html.replace(f'/*__{name}__*/', source)
+    output.write_text(html, encoding='utf-8')
+    print(f'Built {output} ({output.stat().st_size:,} bytes)')
+
+
+if __name__ == '__main__':
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--test-output', type=Path, help='Build with test tools in a separate HTML file')
+    args = parser.parse_args()
+    output = args.test_output or ROOT / 'index.html'
+    if args.test_output and output.resolve().name == 'index.html':
+        parser.error('Give test output a filename other than index.html')
+    build(output, test=bool(args.test_output))

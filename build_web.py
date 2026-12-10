@@ -1,6 +1,6 @@
 """Build a public-safe static staging folder. Does not publish or upload anything."""
 from pathlib import Path
-import hashlib, json, shutil, subprocess, sys, re
+import hashlib, json, shutil, subprocess, sys
 r=Path(__file__).resolve().parent
 subprocess.run([sys.executable,str(r/'build.py')],check=True)
 d=r/'dist'; d.mkdir(exist_ok=True)
@@ -9,8 +9,7 @@ for p in d.iterdir():
  if p.name not in allowed: raise SystemExit(f'Unexpected file in dist: {p.name}; inspect manually before deploying.')
 for n in (192,512):shutil.copy2(r/'assets'/f'app_icon_{n}.png',d/f'icon-{n}.png')
 html=(r/'index.html').read_text()
-html=re.sub(r"(?m)^if\(new URLSearchParams\(location.search\).has\('test'\)\)window\.__test=.*$", '',html)
-assert 'window.__test=' not in html, 'Test hook leaked into release staging'
+assert 'window.__test' not in html, 'Test hook leaked into release staging'
 html=html.replace('</head>','<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"></head>')
 # No cache of private content by default. Opt-in offline mode only after privacy approval.
 html=html.replace('</body>','<script>if("serviceWorker" in navigator && location.protocol === "https:" && new URLSearchParams(location.search).get("offline")==="1"){navigator.serviceWorker.register("./sw.js").catch(console.warn);}</script></body>')
