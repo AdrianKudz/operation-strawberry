@@ -1,0 +1,2 @@
+# Browser-only Codex import
+This archive contains the V3.1 source, generated artwork, design references, soundtrack and tests. The original private-reference photographs and regenerable dist folder are excluded. The existing index.html is retained as a baseline. Extract into the repository root, preserving paths; do not overwrite unrelated files. Run python build.py and optionally python build_web.py. Read AGENTS.md and approved project documentation before making further changes. Do not publish publicly.

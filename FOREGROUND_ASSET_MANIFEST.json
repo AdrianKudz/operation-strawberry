@@ -1,0 +1,338 @@
+{
+  "sofa": {
+    "file": "prop_sofa.png",
+    "size": [
+      192,
+      114
+    ],
+    "source_crop": [
+      10,
+      100,
+      306,
+      275
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "table": {
+    "file": "prop_table.png",
+    "size": [
+      174,
+      192
+    ],
+    "source_crop": [
+      327,
+      54,
+      527,
+      275
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "chair": {
+    "file": "prop_chair.png",
+    "size": [
+      138,
+      192
+    ],
+    "source_crop": [
+      568,
+      58,
+      727,
+      279
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "tv_cabinet": {
+    "file": "prop_tv_cabinet.png",
+    "size": [
+      192,
+      154
+    ],
+    "source_crop": [
+      776,
+      64,
+      1039,
+      275
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "bookshelf": {
+    "file": "prop_bookshelf.png",
+    "size": [
+      140,
+      192
+    ],
+    "source_crop": [
+      1081,
+      30,
+      1260,
+      276
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "fan": {
+    "file": "prop_fan.png",
+    "size": [
+      96,
+      192
+    ],
+    "source_crop": [
+      1358,
+      51,
+      1471,
+      276
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "ironing_board": {
+    "file": "prop_ironing_board.png",
+    "size": [
+      192,
+      168
+    ],
+    "source_crop": [
+      30,
+      310,
+      273,
+      522
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "laundry": {
+    "file": "prop_laundry.png",
+    "size": [
+      184,
+      163
+    ],
+    "source_crop": [
+      303,
+      351,
+      487,
+      514
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "toolbox": {
+    "file": "prop_toolbox.png",
+    "size": [
+      191,
+      149
+    ],
+    "source_crop": [
+      519,
+      359,
+      710,
+      508
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "vacuum": {
+    "file": "prop_vacuum.png",
+    "size": [
+      184,
+      192
+    ],
+    "source_crop": [
+      731,
+      302,
+      937,
+      517
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "transit": {
+    "file": "prop_transit.png",
+    "size": [
+      192,
+      112
+    ],
+    "source_crop": [
+      958,
+      343,
+      1240,
+      508
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "lexus": {
+    "file": "prop_lexus.png",
+    "size": [
+      192,
+      88
+    ],
+    "source_crop": [
+      1261,
+      379,
+      1527,
+      501
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "yamaha": {
+    "file": "prop_yamaha.png",
+    "size": [
+      192,
+      136
+    ],
+    "source_crop": [
+      14,
+      568,
+      273,
+      752
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "speaker": {
+    "file": "prop_speaker.png",
+    "size": [
+      118,
+      172
+    ],
+    "source_crop": [
+      312,
+      580,
+      430,
+      752
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "keyboard": {
+    "file": "prop_keyboard.png",
+    "size": [
+      192,
+      71
+    ],
+    "source_crop": [
+      461,
+      627,
+      735,
+      728
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "microphone": {
+    "file": "prop_microphone.png",
+    "size": [
+      119,
+      192
+    ],
+    "source_crop": [
+      770,
+      558,
+      896,
+      762
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "bricks": {
+    "file": "prop_bricks.png",
+    "size": [
+      192,
+      115
+    ],
+    "source_crop": [
+      935,
+      604,
+      1173,
+      747
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "bridge": {
+    "file": "prop_bridge.png",
+    "size": [
+      192,
+      102
+    ],
+    "source_crop": [
+      1192,
+      573,
+      1526,
+      751
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "treadmill": {
+    "file": "prop_treadmill.png",
+    "size": [
+      192,
+      165
+    ],
+    "source_crop": [
+      16,
+      792,
+      263,
+      1004
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "exercise_ball": {
+    "file": "prop_exercise_ball.png",
+    "size": [
+      175,
+      180
+    ],
+    "source_crop": [
+      320,
+      821,
+      495,
+      1001
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "weights": {
+    "file": "prop_weights.png",
+    "size": [
+      192,
+      125
+    ],
+    "source_crop": [
+      530,
+      841,
+      759,
+      990
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "stage_light": {
+    "file": "prop_stage_light.png",
+    "size": [
+      160,
+      180
+    ],
+    "source_crop": [
+      812,
+      813,
+      972,
+      993
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "football": {
+    "file": "prop_football.png",
+    "size": [
+      153,
+      154
+    ],
+    "source_crop": [
+      1047,
+      832,
+      1200,
+      986
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  },
+  "strawberry": {
+    "file": "prop_strawberry.png",
+    "size": [
+      188,
+      192
+    ],
+    "source_crop": [
+      1285,
+      806,
+      1474,
+      999
+    ],
+    "status": "transparent foreground artwork; check collision anchor before resizing"
+  }
+}
