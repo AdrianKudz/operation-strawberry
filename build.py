@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parent
 def build(output, *, test=False):
     assets = {
         image.stem: 'data:image/png;base64,' + base64.b64encode(image.read_bytes()).decode()
-        for image in sorted((ROOT / 'assets').glob('*.png'))
+        for image in (sorted((ROOT / 'assets').glob('*.png'))
+                      + sorted((ROOT / 'assets' / 'polish').glob('*.png')))
         if not image.stem.startswith('app_icon_')
     }
     game = (ROOT / 'game.js').read_text(encoding='utf-8')
@@ -21,6 +22,8 @@ def build(output, *, test=False):
         'LEVELS': (ROOT / 'levels.js').read_text(encoding='utf-8'),
         'AUDIO': 'const SCORE=' + (ROOT / 'audio_score.json').read_text(encoding='utf-8')
         + ';\n' + (ROOT / 'audio.js').read_text(encoding='utf-8'),
+        'VISUALS': '\n'.join((ROOT / name).read_text(encoding='utf-8')
+                             for name in ('scenery.js','visuals.js')),
         'GAME': game.replace('/*__TEST__*/', hook),
     }
     html = (ROOT / 'index.template.html').read_text(encoding='utf-8')

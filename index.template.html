@@ -106,6 +106,41 @@ canvas:focus-visible{outline-offset:-3px}
  .layer{padding:8px}
 }
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+/* The title artwork remains visible above a small, readable action panel. */
+#menu{align-items:flex-end;background:linear-gradient(0deg,#211a2bd9,transparent 56%);padding:clamp(7px,1.65vw,21px)}
+.menuPanel{display:block;width:min(95%,730px);max-width:none;padding:clamp(9px,1.45vw,17px);background:#382a3bee}
+.menuPanel .small{margin:5px 0 0}
+.menuPanel .actions{justify-content:center}
+.menuPanel .tagline{text-align:center;margin:0 0 7px;color:#ffeac6;font-family:Georgia,serif;font-size:clamp(13px,1.55vw,19px)}
+.visuallyHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.keysHelp{margin:5px 0 0;text-align:center;color:#f3dcc3;font-size:clamp(11px,1.22vw,14px);line-height:1.45}
+.keysHelp kbd{color:#ffdfa8;font:inherit;font-weight:700}
+#paused .keysHelp{text-align:left;font-size:11px}
+.audioStatus{margin:1px 0;color:#f3dcc3;font-size:11px;text-align:center}
+.audioStatus:empty{display:none}
+#pauseAudioCheck{justify-self:start;min-height:32px;padding:3px 9px}
+.guide{position:absolute;left:50%;transform:translateX(-50%);top:43%;z-index:2;max-width:90%;width:max-content;
+ padding:4px 8px;color:#fff1cb;text-align:center;background:#3c2b3be8;border:1px solid #d5a670;border-radius:5px;
+ font-size:clamp(11px,1.6vw,14px);pointer-events:none}
+.zoomMeter{--ready:100%;width:42px;height:4px;margin-left:5px;display:inline-block;vertical-align:middle;
+ background:linear-gradient(to right,#f2cc86 var(--ready),#725469 var(--ready));border-radius:3px}
+.hud #zoomMeter{padding:0;border:0;background:linear-gradient(to right,#f2cc86 var(--ready),#725469 var(--ready))}
+@media (any-pointer:coarse),(hover:none){
+ .menuPanel .keysHelp,#paused .keysHelp{display:none}
+}
+@media (orientation:portrait){
+ .scene:has(#menu:not([hidden])){min-height:0}
+ .scene:has(#menu:not([hidden])) canvas{position:static;height:auto;object-fit:contain}
+ .scene #menu{position:relative;background:#33273a;overflow:visible}
+ .scene #paused{position:relative;min-height:354px;overflow:visible}
+ .menuPanel{width:100%}
+ .menuPanel .landscapeHint{text-align:center}
+ .zoomLabel{display:none!important}
+ .guide{top:35%}
+}
+@media (orientation:landscape) and (max-height:440px) {
+ .stage:has(#paused:not([hidden])){width:min(100%,calc((100dvh - 23px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),1280px)}
+}
 </style>
 </head>
 <body>
@@ -114,28 +149,27 @@ canvas:focus-visible{outline-offset:-3px}
   <canvas id="game" tabindex="-1" aria-label="Side-scrolling game"></canvas>
   <div id="menu" class="layer">
    <div class="panel menuPanel">
-    <div>
-     <h1>Jake the Dog</h1>
-     <h2>🍓 Operation Strawberry</h2>
-     <p>Small dog. Big ego. Missing strawberry.</p>
-     <div class="actions">
-      <button class="primary" id="start">New game</button>
-      <button id="continue" hidden>Continue</button>
-      <button id="mute">Sound on</button>
-     </div>
-     <p class="small keyboardHint">← → Move · Space Jump · E Bark · Shift Zoomies</p>
-     <p class="small landscapeHint">Turn sideways for a larger view.</p>
-     <p class="small" id="storageStatus" role="status" hidden>Browser storage is unavailable. Continue works until you close this page.</p>
+    <h1 class="visuallyHidden">Jake the Dog: Operation Strawberry</h1>
+    <p class="tagline">Small dog. Big ego. Missing strawberry.</p>
+    <div class="actions">
+     <button class="primary" id="start">New game</button>
+     <button id="continue" hidden>Continue</button>
+     <button id="mute">Sound on</button>
+     <button id="audioCheck">Test sound</button>
     </div>
-    <img id="menuJake" alt="Jake pixel art portrait">
+    <p class="keysHelp"><kbd>A / ←</kbd> and <kbd>D / →</kbd> Move · <kbd>W / ↑ / Space</kbd> Jump · <kbd>E</kbd> Bark · <kbd>Shift</kbd> Zoomies · <kbd>Esc</kbd> Pause · <kbd>Enter</kbd> Dialogue</p>
+    <p class="small landscapeHint">Landscape gives you a larger view.</p>
+    <p class="audioStatus" id="audioStatus" role="status"></p>
+    <p class="small" id="storageStatus" role="status" hidden>Browser storage is unavailable. Continue works until you close this page.</p>
    </div>
   </div>
   <div id="hud" class="hud" hidden>
    <span id="chapter"></span>
-   <div><span aria-label="Treats">🦴 <b id="treats">0</b></span><span>Bill: <b id="bill">£0</b></span></div>
+   <div><span aria-label="Treats">🦴 <b id="treats">0</b></span><span>Bill: <b id="bill">£0</b></span><span class="zoomLabel">Zoomies <i id="zoomMeter" class="zoomMeter" aria-hidden="true"></i></span></div>
    <div id="objective" class="objective"></div>
   </div>
   <button id="pause" hidden>Pause</button>
+  <div id="guide" class="guide" hidden></div>
   <div id="toast" class="toast" role="status"></div>
   <div id="dance" class="dance" hidden>Follow George’s cue<strong id="dancePrompt"></strong><small id="danceProgress"></small></div>
   <div id="paused" class="layer" role="dialog" aria-labelledby="pauseTitle" hidden>
@@ -145,12 +179,15 @@ canvas:focus-visible{outline-offset:-3px}
      <button id="resume" class="primary">Resume</button><button id="restart">Restart chapter</button>
      <button id="home">Main menu</button><button id="pauseMute">Sound on</button>
     </div>
+    <p class="keysHelp"><kbd>A / ←</kbd>, <kbd>D / →</kbd> Move · <kbd>W / ↑ / Space</kbd> Jump · <kbd>E</kbd> Bark · <kbd>Shift</kbd> Zoomies · <kbd>Esc</kbd> Resume · <kbd>Enter</kbd> Dialogue</p>
     <div class="soundSettings">
      <label>Music <input id="musicVolume" type="range" min="0" max="100" value="57"></label>
      <label>Effects <input id="effectsVolume" type="range" min="0" max="100" value="85"></label>
      <label>Reduce screen shake <input id="reduceMotion" type="checkbox"></label>
      <label>Frame rate <select id="frameRate"><option value="auto">Auto up to 60 FPS</option><option value="30">30 FPS</option></select></label>
     </div>
+      <button id="pauseAudioCheck">Test sound</button>
+      <p class="audioStatus" id="pauseAudioStatus" role="status"></p>
    </div>
   </div>
   <div id="end" class="layer" hidden>
@@ -201,6 +238,7 @@ canvas:focus-visible{outline-offset:-3px}
 <script>/*__ART__*/</script>
 <script>/*__LEVELS__*/</script>
 <script>/*__AUDIO__*/</script>
+<script>/*__VISUALS__*/</script>
 <script>/*__GAME__*/</script>
 </body>
 </html>
