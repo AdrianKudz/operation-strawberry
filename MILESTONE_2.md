@@ -32,7 +32,7 @@ Milestone 1 can produce a non-silent digital mix in a local Chromium run. The ne
 | Frame pacing | Auto averaged 60.0 FPS with median 16.7 ms and p95 17.5 ms. Fixed fallback averaged 30.0 FPS with median 33.3 ms and p95 33.7 ms. Each sample covered 2.1 seconds of live headless landscape rendering. |
 | Input response | In 18 Chromium samples, a delivered keyboard event reached the first visible movement in median 11.6 ms and p95 28.0 ms. This measurement starts inside the browser. |
 | Audio | All menu and chapter arrangements and the boss arrangement produced non-silent output. Bark, jump, land, dash, treats, break, dialogue, squeak, goal, crowd, boss and remix cues also produced non-silent output. Muting, zeroed buses and pause reached a quiet level below 0.0001 RMS. Unmute and resume restored the output. |
-| Source and staging | JavaScript syntax and Python compilation passed. The playable HTTP build returned 200 on port 3000. No uncaught page exceptions were recorded, the shipping build has no test hooks and normal play registered no service worker. |
+| Source and staging | JavaScript syntax and Python compilation passed. The playable build returned HTTP 200 on port 3000 at three viewport sizes, with zero console errors or failed resource requests. The shipping build has no test hooks and normal play registered no service worker. |
 | Other browsers | Firefox and WebKit were unavailable. Both official Playwright browser downloads returned a network-policy 403. Phone layouts are simulated. |
 
 ## Private browser playtest

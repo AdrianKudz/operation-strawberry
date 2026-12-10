@@ -8,9 +8,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 
 
+def png_uri(image):
+    return 'data:image/png;base64,' + base64.b64encode(image.read_bytes()).decode()
+
+
 def build(output, *, test=False):
     assets = {
-        image.stem: 'data:image/png;base64,' + base64.b64encode(image.read_bytes()).decode()
+        image.stem: png_uri(image)
         for image in (sorted((ROOT / 'assets').glob('*.png'))
                       + sorted((ROOT / 'assets' / 'polish').glob('*.png')))
         if not image.stem.startswith('app_icon_')
@@ -18,6 +22,7 @@ def build(output, *, test=False):
     game = (ROOT / 'game.js').read_text(encoding='utf-8')
     hook = (ROOT / 'tests/game_hook.js').read_text(encoding='utf-8') if test else ''
     parts = {
+        'ICON': png_uri(ROOT / 'assets' / 'app_icon_192.png'),
         'ART': 'const ART=' + json.dumps(assets, separators=(',', ':')) + ';',
         'LEVELS': (ROOT / 'levels.js').read_text(encoding='utf-8'),
         'AUDIO': 'const SCORE=' + (ROOT / 'audio_score.json').read_text(encoding='utf-8')

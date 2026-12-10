@@ -55,5 +55,22 @@
       "desktop",
       "portrait"
     ]
+  },
+  "private_server_smoke": {
+    "1280x800": {
+      "http_status": 200,
+      "console_errors": 0,
+      "release_test_hook": false
+    },
+    "390x844": {
+      "http_status": 200,
+      "console_errors": 0,
+      "release_test_hook": false
+    },
+    "844x390": {
+      "http_status": 200,
+      "console_errors": 0,
+      "release_test_hook": false
+    }
   }
 }
