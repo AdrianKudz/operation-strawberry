@@ -65,7 +65,7 @@ class DefinitiveArtwork(baseline.MilestoneOne):
             const original=paintArt;
             paintArt=(key,...rest)=>{window.painted.push(key);return original(key,...rest)};
             __test.load(9);__test.skip();
-            __test.place(1380);__test.action('bark');
+            __test.prepareGate();__test.place(1380);__test.action('bark');
             __test.next();__test.draw();
         }""")
         self.assertIn('def_binoculars',page.evaluate('painted'))

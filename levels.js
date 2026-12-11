@@ -168,8 +168,8 @@ const LEVELS=[
    ]
   ],
   "secret": [
-   585,
-   52,
+   496,
+   36,
    "Quality Control"
   ],
   "objects": [

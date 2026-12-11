@@ -116,7 +116,7 @@ class MilestoneOne(unittest.TestCase):
         page = self.open_page()
         self.start(page)
         page.evaluate("""() => {
-            __test.place(540);
+            __test.prepareGate();__test.place(540);
             __test.step(2);
         }""")
         initial = self.snap(page)
@@ -126,7 +126,7 @@ class MilestoneOne(unittest.TestCase):
         self.assertEqual(retry['x'], initial['checkpoint'])
         self.assertFalse(retry['dialog'])
         page.evaluate("""() => {
-            __test.place(1030);
+            __test.prepareGate();__test.place(1030);
             __test.action('bark');
             __test.skip();
         }""")
@@ -150,7 +150,7 @@ class MilestoneOne(unittest.TestCase):
 
         page.evaluate("""() => {
             __test.load(9); __test.skip();
-            __test.place(1380); __test.action('bark'); __test.skip();
+            __test.prepareGate();__test.place(1380); __test.action('bark'); __test.skip();
             __test.place(__test.boss().x-140); __test.step();
         }""")
         self.assertTrue(self.snap(page)['dialog'])
@@ -266,7 +266,7 @@ class MilestoneOne(unittest.TestCase):
             const wall=h.snapshot();
             h.action('jump',true);h.step(36);
             const clear=h.snapshot();
-            h.load(3);h.skip();
+            h.load(3);h.skip();h.prepareGate();
             const platform=h.level().platforms.find(q=>q.behavior==='move');
             h.place(platform.x+platform.w/2,platform.y-2,0,80);h.step(4);
             const offset=h.snapshot().x-platform.x;
@@ -319,57 +319,69 @@ class MilestoneOne(unittest.TestCase):
             const get=(chapter)=>{
                 go(chapter);
                 const [x,height]=h.level().secret;
-                h.place(x,226-height);h.step();
+                h.prepareGate();h.place(x,226-height);
+                if(chapter===2) h.step();else h.action('bark');
             };
             const exit=()=>{
-                h.place(h.level().length-52);h.step();
+                h.prepareExit();h.place(h.level().length-52);h.step();
                 return document.getElementById('words').textContent;
             };
             get(0);
-            go(1);
+            go(1);h.prepareGate();
             bark(1430);h.skip();
             const careful=exit();
-            go(1);
+            go(1);h.prepareGate();
             bark(1190,3);
             bark(1430);h.skip();
-            for(const prop of h.level().props){h.place(prop.x);h.step(2);}
+            h.prepareExit();
+            for(const prop of h.level().props){h.place(prop.x);h.action('dash');h.step(2);}
             const high=exit();
             const damage=h.snapshot().damage;
             get(2);
-            h.step(780);
             h.place(1510);h.action('dash');
+            world.rivalFinished=true;
+            exit();
             const lostRace=h.snapshot().achievements.includes('Race winner');
-            go(2);h.place(1510);h.action('dash');
+            go(2);h.prepareGate();h.place(1510);h.action('dash');exit();
             const wonRace=h.snapshot().achievements.includes('Race winner');
             go(3);
             bark(1450);
             const gated=h.snapshot().gate;
-            for(const [x] of h.level().clueLayout){h.place(x);h.step();}
+            h.prepareGate();
             bark(1450);h.skip();bark(1450,3);
             get(4);
             go(5);bark(880);
             const dance=()=>{
-                go(6);h.place(1010);h.step();
+                go(6);h.prepareGate();h.place(1010);h.step();
             };
-            const routine=()=>{for(const action of ['jump','bark','jump','dash','bark'])h.action(action);h.skip();};
+            const routine=()=>{
+                while(!h.snapshot().gate){
+                    h.action(h.snapshot().danceAction);
+                    h.step(85);
+                }
+                h.skip();
+            };
             dance();h.action('bark');routine();
             const wrongDance=h.snapshot().secrets.includes('Natural Performer');
             dance();routine();
             go(7);bark(405);
-            go(8);
+            go(8);h.prepareGate();
             const ball=h.ball();
-            ball.x=ball.goal-30;
-            bark(ball.x-35);h.step(20);h.skip();
+            h.place(ball.x-15);h.action('dash');h.action('bark');
+            ball.x=ball.goal-4;h.step(20);h.skip();
             const scored=h.snapshot().gate;
             get(9);
             bark(1380);h.skip();
             const boss=h.boss();
             h.place(boss.x-150);h.step();h.skip();
             for(let hit=0;hit<3;hit++){
-                h.place(boss.x-150);
-                for(let step=0;step<220&&h.snapshot().bossPhase!==2;step++)h.step();
+                h.place(boss.x-145);
+                for(let step=0;step<460&&h.snapshot().bossPhase!==2;step++) h.step();
+                h.place(h.snapshot().king.x-22);
                 h.action('bark');
             }
+            h.place(fallenToy().x);
+            h.action('bark');
             h.place(h.level().length-52);h.step();h.action('bark');h.skip();h.skip();
             return {careful,high,damage,lostRace,wonRace,gated,wrongDance,scored,snapshot:h.snapshot()};
         }''')
@@ -384,7 +396,7 @@ class MilestoneOne(unittest.TestCase):
         self.assertEqual(len(result['snapshot']['secrets']), 10, result)
         self.assertEqual(result['snapshot']['state'], 'end', result)
         self.assertTrue(page.locator('#bonusEnd').is_visible())
-        self.assertEqual(page.locator('#finalBill').inner_text(), '£760')
+        self.assertEqual(page.locator('#finalBill').inner_text(), f"£{result['damage']}")
 
     def test_viewports_multitouch_and_screenshots(self):
         for viewport, (width, height, touch) in VIEWPORTS.items():

@@ -44,7 +44,7 @@ class Milestone25(baseline.MilestoneOne):
         page.click('#start');page.click('#skip')
         page.evaluate("""()=>{
           __test.load(9);__test.skip();
-          __test.place(1380);__test.action('bark');__test.skip();
+          __test.prepareGate();__test.place(1380);__test.action('bark');__test.skip();
           __test.place(COAST_START+1);__test.step();
         }""")
         self.assertIn('seafront',page.locator('#toast').text_content())

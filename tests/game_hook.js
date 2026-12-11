@@ -4,6 +4,7 @@ window.__test = {
         state, idx, x:p?.x, y:p?.y, vx:p?.vx, vy:p?.vy, ground:p?.ground,
         cam, gate:gate?.done, dialog:!!dialog, line:dialog?.i, paused, dance:dance?.i,
         boss:boss?.hp, bossPhase:boss?.phase, bossIntroduced:boss?.introduced, damage, treats,
+        nextStop:nextStop(), stops:[...world?.stops??[]], health:p?.health, king:boss?kingPosition():null, toy:boss?.dead&&!boss.toyTaken?fallenToy():null, danceCue:dance?.cue, danceAction:dance?.sequence?.[dance.i],
         checkpoint, clueCount, runSeconds, endingChoice, failed, assist,
         rate:frameRate(), options:{...options}, secrets:[...secrets], achievements:[...achievements],
         input:[...keys.values(), ...held.values()], bubble:dialogueBubble?.line,
@@ -22,6 +23,15 @@ window.__test = {
         if (dir) keys.set('test',dir);
         else keys.delete('test');
     },
+    prepareGate: () => {
+        for(const [id,x] of CHAPTER_STOPS[idx]){
+            if(x>=gate.x) continue;
+            world.stops.add(id);
+            chapterClue(id);
+        }
+    },
+    prepareExit: ()=>{for(const [id] of CHAPTER_STOPS[idx]) world.stops.add(id);},
+    hit: takeHit,
     step: (count=1) => {
         for (let i=0;i<count;i++) update(STEP);
     },

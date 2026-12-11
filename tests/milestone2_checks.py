@@ -71,7 +71,7 @@ class MilestoneTwo(baseline.MilestoneOne):
             }""", key)
             self.assertNotIn(action,self.snap(page)['input'])
 
-        page.evaluate('__test.place(1030)')
+        page.evaluate('__test.prepareGate();__test.place(1030)')
         page.keyboard.press('e')
         self.assertTrue(self.snap(page)['gate'])
         page.click('#skip')
@@ -134,7 +134,7 @@ class MilestoneTwo(baseline.MilestoneOne):
             evidence[theme] = peak(theme)
         page.evaluate("""()=>{
             __test.action('bark');
-            __test.place(1380);__test.action('bark');__test.skip();
+            __test.prepareGate();__test.place(1380);__test.action('bark');__test.skip();
             __test.place(__test.boss().x-145);__test.step();__test.skip();
         }""")
         page.wait_for_function("__test.audio()?.track==='boss'")
@@ -235,7 +235,7 @@ class MilestoneTwo(baseline.MilestoneOne):
                 const [chapter,x]=args;
                 __test.load(chapter);__test.skip();
                 if(chapter===9){
-                    __test.place(1380);__test.action('bark');__test.skip();
+                    __test.prepareGate();__test.place(1380);__test.action('bark');__test.skip();
                     __test.place(x);__test.step();__test.skip();
                     __test.step(20);
                 } else __test.place(x);

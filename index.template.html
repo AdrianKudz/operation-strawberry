@@ -37,6 +37,7 @@ canvas:focus-visible{outline-offset:-3px}
 .primary:hover{background:#b25c56}
 .hud{position:absolute;top:8px;left:8px;right:108px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;font-size:clamp(11px,1.25vw,15px);pointer-events:none}
 .hud span,.objective{display:inline-block;padding:3px 7px;border:1px solid #cb9e6b;border-radius:4px;background:#41313bed}
+#health{color:#ff9a98;letter-spacing:.06em}
 .hud div:has(span){display:flex;gap:4px}
 .stage:has(#dialog[data-cinematic]:not([hidden])) #hud{visibility:hidden}
 .objective{flex:none;max-width:100%;font-size:.92em;color:#ffe1a4}
@@ -193,7 +194,7 @@ canvas:focus-visible{outline-offset:-3px}
   </div>
   <div id="hud" class="hud" hidden>
    <span id="chapter"></span>
-   <div><span aria-label="Treats">🦴 <b id="treats">0</b></span><span>Bill: <b id="bill">£0</b></span><span class="zoomLabel">Zoomies <i id="zoomMeter" class="zoomMeter" aria-hidden="true"></i></span></div>
+   <div><span id="health" role="img" aria-label="Jake has 3 of 3 hearts">♥♥♥</span><span aria-label="Treats">🦴 <b id="treats">0</b></span><span>Bill: <b id="bill">£0</b></span><span class="zoomLabel">Zoomies <i id="zoomMeter" class="zoomMeter" aria-hidden="true"></i></span></div>
    <div id="objective" class="objective"></div>
   </div>
   <button id="pause" hidden>Pause</button>
@@ -214,6 +215,7 @@ canvas:focus-visible{outline-offset:-3px}
      <label>Screen shake <select id="screenShake"><option value="off">Off</option><option value="on">On</option></select></label>
      <label>Frame rate <select id="frameRate"><option value="auto">Auto up to 60 FPS</option><option value="30">30 FPS</option></select></label>
     </div>
+      <button id="assist" hidden>Enable checkpoint help</button>
       <button id="pauseAudioCheck">Test sound</button>
       <p class="audioStatus" id="pauseAudioStatus" role="status"></p>
    </div>
@@ -228,7 +230,9 @@ canvas:focus-visible{outline-offset:-3px}
      <div>Treats collected<br><strong id="finalTreats"></strong></div>
      <div>Active time<br><strong id="finalTime"></strong></div>
     </div>
+    <p class="small">Adventure time including dialogue <b id="adventureTime"></b></p>
     <p class="small" id="invoiceRows"></p>
+    <p class="small" id="invoiceDiscount">Puppy-eyes discount: 100% · Amount due £0</p>
     <p class="small">Secrets: <b id="secretTotal"></b></p>
     <p class="small" id="achList"></p>
     <p class="small" id="bonusEnd" hidden>Head of Loss Prevention — Jake falls asleep on his employment contract.</p>

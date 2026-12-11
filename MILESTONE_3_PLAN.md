@@ -1,5 +1,7 @@
 # Milestone 3 — Authored gameplay and story
 
+See the [playtest implementation report](MILESTONE_3.md) for the current build, test results and remaining scope.
+
 The physical iPhone run took about five minutes and reached the ending. The Milestone 2 automated route took 153.5 simulated seconds with all dialogue skipped. The approved first-run target remains 18–25 minutes, around 20 minutes. Use the time in the table to budget entertaining interactions and set pieces. Verify those timings with human playthroughs. Use the release specification for acceptance and the narrative beats for approved dialogue and blocking. The current dialogue export identifies which static lines already exist.
 
 ## Chapter audit and implementation order

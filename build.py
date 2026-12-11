@@ -43,7 +43,7 @@ def build(output, *, test=False):
         'AUDIO': 'const SCORE=' + (ROOT / 'audio_score.json').read_text(encoding='utf-8')
         + ';\n' + (ROOT / 'audio.js').read_text(encoding='utf-8'),
         'VISUALS': '\n'.join((ROOT / name).read_text(encoding='utf-8')
-                             for name in ('scenery.js','visuals.js')),
+                             for name in ('scenery.js','visuals.js','finale.js','chapters.js')),
         'GAME': game.replace('/*__TEST__*/', hook),
     }
     html = (ROOT / 'index.template.html').read_text(encoding='utf-8')

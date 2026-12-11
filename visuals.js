@@ -222,14 +222,14 @@ function jake() {
  let frame='idle'+Math.floor(t*2)%2;
  if(moving) frame='run'+Math.floor(t*(speed<90?7:13))%4;
  if(p.ground&&moving&&p.vx*p.face<0) frame='land';
+ if(world.cardio?.height>1) frame='jump1';
  if(!p.ground) frame=p.vy<-110?'jump1':p.vy<25?'jump0':'jump2';
  if(landing>.06&&p.ground) frame='land';
  if(!moving&&p.ground&&!dialog&&Math.abs(gate.x-p.x)<85&&!gate.done&&Math.floor(t)%5===2) frame='sniff';
  if(p.bark>0) frame='bark';
  if(opening>=0&&opening<5) frame='sleep';
  if(opening===5||opening===6) frame=sceneTime<.3?'jump0':'idle1';
- if(boss?.dead&&boss.defeatedAt&&levelTime-boss.defeatedAt<.75) frame='jump1';
- else if(boss?.dead) frame='toy';
+ if(boss?.toyTaken&&!moving&&p.ground) frame='toy';
  if(framePose) frame=framePose;
  if(state==='ending'||state==='end') frame='sleep';
  shadow(x,p.support?y:FLOOR,27,Math.max(.2,1-(FLOOR-y)/60));
@@ -277,7 +277,12 @@ function motorcycle() {
  shadow(x,FLOOR,55,.8);
  const lift=Math.max(0,Math.sin(levelTime*4))*3;
  person('Josh',x-4,FLOOR-23-lift,.83,false,true);
- proportional('def_yamaha',x,FLOOR-lift,64);
+ const wheelie=world.raceStart!==undefined&&Math.sin((levelTime-world.raceStart)*2.7)>.68;
+ if(wheelie){
+  ctx.save();ctx.translate(x-22,FLOOR-lift-2);ctx.rotate(-.22);
+  proportional('def_yamaha',22,2,64);
+  ctx.restore();
+ } else proportional('def_yamaha',x,FLOOR-lift,64);
  for(const wheel of [x-23,x+22]){
   const angle=levelTime*30,wy=FLOOR-9-lift;
   const dx=Math.cos(angle)*4,dy=Math.sin(angle)*4;
@@ -349,6 +354,23 @@ function castAndScenes() {
    text('ABSOLUTE UNIT',mx,FLOOR-58,'#ffe4ad',7,'center');
   }
  }
+ if(idx===1&&world.basketballUntil>levelTime){
+  const sx=1198-renderCam,sy=FLOOR-41;
+  rect(sx-17,sy-8,34,17,'#714255');
+  line(sx-15,sy+5,sx+15,sy+5,'#e7ad6a');
+  const bx=sx-12+((levelTime*35)%25);
+  rect(bx,sy+3-Math.abs(Math.sin(levelTime*8))*10,3,3,'#ffa84d');
+  line(sx+10,sy-5,sx+14,sy-5,'#f2dbbe',2);
+ }
+ if(idx===6&&(dance&&!dance.done||nextStop()?.[0]==='bow')){
+  ctx.fillStyle=dance?.cue?'#ed9dd722':'#ffe3a429';
+  ctx.beginPath();ctx.moveTo(135,25);ctx.lineTo(renderX-renderCam-58,FLOOR);
+  ctx.lineTo(renderX-renderCam+63,FLOOR);ctx.closePath();ctx.fill();
+ }
+ if(idx===4&&dialog?.lines===world.intro&&dialog.i<2){
+  const y=FLOOR-Math.max(0,50-sceneTime*sceneTime*115);
+  proportional('def_brick_red_new',177,y,17);
+ }
  if(idx===9&&renderX>COAST_START) proportional('def_barrel',2195-renderCam,FLOOR,27);
 }
 function feather(x,y) {
@@ -419,6 +441,10 @@ function drawKingReveal() {
 function drawBinocularView() {
  rect(0,0,W,H,'#382632');
  scenePlate('coastal_promenade',361,.45,215);
+ proportional('def_plush',164,158,18);
+ proportional('def_sweets',199,161,19);
+ proportional('def_binoculars',316,159,22);
+ proportional('def_tape_measure',342,161,14);
  ctx.save();
  ctx.fillStyle='#241c2ce5';
  ctx.beginPath();
@@ -441,7 +467,7 @@ function goalAndClues() {
   else proportional('def_music_crate_new',x,y+8,17);
  }
  const gx=gate.x-renderCam;
- if(!gate.done&&gx>-45&&gx<W+45&&gate.kind!=='football') {
+ if(!gate.done&&!(nextStop()?.[1]<gate.x)&&gx>-45&&gx<W+45&&gate.kind!=='football') {
   shadow(gx,FLOOR,29);
   if(idx===0) {
    rect(gx-9,FLOOR-14,10,8,'#92724b');rect(gx-8,FLOOR-15,8,6,'#ffd58b');
@@ -463,43 +489,36 @@ function goalAndClues() {
   const x=ball.x-renderCam,gx=ball.goal-renderCam;
   shadow(x,FLOOR,15);
   if(gx>-10&&gx<W+85) proportional('def_goal_new',gx+11,FLOOR,78,{center:1});
-  proportional('def_football_new',x,FLOOR,15);
+  proportional('def_football_new',x,FLOOR-ball.loft,15);
  }
 }
 function bossScene(){
  if(!boss) return;
- const x=boss.x-renderCam;
- if(boss.dead) {
-  const since=levelTime-(boss.defeatedAt??-2);
-  if(since<1.9) gull(x+Math.max(0,since-.9)*54,FLOOR,'defeated',false,true);
-  if(since<.75){
-   const progress=since/.75;
-   strawberry(x+(renderX-renderCam-x)*progress,FLOOR-34-Math.sin(progress*Math.PI)*43,1);
+ const king=kingPosition(), x=king.x-renderCam;
+ if(boss.dead){
+  if(levelTime-(boss.defeatedAt??-2)<1.8) gull(x,FLOOR,'defeated',false,true);
+  if(!boss.toyTaken){
+   const toy=fallenToy();
+   strawberry(toy.x-renderCam,toy.y,1);
   }
   return;
  }
- if(x<-100||x>W+200) return;
- const diving=boss.phase===1, stunned=boss.phase===2;
- let bx=x,baseY=174;
- let pose=boss.introduced?(Math.floor(t*6)%2?'hover':'taunt'):'idle';
- if(diving){
-  bx=x-155+Math.sin(boss.time/.95*Math.PI)*155;
-  baseY=FLOOR-6;pose=boss.time<.3?'glide':'dive';
- } else if(stunned){
-  baseY=FLOOR-1;pose=boss.hp<3&&boss.time<.22?'hit':'stunned';
+ if(x<-110||x>W+110) return;
+ shadow(x,FLOOR,43,.55);
+ gull(x,king.y,boss.introduced?king.pose:'idle',true,true,null,boss.hp===1&&boss.phase===1?1:-1);
+ if(!boss.introduced) return;
+ if(boss.hp===3&&boss.phase===0){
+  for(let dx=-202;dx<52;dx+=24) rect(boss.x-renderCam+dx,FLOOR-3,13,2,'#ffc287');
  }
- shadow(bx,FLOOR,45,diving||stunned?.76:.29);
- gull(bx,baseY,pose,true,true);
- if(stunned) text('BARK NOW!',bx,baseY-75,'#fff3bd',10,'center');
- else if(boss.introduced&&!diving) text('GET READY TO JUMP',bx,baseY-65,'#fff3bd',8,'center');
- if(boss.hp<3&&boss.phase===0&&boss.introduced){
-  const dx=x-130+Math.sin(boss.time*2)*45,dy=45+boss.time*150;
-  proportional(boss.hp===2?'def_tape_measure':'def_sweets',dx,dy+8,17);
+ for(const sweet of fallingSweets()){
+  const sx=sweet.x-renderCam;
+  rect(sx-13,FLOOR-5,26,4,'#f2a7769c');
+  if(sweet.active) proportional('def_sweets',sx,sweet.y+6,19);
  }
- if(boss.introduced){
-  rect(178,48,124,12,'#332b3beb');
-  for(let i=0;i<boss.hp;i++) rect(184+i*39,52,34,4,'#e6a087');
- }
+ if(boss.phase===2) text('BARK NOW!',x,king.y-68,'#fff3bd',10,'center');
+ else if(boss.hp===1&&boss.phase===1) text('ZOOMIES →',x,king.y-48,'#fff3bd',9,'center');
+ rect(178,53,124,12,'#332b3beb');
+ for(let i=0;i<boss.hp;i++) rect(184+i*39,57,34,4,'#e6a087');
 }
 function drawDoorway(x,label) {
  rect(x-19,FLOOR-81,38,81,'#825c4f');
@@ -530,8 +549,32 @@ function draw() {
  if(dialog?.lines===FINALE){drawFinaleScene();return;}
  if(dialog?.lines===BOSS_INTRO){drawKingReveal();return;}
  if(idx===9&&dialog?.lines===gate.speech&&dialog.i>0){drawBinocularView();return;}
+ if(idx===5&&dialog?.lines===world.outro){
+  rect(0,0,W,H,'#382632');
+  scenePlate('street',218,.56,220);
+  const flight=Math.min(sceneTime*110,145);
+  gull(271+flight,142-flight*.34,'fly',false,false);
+  proportional('def_sweets',282+flight,151-flight*.34,20);
+  dog(161,210,'idle1');
+  return;
+ }
+ if(idx===4&&dialog&&dialog.lines!==world.intro&&dialog.lines!==gate.speech&&dialog.lines!==world.outro&&world.stops.has('camera')){
+  rect(0,0,W,H,'#382632');
+  scenePlate('house44_garden',383,.62,201);
+  const x=253+Math.min(sceneTime*82,121);
+  gull(x,125-Math.min(sceneTime*35,38),'fly',true,false);
+  rect(15,15,109,15,'#3b2939');
+  text('GARDEN CAMERA',70,26,'#ffe6ac',9,'center');
+  return;
+ }
  if(idx===0&&dialog?.lines===world.outro){
-  rect(0,0,W,H,'#382632');scenePlate('street',218,.63,230);return;
+  rect(0,0,W,H,'#382632');
+  scenePlate('street',218,clamp(.27+sceneTime*.2,0,1),230);
+  if(dialog.i>0){
+   gull(245+Math.min(173,sceneTime*110),135-Math.min(40,sceneTime*22),'fly',true,false);
+   text('HOUSE 44 → THE FLAT',242,64,'#ffe9b4',11,'center');
+  }
+  return;
  }
  const opening=openingBeat();
  ctx.save();
@@ -567,11 +610,17 @@ function draw() {
   if(!item.taken&&x>-15&&x<W+15) tinyBone(x,item.y+Math.sin(t*3+item.x)*2);
  }
  for(const prop of world.props) stageClutter(prop);
+ const cost=world.costFloat;
+ if(cost?.until>levelTime){
+  text('+£'+cost.amount,cost.x-renderCam,FLOOR-45-(1.2-(cost.until-levelTime))*15,'#ffe09b',9,'center');
+ }
  const [sx,sy,secret]=world.secret;
  if(sx-renderCam>0&&sx-renderCam<W&&!secrets.has(secret)&&![1,3,5,6,7,8].includes(idx))
   text('✦',sx-renderCam,FLOOR-sy-11+Math.sin(t*4)*3,'#ffdb92',12,'center');
  for(const h of world.hazards) hazardSprite(h);
  goalAndClues();
+ drawChapterStops();
+ drawCardio();
  if(ralph){
   const rx=ralph.x-renderCam;
   shadow(rx,FLOOR,25,.65);
