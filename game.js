@@ -29,7 +29,7 @@ let prevX=0, prevY=0, prevCam=0, renderCam=0, renderX=0, renderY=0;
 const controlButtons = [...document.querySelectorAll('[data-control]')];
 const hudNodes = ['chapter','treats','bill','objective'].map($);
 const hudValues = [];
-const options = {muted:false, music:57, effects:85, reduceMotion:true, frameRate:'auto'};
+const options = {muted:false, music:57, effects:85, screenShake:false, frameRate:'auto'};
 const clueTypes={house:'missing tools',lounge:'red fluff',bike:'race flags',studio:'music samples',brick:'building bricks',gym:'training tokens',stage:'stage stars',teen:'feathers',park:'dog treats',beach:'lost treasures'};
 const invoiceNames={house:'House 44 repairs',lounge:'Living-room repair',bike:'Stunt course equipment',studio:'Studio supplies',brick:'LEGO repairs',gym:'Gym equipment',stage:'Stage props',teen:'Bedroom belongings',park:'Park equipment',beach:'Miscellaneous property'};
 function puff(x,y,color,count=7){for(let i=0;i<count&&particles.length<100;i++)particles.push({x,y,vx:(Math.random()-.5)*80,vy:-20-Math.random()*55,life:.35+Math.random()*.35,color});}
@@ -37,7 +37,7 @@ function renderParticles(){for(let a of particles){ctx.globalAlpha=Math.min(1,a.
 function award(n){if(!achievements.has(n)){achievements.add(n);notify(n+" unlocked!");sfx("checkpoint");}}
 function speak(name,line){dialogueBubble={name,line,until:t+3.5};}
 function discover(n){if(!secrets.has(n)){secrets.add(n);award(n);puff(p.x,p.y-18,"#f6cf72",18);}}
-function addDamage(amt,name){damage+=amt;name=name||invoiceNames[world.theme];invoice[name]=(invoice[name]||0)+amt;sfx('break');notify('Damage invoice +£'+amt);if(damage>=500)award("Financial Liability");if(!options.reduceMotion)shake=.14;}
+function addDamage(amt,name){damage+=amt;name=name||invoiceNames[world.theme];invoice[name]=(invoice[name]||0)+amt;sfx('break');notify('Damage invoice +£'+amt);if(damage>=500)award("Financial Liability");if(options.screenShake)shake=.14;}
 
 function readLocal(key) {
  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
@@ -97,7 +97,7 @@ function applyOptions() {
  }
  $('musicVolume').value=options.music;
  $('effectsVolume').value=options.effects;
- $('reduceMotion').checked=options.reduceMotion;
+ $('screenShake').value=options.screenShake?'on':'off';
  $('frameRate').value=options.frameRate;
 }
 function loadOptions() {
@@ -106,7 +106,8 @@ function loadOptions() {
   if (typeof saved.muted==='boolean') options.muted=saved.muted;
   if (Number.isFinite(saved.music)) options.music=clamp(saved.music,0,100);
   if (Number.isFinite(saved.effects)) options.effects=clamp(saved.effects,0,100);
-  if (typeof saved.reduceMotion==='boolean') options.reduceMotion=saved.reduceMotion;
+  if (typeof saved.screenShake==='boolean') options.screenShake=saved.screenShake;
+  else if (typeof saved.reduceMotion==='boolean') options.screenShake=!saved.reduceMotion;
   if (saved.frameRate==='30') options.frameRate='30';
  }
  applyOptions();
@@ -141,20 +142,18 @@ function hud() {
  updateGuide();
 }
 function portrait(name){
- if(name==='Jake') return ART.jake_portrait;
- const existing=ART['portrait_'+name.toLowerCase()];
- if(existing) return existing;
- const frame=name==='Ralph'?'ralph_idle0':'gull_king_idle';
- const image=imgs[frame];
- if(!image?.naturalWidth) return ART.jake_portrait;
+ const approved=APPROVED_CAST[name.toLowerCase()];
+ if(approved) return ART[approved.portrait];
+ const image=imgs.gull_king_idle;
+ if(!image?.naturalWidth) return ART.cast_jake;
  const {canvas,g}=makePaper(72,72);
- area(g,name==='Ralph'?'#a7a179':'#73839a',0,0,72,72);
+ area(g,'#73839a',0,0,72,72);
  const scale=Math.min(62/image.width,58/image.height);
  const w=Math.round(image.width*scale),h=Math.round(image.height*scale);
  g.drawImage(image,Math.round((72-w)/2),61-h,w,h);
  return canvas.toDataURL();
 }
-const portraits={};
+
 const touchLayout=matchMedia('(any-pointer: coarse), (hover: none)');
 let guideText='';
 function updateGuide() {
@@ -184,8 +183,17 @@ function openDialogue(lines,after) {
  showLine();
  $('next').focus({preventScroll:true});
 }
-function expressionArt(name,words){const k=name.toLowerCase();let e='';if(name==='Adrian'&&/Brilliant|spreadsheet|repair bill|does not include|invoice/.test(words))e='unimpressed';else if(name==='Mali')e=/cute/.test(words)?'happy':'unimpressed';else if(name==='Mum'&&/dog|feet|MALI/.test(words))e='surprised';else if(name==='Sandie'&&/baby|found it|strawberry back|horrible morning/.test(words))e='happy';else if(name==='Dev'&&/full bag/.test(words))e='surprised';else if(name==='George'&&/joining|good|There you go|Still got it/.test(words))e='happy';else if(name==='Bob'&&/bloody cheek|other pair/.test(words))e='surprised';else if(name==='Dave'&&/broken|Careful/.test(words))e='unimpressed';else if(name==='Franklin'&&/GOAL|football|Jake!/.test(words))e='happy';return e?ART['expression_'+k+'_'+e]:null;}
-function showLine(){const [name,words]=dialog.lines[dialog.i];sceneTime=0;framePose=null;poseTime=0;$('speaker').textContent=name==='Mum'?'Adrian’s mum':name==='Jake'?'Jake — thoughts':name;$('words').textContent=words;$('portrait').src=expressionArt(name,words)||(name==='Jake'&&/Oi|purpose|bigger/.test(words)?ART.emote3:name==='Jake'&&/SANDIE|Mine|Shotgun/.test(words)?ART.emote1:portraits[name]||(portraits[name]=portrait(name)));$('lineCount').textContent=`${dialog.i+1}/${dialog.lines.length}`;$('next').textContent=dialog.i===dialog.lines.length-1?'Continue →':'Next →';tone(name==='Jake'?520:260+(name.charCodeAt(0)%12)*22,.045,.018);if(idx===0&&dialog.lines===world.intro&&[7,8].includes(dialog.i))sfx('squeak');if(name==='Sandie'&&words.includes('baby'))sfx('checkpoint');if(words.includes('Shotgun'))sfx('engine');if(words.includes('that’s going in the track'))sfx('click');if(name==='Jake'&&words==='Didn’t count.')framePose='land';if(name==='Jake'&&['Finished.','That was the show.'].includes(words))framePose='sleep';if(words.includes('That was a full bag!'))sfx('squeak');if(words.includes('Where’s my baby'))framePose='run0';if(name==='Adrian'&&words.includes('calculations'))sfx('cash');}
+function showLine(){
+ const [name,words,override]=dialog.lines[dialog.i];
+ const mood=override??PORTRAIT_MOODS.get(dialog.lines)?.[dialog.i];
+ const approved=APPROVED_CAST[name.toLowerCase()];
+ const face=approved?.expressions[mood];
+ sceneTime=0;framePose=null;poseTime=0;
+ $('speaker').textContent=name==='Mum'?'Adrian’s mum':name==='Jake'?'Jake — thoughts':name;
+ $('words').textContent=words;
+ $('portrait').src=face ? ART[face] : portrait(name);
+ $('portrait').dataset.mood=face ? mood : 'neutral';
+ $('lineCount').textContent=`${dialog.i+1}/${dialog.lines.length}`;$('next').textContent=dialog.i===dialog.lines.length-1?'Continue →':'Next →';tone(name==='Jake'?520:260+(name.charCodeAt(0)%12)*22,.045,.018);if(idx===0&&dialog.lines===world.intro&&[7,8].includes(dialog.i))sfx('squeak');if(name==='Sandie'&&words.includes('baby'))sfx('checkpoint');if(words.includes('Shotgun'))sfx('engine');if(words.includes('that’s going in the track'))sfx('click');if(name==='Jake'&&words==='Didn’t count.')framePose='land';if(name==='Jake'&&['Finished.','That was the show.'].includes(words))framePose='sleep';if(words.includes('That was a full bag!'))sfx('squeak');if(words.includes('Where’s my baby'))framePose='run0';if(name==='Adrian'&&words.includes('calculations'))sfx('cash');}
 function finishDialogue() {
  if (!dialog || paused) return;
  const after=dialog.after;
@@ -279,6 +287,7 @@ function restoreCheckpoint(saved) {
   boss.dead=boss.hp===0;
  }
  checkpoint=safeCheckpoint(natural(saved.checkpoint));
+ if (idx===9) world.reachedCoast=checkpoint>=COAST_START;
  placeAtCheckpoint();
 }
 function begin(cont=false) {
@@ -291,7 +300,7 @@ function begin(cont=false) {
  restoreTotals(saved||{});
  loadLevel(saved?.idx??0,saved);
 }
-function advance(){if(finished)return;finished=true;let lines=world.outro;if(idx===1){if(damage>chapterStart.damage)lines=[['Adrian','I’ll send you the invoice, Jake.'],['Sandie','Look at him. He’s had a horrible morning.'],['Adrian','Fine. I’ll write it off.']];else{lines=[['Adrian','Nothing broken? That’s a first.']];award('Model Citizen')}}openDialogue(lines,()=>{if(idx<LEVELS.length-1)loadLevel(idx+1);else ending()})}
+function advance(){if(finished)return;finished=true;let lines=world.outro;if(idx===1){if(damage>chapterStart.damage)lines=[['Adrian','I’ll send you the invoice, Jake.','unimpressed'],['Sandie','Look at him. He’s had a horrible morning.','gentle'],['Adrian','Fine. I’ll write it off.','happy']];else{lines=[['Adrian','Nothing broken? That’s a first.','surprised']];award('Model Citizen')}}openDialogue(lines,()=>{if(idx<LEVELS.length-1)loadLevel(idx+1);else ending()})}
 function ending(){state='ending';saveProgress({finale:true,force:true});$('controls').hidden=true;$('hud').hidden=true;$('pause').hidden=true;award('A Very Good Boy');openDialogue(FINALE,()=>{state='end';clearSave();$('end').hidden=false;$('finalBill').textContent='£'+damage.toFixed(0);$('finalTreats').textContent=treats;$('finalTime').textContent=Math.floor(runSeconds/60)+'m '+Math.floor(runSeconds%60)+'s';$('invoiceRows').textContent=Object.entries(invoice).map(([k,v])=>k+': £'+v).join(' · ')||'No damage. A statistical miracle.';$('continue').hidden=true;$('secretTotal').textContent=secrets.size+'/10';$('achList').textContent=[...achievements].join(' · ');$('bonusEnd').hidden=secrets.size<10;sfx('squeak');})}
 function completeGate(){if(gate.done)return;if(gate.need&&clueCount<gate.need){notify('Collect the glowing items first: '+clueCount+'/'+gate.need);return;}gate.done=true;if(idx===6&&!dance?.mistakes)discover('Natural Performer');if(idx===2&&p.x>=raceX)award('Race winner');if(idx===8&&goalBarks===1)discover('Pompey’s New Signing');if(idx===8){sfx('crowd');for(const color of ['#fee6a1','#7c9fca','#f5b77d','#eee5cc'])puff(ball.goal,FLOOR-50,color,13);}if(idx===4){notify('Bridge deployed!');sfx('mechanical');world.bridgeTime=levelTime;}if(idx===3){sfx('remix');AUDIO.setLayers(3);}setCheckpoint(Math.max(checkpoint,gate.x+45));sfx(gate.kind==='football'?'goal':'gate');puff(gate.x,FLOOR-20,'#ffe298',16);notify('Clue secured! Keep going →');openDialogue(gate.speech,()=>{});saveProgress();hud()}
 function danceStep(key){if(!dance||dance.done)return;const wanted=dance.sequence[dance.i];if(key===wanted){framePose=key==='jump'?'jump1':key==='bark'?'bark':'run2';poseTime=.45;p.bark=key==='bark'?.3:0;landing=.15;puff(p.x,p.y-12,'#f9d88b',10);dance.i++;tone(440+dance.i*55,.12,.035);if(dance.i>=dance.sequence.length){dance.done=true;$('dance').hidden=true;completeGate()}else renderDance()}else{dance.mistakes=(dance.mistakes||0)+1;tone(190,.07,.025);notify('George: Almost! Give that another go.')}}
@@ -455,6 +464,14 @@ function update(dt) {
  }
  if(ball&&!gate.done){if(p.x<ball.x+8&&p.x>ball.x-24&&p.y>FLOOR-24&&p.vx>0)ball.v=Math.max(ball.v,p.vx+35);ball.x+=ball.v*dt;ball.v*=Math.pow(.12,dt);if(ball.x>=ball.goal){ball.x=ball.goal;completeGate();return}}
  if(ralph){ralph.x+=(p.x-48-ralph.x)*Math.min(1,dt*5);ralph.y+=(p.y-ralph.y)*Math.min(1,dt*4);}
+ if (idx===9&&gate.done&&!world.reachedCoast&&p.x>=COAST_START) {
+  world.reachedCoast=true;
+  if(!boss.introduced){
+   notify('The seafront · Follow the pier');
+   setCheckpoint(COAST_START+40);
+   saveProgress();
+  }
+ }
  if (boss&&!boss.dead&&gate.done&&p.x>boss.x-220) {
   if (!boss.introduced) {
    boss.introduced=true;
@@ -463,8 +480,8 @@ function update(dt) {
    $('toast').classList.remove('show');
    setCheckpoint(boss.x-238);
    openDialogue([['Jake','You’re doing that on purpose.'],['Jake','Bit bigger up close, aren’t you?'],
-    ['Sandie','Jake! There you are. I’ve been looking everywhere for you.'],
-    ['Sandie','Oh, you found it!'],['Jake','Watch this.']],()=>{});
+    ['Sandie','Jake! There you are. I’ve been looking everywhere for you.','gentle'],
+    ['Sandie','Oh, you found it!','happy'],['Jake','Watch this.','excited']],()=>{});
    return;
   }
   boss.time+=dt;
@@ -498,10 +515,25 @@ function update(dt) {
  hud();
 }
 
-const CREDIT_SCENES=[['Jake','Sleeping with his strawberry.'],['Sandie','Taking another photo of Jake.'],['Adrian','Updating the spreadsheet.'],['Josh','One more wheelie.'],['Brendan','Uploading Jake’s new track.'],['Dave','Building a brick strawberry.'],['Dev','Lifting weights. Eating sweets.'],['George','Teaching Ralph to dance.'],['Mali','Definitely not looking at Jake photos.'],['Paul','Looking for his keys. Again.'],['Emma','Finally having a cup of tea.'],['Grandma','Still ironing.'],['Bob','Bringing the abandoned collection home.'],['Katie','Photographing the antics.'],['Mum','Enjoying the peace and quiet.'],['Adam','Packing his Pompey shirt.'],['Franklin','Scoring into a suitcase.'],['Louisa','Out for another walk.'],['Amaya','Waving goodbye.'],['Ralph','Chasing his tail.']];
-function renderCredit(){let i=Math.floor(creditsTime/2.1);if(i===creditIndex)return;creditIndex=i;if(i<CREDIT_SCENES.length){let [n,l]=CREDIT_SCENES[i];$('creditName').textContent=n==='Mum'?'Adrian’s mum':n;$('creditLine').textContent=l;$('creditPortrait').src=portraits[n]||(portraits[n]=portrait(n));}else if(i===CREDIT_SCENES.length){$('creditName').textContent='One last visitor…';$('creditLine').textContent='The seagull lands outside. Jake growls without opening his eyes.';$('creditPortrait').src=ART.sleep;}else if(i===CREDIT_SCENES.length+1){$('creditName').textContent='Jake — thoughts';$('creditLine').textContent='Thought so.';$('creditPortrait').src=ART.jake_portrait;}else endCredits();}
-function endCredits(){creditsVisible=false;$('credits').hidden=true;$('end').hidden=false;}
-$('watchCredits').onclick=()=>{creditsVisible=true;creditsTime=0;creditIndex=-1;$('end').hidden=true;$('credits').hidden=false;renderCredit()};$('skipCredits').onclick=endCredits;
+const CREDIT_SCENES=[['Jake','Starring as himself, strawberry recovered.'],['Sandie','Taking another photo of Jake.'],['Adrian','Updating the spreadsheet.'],['Josh','One more wheelie.'],['Brendan','Uploading Jake’s new track.'],['Dave','Building a brick strawberry.'],['Dev','Lifting weights. Eating sweets.'],['George','Teaching Ralph to dance.'],['Mali','Definitely not looking at Jake photos.'],['Paul','Looking for his keys. Again.'],['Emma','Finally having a cup of tea.'],['Grandma','Still ironing.'],['Bob','Bringing the abandoned collection home.'],['Katie','Photographing the antics.'],['Mum','Enjoying the peace and quiet.'],['Adam','Packing his Pompey shirt.'],['Franklin','Scoring into a suitcase.'],['Louisa','Out for another walk.'],['Amaya','Waving goodbye.'],['Ralph','Chasing his tail.']];
+const CREDIT_SECONDS=4.5;
+function renderCredit(){
+ const i=Math.floor(creditsTime/CREDIT_SECONDS);
+ if(i===creditIndex) return;
+ creditIndex=i;
+ const [name,line]=CREDIT_SCENES[i]??[];
+ if(name){
+  $('creditName').textContent=name==='Mum'?'Adrian’s mum':name;
+  $('creditLine').textContent=line;
+  $('creditPortrait').src=portrait(name);
+ } else if(i===CREDIT_SCENES.length){
+  $('creditName').textContent='One last visitor…';
+  $('creditLine').textContent='The seagull lands outside. A growl from inside sends it flying.';
+  $('creditPortrait').src=portrait('Seagull King');
+ } else endCredits();
+}
+function endCredits(){creditsVisible=false;$('credits').hidden=true;$('end').hidden=false;$('watchCredits').focus();}
+$('watchCredits').onclick=()=>{creditsVisible=true;creditsTime=0;creditIndex=-1;$('end').hidden=true;$('credits').hidden=false;renderCredit();$('skipCredits').focus()};$('skipCredits').onclick=endCredits;
 function hasInput(action) {
  for (const value of keys.values()) if (value===action) return true;
  for (const value of held.values()) if (value===action) return true;
@@ -509,7 +541,12 @@ function hasInput(action) {
 }
 function clearInput() {
  keys.clear();
+ for(const [id,kind] of held){
+  const control=controlButtons.find(button=>button.dataset.control===kind);
+  if(control?.hasPointerCapture(id)) control.releasePointerCapture(id);
+ }
  held.clear();
+ touchPointers.clear();
  padDir=0;padJump=false;testJump=false;padBlocked=true;
  if (p) p.jumpBuffer=0;
  for (const button of controlButtons) button.classList.remove('pressed');
@@ -671,6 +708,8 @@ c.addEventListener('pointerdown',()=>{
  if(state==='play'&&!paused&&!dialog) focusGame();
 });
 window.addEventListener('blur',clearInput);
+window.addEventListener('orientationchange',clearInput);
+screen.orientation?.addEventListener?.('change',clearInput);
 let portraitLayout=matchMedia('(orientation: portrait)').matches;
 window.addEventListener('resize',()=>{
  const portrait=matchMedia('(orientation: portrait)').matches;
@@ -689,25 +728,51 @@ document.addEventListener('visibilitychange',()=>{
  } else if (!paused) AUDIO.resume();
 });
 window.addEventListener('pagehide',()=>{saveProgress();clearInput();AUDIO.quiet();});
-for (const button of controlButtons) {
+const touchPointers=new Set();
+const touchControls=$('controls');
+function releaseControl(id){
+ const kind=held.get(id);
+ if(!kind) return;
+ held.delete(id);
+ touchPointers.delete(id);
+ const button=controlButtons.find(item=>item.dataset.control===kind);
+ button.classList.toggle('pressed',[...held.values()].includes(kind));
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])
+ window.addEventListener(type,event=>releaseControl(event.pointerId),true);
+window.addEventListener('pointermove',event=>{
+ // Recovery when a release went to browser UI instead of the game.
+ if(event.pointerType!=='touch'&&held.has(event.pointerId)&&event.buttons===0) releaseControl(event.pointerId);
+},true);
+function reconcileTouches(event){
+ const buttonsDown=new Set(Array.from(event.touches,touch=>touch.target.closest?.('[data-control]')?.dataset.control));
+ for(const id of touchPointers) {
+  if(!buttonsDown.has(held.get(id))) releaseControl(id);
+ }
+}
+for(const type of ['touchend','touchcancel']) window.addEventListener(type,reconcileTouches,true);
+touchControls.addEventListener('touchmove',event=>event.preventDefault(),{passive:false});
+for(const type of ['contextmenu','selectstart','dragstart']) {
+ touchControls.addEventListener(type,event=>{
+  event.preventDefault();
+  if(type==='contextmenu') clearInput();
+ });
+}
+for(const button of controlButtons) {
  const kind=button.dataset.control;
  button.addEventListener('pointerdown',event=>{
-  if (event.button!==0||paused||dialog||state!=='play') return;
+  if(event.button!==0||paused||dialog||state!=='play') return;
   event.preventDefault();
   audio();
-  try { button.setPointerCapture(event.pointerId); } catch {}
+  try {button.setPointerCapture(event.pointerId);} catch {}
   held.set(event.pointerId,kind);
+  if(event.pointerType==='touch') touchPointers.add(event.pointerId);
   button.classList.add('pressed');
-  if (kind!=='left'&&kind!=='right') action(kind);
+  if(kind!=='left'&&kind!=='right') action(kind);
  });
- const release=event=>{
-  held.delete(event.pointerId);
-  button.classList.toggle('pressed',[...held.values()].includes(kind));
- };
- for (const type of ['pointerup','pointercancel','lostpointercapture']) button.addEventListener(type,release);
- // Keyboard and assistive-technology activation of an action button generates a zero-detail click.
+ // Keyboard and assistive-technology activation of action buttons.
  button.addEventListener('click',event=>{
-  if (event.detail===0&&kind!=='left'&&kind!=='right') action(kind);
+  if(event.detail===0&&kind!=='left'&&kind!=='right') action(kind);
  });
 }
 $('start').onclick=()=>begin(false);
@@ -725,7 +790,7 @@ function muteToggle() {
 }
 $('mute').onclick=muteToggle;
 $('pauseMute').onclick=muteToggle;
-$('reduceMotion').onchange=event=>changeOption('reduceMotion',event.target.checked);
+$('screenShake').onchange=event=>changeOption('screenShake',event.target.value==='on');
 $('musicVolume').oninput=event=>changeOption('music',+event.target.value);
 $('effectsVolume').oninput=event=>changeOption('effects',+event.target.value);
 $('frameRate').onchange=event=>{

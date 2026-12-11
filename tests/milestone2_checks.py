@@ -32,7 +32,7 @@ class MilestoneTwo(baseline.MilestoneOne):
     def test_m2_keyboard_and_default_motion(self):
         page = self.open_page()
         self.assertTrue(page.locator('.keysHelp').first.is_visible())
-        self.assertTrue(self.snap(page)['options']['reduceMotion'])
+        self.assertFalse(self.snap(page)['options']['screenShake'])
         page.click('#start')
         page.keyboard.press('Enter')
         self.assertEqual(self.snap(page)['line'], 1)
@@ -82,10 +82,10 @@ class MilestoneTwo(baseline.MilestoneOne):
         self.assertGreater(self.snap(page)['vx'], 180)
         self.assertEqual(page.locator('#dash').get_attribute('aria-label'),'Zoomies recharging')
         page.keyboard.press('Escape')
-        self.assertTrue(page.locator('#reduceMotion').is_checked())
-        page.locator('#reduceMotion').uncheck()
+        self.assertEqual(page.locator('#screenShake').input_value(),'off')
+        page.select_option('#screenShake','on')
         page.reload()
-        self.assertFalse(self.snap(page)['options']['reduceMotion'])
+        self.assertTrue(self.snap(page)['options']['screenShake'])
 
     def test_m2_touch_actions_together(self):
         if self.browser_name!='chromium':

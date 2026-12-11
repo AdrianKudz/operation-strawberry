@@ -17,14 +17,22 @@ def build(output, *, test=False):
         image.stem: png_uri(image)
         for image in (sorted((ROOT / 'assets').glob('*.png'))
                       + sorted((ROOT / 'assets' / 'polish').glob('*.png')))
-        if not image.stem.startswith('app_icon_')
+        if not image.stem.startswith(('app_icon_', 'portrait_', 'expression_', 'emote', 'pose_', 'npc_'))
+        or image.stem == 'npc_josh'
     }
+    cast_dir = ROOT / 'assets' / 'approved_cast'
+    cast = json.loads((cast_dir / 'runtime.json').read_text(encoding='utf-8'))
+    for character in cast.values():
+        for key in (character['portrait'], *character['expressions'].values(), *character['poses'].values()):
+            assets[key] = png_uri(cast_dir / (key + '.png'))
     game = (ROOT / 'game.js').read_text(encoding='utf-8')
     hook = (ROOT / 'tests/game_hook.js').read_text(encoding='utf-8') if test else ''
     parts = {
         'ICON': png_uri(ROOT / 'assets' / 'app_icon_192.png'),
         'ART': 'const ART=' + json.dumps(assets, separators=(',', ':')) + ';',
-        'LEVELS': (ROOT / 'levels.js').read_text(encoding='utf-8'),
+        'LEVELS': (ROOT / 'levels.js').read_text(encoding='utf-8') + ';\n'
+        + 'const APPROVED_CAST=' + json.dumps(cast, separators=(',', ':')) + ';\n'
+        + (ROOT / 'dialogue-art.js').read_text(encoding='utf-8'),
         'AUDIO': 'const SCORE=' + (ROOT / 'audio_score.json').read_text(encoding='utf-8')
         + ';\n' + (ROOT / 'audio.js').read_text(encoding='utf-8'),
         'VISUALS': '\n'.join((ROOT / name).read_text(encoding='utf-8')

@@ -11,13 +11,9 @@ const SURFACES={
  treadmill:['prop_treadmill',.77,.95]
 };
 const STACKABLE=new Set(['box','crate','junk','stagebox','controller']);
-const POSES={
- Adrian:'calculator', Bob:'remote', Brendan:'keyboard', Dave:'brick', Dev:'sweets',
- George:'mic', Grandma:'iron', Mali:'phone', Paul:'tool'
-};
 const CAST_X=[
  [84,124,166,54],[91,134],[128],[115],[90,150],[124],[96,171],[106,158],
- [94,149,0,1536,1590,1695],[95,2920,0]
+ [94,149,0,1536,1590,1800],[95,2920,0]
 ];
 const FLOOR_GUIDE=[
  [105, 'Move right', 'A / D or ← / →', 'Use the direction buttons to move'],
@@ -147,10 +143,17 @@ function platform(q){
   }
   if(q.crumble&&levelTime+0.3>q.crumble) ctx.globalAlpha=.75+(Math.sin(t*25)+1)*.12;
   paintArt(q.key,cx-drawW/2,top,drawW,drawH);
+  if(q.kind==='tv'&&world.props.some(o=>o.name==='Television'&&o.hit)){
+   const sx=cx+width*.08,sy=top+height*.22;
+   line(sx-10,sy-7,sx,sy,'#e5c9b0');
+   line(sx,sy,sx+7,sy+8,'#e5c9b0');
+   line(sx,sy,sx+8,sy-4,'#e5c9b0');
+  }
   ctx.globalAlpha=1;
  }
 }
 function stageClutter(o){
+ if(o.name==='Television'||o.name==='Lexus paintwork') return;
  const x=o.x-renderCam;
  if(x<-100||x>W+100) return;
  if(o.hit){
@@ -169,23 +172,21 @@ function stageClutter(o){
  proportional(key,x,FLOOR,width);
 }
 function person(name,x,y,s=1,speaking=false,riding=false) {
- if(x<-50||x>W+50) return;
- const id=name.toLowerCase(), pose=POSES[name];
- const actor=Math.floor(t*2+(name.charCodeAt(0)%5))%3;
- const using=pose&&(speaking||actor===2);
- const image=imgs[(using?'pose_':'npc_')+id+(using?'_'+pose:'')];
- if(!image?.naturalWidth) return;
- const size=(['Amaya','Franklin'].includes(name)?.72:1)*s;
- const drawWidth=image.naturalWidth*size/2;
- let bob=speaking&&actor!==0 ? 1 : 0;
- if(riding) bob+=Math.floor(t*10)%2;
- if(!riding) shadow(x,y,25*size,.7);
- proportional((using?'pose_':'npc_')+id+(using?'_'+pose:''),x,y-bob,drawWidth,
-  {center:using?.5:.52});
- if(speaking&&actor===1){
-  rect(x+13*size,y-34*size,2,2,'#f8d894');
-  rect(x+17*size,y-38*size,2,2,'#edb367');
+ if(x<-66||x>W+66) return;
+ const actor=APPROVED_CAST[name.toLowerCase()];
+ if(!actor) return;
+ if(riding){
+  // Preserve the helmeted Yamaha sequence until a seated cel is available.
+  proportional('npc_josh',x,y-Math.floor(levelTime*10)%2,25);
+  return;
  }
+ const base=actor.poses.sit??actor.poses.idle??actor.poses.pose_1;
+ const key=name==='Franklin'&&ball?.v>60 ? actor.poses.kick : base;
+ const scale=.64*s;
+ if(!imgs[key]?.naturalWidth) return;
+ shadow(x,y,actor.height*.28*s,.7);
+ paintArt(key,x-64*scale,y-actor.ground*scale,128*scale,128*scale);
+ if(speaking&&Math.floor(t*3)%2===1) rect(x+21*scale,y-actor.height*scale,2,2,'#f8d894');
 }
 function strawberry(x,y,s=1){
  proportional('prop_strawberry',x,y+9*s,20*s);
@@ -278,7 +279,7 @@ function motorcycle() {
 function castAndScenes() {
  const speaker=dialog?.lines[dialog.i][0];
  for(const actor of world.npcs){
-  if(idx===2&&actor.name==='Josh') continue;
+  if(idx===2&&actor.name==='Josh'&&!dialog) continue;
   person(actor.name,actor.x-renderCam,FLOOR,1,actor.name===speaker);
  }
  if(idx===0){
@@ -295,9 +296,14 @@ function castAndScenes() {
   }
   proportional('prop_transit',world.length-122-renderCam,FLOOR,126,{flip:true});
  }
- if(idx===1&&world.props.find(o=>o.name==='Lexus paintwork')?.hit){
-  proportional('set_lexus',1920-renderCam,FLOOR,95);
-  text('✦',1952-renderCam,FLOOR-24,'#e5c6ac',10,'center');
+ if(idx===1){
+  const car=world.props.find(o=>o.name==='Lexus paintwork');
+  const x=car.x-renderCam;
+  if(x>-90&&x<W+90){
+   shadow(x,FLOOR,145,.8);
+   proportional('set_lexus',x,FLOOR,153);
+   if(car.hit) line(x+12,FLOOR-22,x+29,FLOOR-23,'#d7af96');
+  }
  }
  if(idx>0&&idx<9&&Math.abs(p.x-gate.x)<215)
   gull(gate.x+127-renderCam+Math.sin(t*1.4)*23,100+Math.sin(t*2.3)*7,[0,1,2,1][Math.floor(t*12)%4],true);
@@ -388,6 +394,13 @@ function bossScene(){
   for(let i=0;i<boss.hp;i++) rect(184+i*39,52,34,4,'#e6a087');
  }
 }
+function drawDoorway(x,label) {
+ rect(x-19,FLOOR-81,38,81,'#825c4f');
+ rect(x-15,FLOOR-77,30,77,'#4c3943');
+ rect(x-12,FLOOR-76,24,76,'#3c2e3a');
+ rect(x-25,FLOOR-94,50,12,'#553943');
+ text(label,x,FLOOR-86,'#ffde99',7,'center');
+}
 function draw() {
  if(state==='menu'){
   const art=imgs.title_scene;
@@ -399,13 +412,16 @@ function draw() {
  }
  if(!world) return;
  ctx.save();
- if(shake>0&&!options.reduceMotion) ctx.translate(Math.round(Math.sin(t*90)*2),0);
+ if(shake>0&&options.screenShake) ctx.translate(Math.round(Math.sin(t*90)*2),0);
  scenery();
+ if(idx===9&&Math.abs(COAST_START-renderCam-W/2)<W/2+40){
+  drawDoorway(COAST_START-renderCam,'SEAFRONT →');
+ }
  castAndScenes();
  for(const q of world.platforms){
   if(!q.gone&&q.x-renderCam>-160&&q.x-renderCam<W+160) platform(q);
  }
- if(idx===2) motorcycle();
+ if(idx===2&&!dialog) motorcycle();
  for(const item of world.items){
   const x=item.x-renderCam;
   if(!item.taken&&x>-15&&x<W+15) tinyBone(x,item.y+Math.sin(t*3+item.x)*2);
@@ -426,10 +442,7 @@ function draw() {
  renderParticles();
  const exit=world.length-62-renderCam;
  if(exit>-21&&exit<W+44&&(!boss||boss.dead)){
-  rect(exit-11,FLOOR-37,22,37,'#765344');
-  rect(exit-8,FLOOR-34,16,34,'#513d43');
-  rect(exit-20,FLOOR-49,40,13,'#5b3c40');
-  text(idx===9?'HOME':'EXIT →',exit,FLOOR-40,'#ffde99',7,'center');
+  drawDoorway(exit,idx===9?'HOME':'EXIT →');
  }
  if(dialogueBubble&&dialogueBubble.until>t&&!dialog){
   const words=dialogueBubble.name+': '+dialogueBubble.line;

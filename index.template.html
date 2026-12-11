@@ -18,7 +18,7 @@ button{cursor:pointer;touch-action:manipulation;font-weight:650}
 button:hover{background:#6a4d5e}
 button:active,.controlgroup button.pressed{background:#965c48}
 :focus-visible{outline:3px solid #ffe098;outline-offset:2px}
-.stage{position:relative;width:min(100%,calc((100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),1280px);min-width:0;background:#2b2531;border:1px solid #b18a63;border-radius:9px;box-shadow:0 0 0 3px #332633,0 10px 30px #17151c70;overflow:hidden;user-select:none}
+.stage{position:relative;width:min(100%,calc((100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),1280px);min-width:0;background:#2b2531;border:1px solid #b18a63;border-radius:9px;box-shadow:0 0 0 3px #332633,0 10px 30px #17151c70;overflow:hidden}
 .scene{position:relative;isolation:isolate}
 canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none}
 canvas:focus-visible{outline-offset:-3px}
@@ -142,6 +142,21 @@ canvas:focus-visible{outline-offset:-3px}
 @media (orientation:landscape) and (max-height:440px) {
  .stage:has(#paused:not([hidden])){width:min(100%,calc((100dvh - 23px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),1280px)}
 }
+/* iOS selection and touch callouts are disabled only on the play controls. */
+#controls,#controls *{
+ -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+ -webkit-user-drag:none;touch-action:none;
+}
+#portrait{object-fit:cover;object-position:center 23%;width:100%;height:auto;aspect-ratio:1}
+@media (orientation:portrait) and (any-pointer:coarse), (orientation:portrait) and (hover:none){
+ body:has(#controls:not([hidden])){
+  align-items:end;
+  padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right));
+  padding-bottom:max(clamp(16px,11svh,94px),env(safe-area-inset-bottom));
+ }
+ .controls:not([hidden]){padding:12px 7px}
+ .controlgroup button{min-height:60px}
+}
 </style>
 </head>
 <body>
@@ -184,7 +199,7 @@ canvas:focus-visible{outline-offset:-3px}
     <div class="soundSettings">
      <label>Music <input id="musicVolume" type="range" min="0" max="100" value="57"></label>
      <label>Effects <input id="effectsVolume" type="range" min="0" max="100" value="85"></label>
-     <label>Reduce screen shake <input id="reduceMotion" type="checkbox"></label>
+     <label>Screen shake <select id="screenShake"><option value="off">Off</option><option value="on">On</option></select></label>
      <label>Frame rate <select id="frameRate"><option value="auto">Auto up to 60 FPS</option><option value="30">30 FPS</option></select></label>
     </div>
       <button id="pauseAudioCheck">Test sound</button>
@@ -212,7 +227,7 @@ canvas:focus-visible{outline-offset:-3px}
   <div id="credits" class="layer" hidden>
    <div class="panel creditsPanel">
     <h2 id="creditName"></h2>
-    <img id="creditPortrait" width="80" height="80" alt="Cast artwork">
+    <img id="creditPortrait" width="86" height="108" alt="Cast artwork">
     <p id="creditLine"></p><button id="skipCredits">Skip credits</button>
    </div>
   </div>
@@ -229,7 +244,7 @@ canvas:focus-visible{outline-offset:-3px}
   </div>
  </div>
  <div id="dialog" class="dialog" hidden role="dialog" aria-label="Character dialogue">
-  <img id="portrait" alt="Character portrait">
+  <img id="portrait" draggable="false" alt="Character portrait">
   <div>
    <div aria-live="polite" aria-atomic="true"><h3 id="speaker"></h3><p id="words"></p></div>
    <div class="footer"><small id="lineCount"></small><button id="skip" aria-label="Skip conversation" aria-keyshortcuts="S">Skip</button><button id="next">Next →</button></div>

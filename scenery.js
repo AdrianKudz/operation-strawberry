@@ -5,12 +5,12 @@ const ROOM = {
   props:[[540,'set_plant',38],[835,'prop_laundry',65],[1020,'prop_toolbox',52],[1250,'prop_ironing_board',108],[1700,'prop_laundry',57],[1930,'set_plant',30]]},
  lounge: {wall:'#b6a6a9', trim:'#ccb4ad', floor:'#777381', material:'carpet',
   panels:[[490,'panel'],[900,'window'],[1250,'panel'],[1530,'door']],
-  props:[[500,'prop_table',106],[440,'prop_chair',49],[562,'prop_chair',48],[800,'prop_bookshelf',70],[990,'set_plant',45],[1260,'prop_tv_cabinet',121],[1460,'set_plant',56]]},
+  props:[[500,'prop_table',106],[440,'prop_chair',49],[562,'prop_chair',48],[800,'prop_bookshelf',70],[990,'set_plant',45],[1460,'set_plant',56]]},
  bike: {wall:'#74aab0', trim:'#537c70', floor:'#55515b', material:'tarmac',
   panels:[[690,'trees'],[1200,'course'],[1660,'trees'],[2130,'course']],
   props:[[590,'set_tyres',59],[830,'set_cone',28],[1430,'set_tyres',67],[1860,'set_cone',50],[2270,'set_tyres',58]]},
  studio: {wall:'#463a53', trim:'#69526c', floor:'#685168', material:'studio',
-  panels:[[530,'sound'],[880,'console'],[1210,'sound'],[1550,'console']],
+  panels:[[522,'sound'],[782,'sound'],[1052,'sound'],[1350,'sound'],[1600,'console']],
   props:[[540,'prop_speaker',47],[724,'prop_keyboard',93],[951,'prop_speaker',62],[1120,'prop_microphone',40],[1470,'prop_stage_light',48],[1640,'prop_speaker',56]]},
  brick: {wall:'#826a79', trim:'#ad826f', floor:'#99734f', material:'wood',
   panels:[[550,'shelves'],[860,'window'],[1150,'shelves'],[1510,'panel']],
@@ -32,7 +32,7 @@ const ROOM = {
   props:[[500,'set_carton',65],[645,'prop_bookshelf',82],[885,'set_roadcase',68],[1020,'set_crate',81],[1270,'prop_tv_cabinet',94]]},
  coast: {wall:'#a9697c', trim:'#da8876', floor:'#c39a72', material:'sand'}
 };
-const COAST_START=1950;
+const COAST_START=1950, DRIVE_START=1770;
 let sceneryCache;
 
 function resizeSurface() {
@@ -215,9 +215,14 @@ function backdropPanel(g,x,kind,room,index) {
   return;
  }
  if(kind==='console'){
-  framePiece(g,x,y+25,166,75,{source:'scenery_studio',sx:153,sy:83,sw:216,sh:80});
-  area(g,'#5b455b',x-13,y+107,194,16);
-  area(g,'#2d273b',x+2,y+123,159,19);
+  const studio=imgs.scenery_studio;
+  if(studio?.naturalWidth){
+   // The desk and its monitors are separate furnishings, grounded at the skirting.
+   g.drawImage(studio,89,119,241,82,x-65,FLOOR-85,241,82);
+   g.drawImage(studio,143,75,124,55,x-11,FLOOR-130,124,55);
+   scenerySprite(g,'prop_speaker',x-35,FLOOR-73,32);
+   scenerySprite(g,'prop_speaker',x+142,FLOOR-73,32);
+  }
   return;
  }
  if(kind==='sound'){
@@ -255,7 +260,7 @@ function backdropPanel(g,x,kind,room,index) {
   area(g,'#e1be9a',x-5,y+21,215,8);
   return;
  }
- framePiece(g,x,y+6,110,64,{source:'scenery_house',sx:232,sy:51,sw:97,sh:56});
+ if(room!==ROOM.lounge) framePiece(g,x,y+6,78,47,{source:'scenery_house',sx:238,sy:53,sw:86,sh:51});
 }
 function paintFloor(theme) {
  const room=ROOM[theme];
@@ -369,8 +374,19 @@ function makeScenery() {
  }
  if(!outdoor) profile.panels.forEach(([x,kind],index)=>backdropPanel(g,x,kind,profile,index));
  sceneFurniture(g,profile);
+ if(world.theme==='lounge'){
+  const edge=Math.round(DRIVE_START*.88);
+  g.save();g.beginPath();g.rect(edge,0,canvas.width-edge,FLOOR);g.clip();
+  const sky=g.createLinearGradient(0,0,0,FLOOR);
+  sky.addColorStop(0,'#7ab3ca');sky.addColorStop(1,'#c6b589');
+  area(g,sky,edge,0,canvas.width-edge,FLOOR);
+  landscape(g,canvas.width,true);
+  g.restore();
+  area(g,'#644953',edge-8,0,9,FLOOR);
+  area(g,'#e1bc9e',edge-8,0,3,FLOOR);
+ }
  if(coast) drawCoast(g);
- return {theme:world.theme, canvas, floor:paintFloor(world.theme), coast:coast?paintFloor('coast'):null};
+ return {theme:world.theme, canvas, floor:paintFloor(world.theme), coast:coast?paintFloor('coast'):null, drive:world.theme==='lounge'?paintFloor('bike'):null};
 }
 function scenery() {
  const image=imgs['scenery_'+world.theme];
@@ -386,11 +402,11 @@ function scenery() {
  ctx.drawImage(sceneryCache.canvas,sourceX,0,W,FLOOR,0,0,W,FLOOR);
  const shift=((Math.round(renderCam)%512)+512)%512;
  for(let x=-shift;x<W;x+=512) ctx.drawImage(sceneryCache.floor,x,FLOOR);
- if(sceneryCache.coast) {
-  const edge=Math.max(0,Math.min(W,COAST_START-Math.round(renderCam)));
+ if(sceneryCache.coast||sceneryCache.drive) {
+  const edge=Math.max(0,Math.min(W,(sceneryCache.coast?COAST_START:DRIVE_START)-Math.round(renderCam)));
   if(edge<W){
    ctx.save();ctx.beginPath();ctx.rect(edge,FLOOR,W-edge,H-FLOOR);ctx.clip();
-   for(let x=-shift;x<W;x+=512) ctx.drawImage(sceneryCache.coast,x,FLOOR);
+   for(let x=-shift;x<W;x+=512) ctx.drawImage(sceneryCache.coast??sceneryCache.drive,x,FLOOR);
    ctx.restore();
   }
  }

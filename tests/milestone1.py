@@ -231,7 +231,7 @@ class MilestoneOne(unittest.TestCase):
         page.locator('#effectsVolume').fill('78')
         self.assertEqual(self.snap(page)['options']['music'], 21)
         self.assertEqual(self.snap(page)['options']['effects'], 78)
-        page.locator('#reduceMotion').check()
+        page.select_option('#screenShake','off')
         page.select_option('#frameRate', '30')
         page.click('#pauseMute')
         self.assertTrue(page.evaluate('__test.audio().muted'))
@@ -239,7 +239,7 @@ class MilestoneOne(unittest.TestCase):
         page.reload()
         page.click('#continue')
         self.assertEqual(self.snap(page)['options'], {
-            'muted':True,'music':21,'effects':78,'reduceMotion':True,'frameRate':'30',
+            'muted':True,'music':21,'effects':78,'screenShake':False,'frameRate':'30',
         })
         page.evaluate("""() => {
             Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});
