@@ -1,0 +1,230 @@
+{
+  "browser": "chromium 156.0.8078.79",
+  "tests_passed": 25,
+  "suite_wall_seconds": 96.945,
+  "cases": [
+    "test_all_scenes_and_release_integrity",
+    "test_checkpoints_intro_gate_boss_and_restart",
+    "test_controls_dialogue_pause_and_audio_settings",
+    "test_full_route_without_assistance",
+    "test_legacy_and_corrupt_saves_and_unavailable_storage",
+    "test_measured_render_cadence",
+    "test_optional_secrets_challenges_and_invoice",
+    "test_physics_motion_and_30_fps_fallback",
+    "test_viewports_multitouch_and_screenshots",
+    "test_m25_capture_gameplay_cast",
+    "test_m25_cast_and_expressions",
+    "test_m25_credits_preferences_and_coast",
+    "test_m25_extended_touch_hold_and_native_gesture_recovery",
+    "test_art_cinematic_and_crowned_boss",
+    "test_art_gameplay_scale_extensions_and_collision",
+    "test_art_release_uses_curated_runtime_assets",
+    "test_m26_first_cue_with_click_only_unlock",
+    "test_m26_first_touch_mouse_and_keyboard_unlock",
+    "test_m26_fixed_dialogue_and_notifications",
+    "test_m26_opening_cast_and_exterior_captures",
+    "test_m2_art_at_gameplay_scale",
+    "test_m2_audio_output_and_interruption",
+    "test_m2_keyboard_and_default_motion",
+    "test_m2_native_input_to_render_latency",
+    "test_m2_touch_actions_together"
+  ],
+  "route": [
+    {
+      "viewport": "desktop",
+      "passed": true,
+      "chapters": [
+        {
+          "chapter": 1,
+          "seconds": 14.2
+        },
+        {
+          "chapter": 2,
+          "seconds": 14.67
+        },
+        {
+          "chapter": 3,
+          "seconds": 17.9
+        },
+        {
+          "chapter": 4,
+          "seconds": 13.77
+        },
+        {
+          "chapter": 5,
+          "seconds": 14.4
+        },
+        {
+          "chapter": 6,
+          "seconds": 12.62
+        },
+        {
+          "chapter": 7,
+          "seconds": 11.08
+        },
+        {
+          "chapter": 8,
+          "seconds": 12.35
+        },
+        {
+          "chapter": 9,
+          "seconds": 15.5
+        },
+        {
+          "chapter": 10,
+          "seconds": 27.02
+        }
+      ],
+      "seconds": 153.5,
+      "damage": 295,
+      "treats": 69
+    },
+    {
+      "viewport": "portrait",
+      "passed": true,
+      "chapters": [
+        {
+          "chapter": 1,
+          "seconds": 14.2
+        },
+        {
+          "chapter": 2,
+          "seconds": 14.67
+        },
+        {
+          "chapter": 3,
+          "seconds": 17.9
+        },
+        {
+          "chapter": 4,
+          "seconds": 13.77
+        },
+        {
+          "chapter": 5,
+          "seconds": 14.4
+        },
+        {
+          "chapter": 6,
+          "seconds": 12.62
+        },
+        {
+          "chapter": 7,
+          "seconds": 11.08
+        },
+        {
+          "chapter": 8,
+          "seconds": 12.35
+        },
+        {
+          "chapter": 9,
+          "seconds": 15.5
+        },
+        {
+          "chapter": 10,
+          "seconds": 27.02
+        }
+      ],
+      "seconds": 153.5,
+      "damage": 295,
+      "treats": 69
+    }
+  ],
+  "http_smoke": [
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "http": 200,
+      "errors": [],
+      "portrait_aspect": 0.797
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "http": 200,
+      "errors": [],
+      "portrait_aspect": 0.808
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "http": 200,
+      "errors": [],
+      "portrait_aspect": 0.8
+    }
+  ],
+  "staged_files": 491,
+  "indexed_hashes_verified": 490,
+  "release_sha256": "728575ed8950f77aeba28d7e5dafdbd3a386ddcdb0d4bc24c7f931b416a3311e",
+  "runtime_handoff_files": 179,
+  "first-interaction-audio": [
+    {
+      "input": "desktop",
+      "track": "house",
+      "rms": 0.01388243876939732,
+      "diagnostic_clicked": false
+    },
+    {
+      "input": "portrait",
+      "track": "house",
+      "rms": 0.004044400633770365,
+      "diagnostic_clicked": false
+    },
+    {
+      "input": "keyboard",
+      "track": "house",
+      "rms": 0.004044400633770365,
+      "diagnostic_clicked": false
+    }
+  ],
+  "audio-rms": {
+    "menu": 0.008201781313024419,
+    "house": 0.029148236862362852,
+    "lounge": 0.033171846430604494,
+    "bike": 0.018397119203507672,
+    "studio": 0.018244070704645052,
+    "brick": 0.00464955216381746,
+    "gym": 0.004956061504751249,
+    "stage": 0.00447005288662252,
+    "teen": 0.005519453490240474,
+    "park": 0.004203379169728433,
+    "beach": 0.004764219693279548,
+    "boss-theme": 0.055585978356240566,
+    "fx-bark": 0.0230010246192915,
+    "fx-jump": 0.008718718380020411,
+    "fx-land": 0.003088768105922926,
+    "fx-dash": 0.009854875487897095,
+    "fx-treat": 0.008364260966556092,
+    "fx-break": 0.0378612453442135,
+    "fx-squeak": 0.006486230059520675,
+    "fx-goal": 0.005784938734227051,
+    "fx-crowd": 0.008025100920292546,
+    "fx-boss": 0.008810011713454,
+    "fx-remix": 0.004742483900561438,
+    "dialogue": 0.0043239132408302156,
+    "unmute": 0.009841465983039543,
+    "visibility-resume": 0.004868972020171299
+  },
+  "cadence": {
+    "auto": {
+      "fps": 58.1,
+      "median_ms": 16.7,
+      "p95_ms": 18.4
+    },
+    "30": {
+      "fps": 30.1,
+      "median_ms": 33.3,
+      "p95_ms": 33.8
+    }
+  },
+  "latency": {
+    "count": 18,
+    "median_ms": 25.6,
+    "p95_ms": 27.4
+  }
+}

@@ -252,8 +252,8 @@ class MilestoneTwo(baseline.MilestoneOne):
                 backing:document.getElementById('game').width,logical:480};
         }""")
         self.assertEqual(data['imageFailures'],0)
-        self.assertEqual(data['sofa'],'prop_sofa')
-        self.assertEqual(data['ironing'],'prop_ironing_board')
+        self.assertEqual(data['sofa'],'def_sofa_new')
+        self.assertEqual(data['ironing'],'def_ironing_board')
         self.assertEqual(data['collision'],190)
         self.assertGreaterEqual(data['backing'],data['logical']*2)
 

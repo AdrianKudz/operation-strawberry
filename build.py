@@ -8,27 +8,34 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 
 
-def png_uri(image):
-    return 'data:image/png;base64,' + base64.b64encode(image.read_bytes()).decode()
+def image_uri(image):
+    return 'data:image/' + image.suffix[1:] + ';base64,' + base64.b64encode(image.read_bytes()).decode()
 
 
 def build(output, *, test=False):
     assets = {
-        image.stem: png_uri(image)
+        image.stem: image_uri(image)
         for image in (sorted((ROOT / 'assets').glob('*.png'))
                       + sorted((ROOT / 'assets' / 'polish').glob('*.png')))
-        if not image.stem.startswith(('app_icon_', 'portrait_', 'expression_', 'emote', 'pose_', 'npc_'))
+        if not image.stem.startswith(('app_icon_', 'portrait_', 'expression_', 'emote',
+                                      'pose_', 'npc_', 'scenery_', 'gull_king_', 'set_gull_'))
         or image.stem == 'npc_josh'
     }
     cast_dir = ROOT / 'assets' / 'approved_cast'
     cast = json.loads((cast_dir / 'runtime.json').read_text(encoding='utf-8'))
+    definitive = ROOT / 'assets' / 'definitive'
+    assets.update({image.stem: image_uri(image)
+                   for image in sorted(definitive.iterdir())
+                   if image.suffix in ('.png', '.webp')})
     for character in cast.values():
-        for key in (character['portrait'], *character['expressions'].values(), *character['poses'].values()):
-            assets[key] = png_uri(cast_dir / (key + '.png'))
+        for key in (character['portrait'], *character['expressions'].values(),
+                    *character['poses'].values(), *character.get('movement', ())):
+            if key not in assets:
+                assets[key] = image_uri(cast_dir / (key + '.png'))
     game = (ROOT / 'game.js').read_text(encoding='utf-8')
     hook = (ROOT / 'tests/game_hook.js').read_text(encoding='utf-8') if test else ''
     parts = {
-        'ICON': png_uri(ROOT / 'assets' / 'app_icon_192.png'),
+        'ICON': image_uri(ROOT / 'assets' / 'app_icon_192.png'),
         'ART': 'const ART=' + json.dumps(assets, separators=(',', ':')) + ';',
         'LEVELS': (ROOT / 'levels.js').read_text(encoding='utf-8') + ';\n'
         + 'const APPROVED_CAST=' + json.dumps(cast, separators=(',', ':')) + ';\n'

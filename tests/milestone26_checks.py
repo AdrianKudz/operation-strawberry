@@ -99,17 +99,17 @@ class Milestone26(baseline.MilestoneOne):
                 painted.length=0;__test.draw();
                 return painted.map(entry=>entry.key);
             }""",chapter)
-            self.assertFalse(any(name.startswith('set_gull') for name in names), chapter)
+            self.assertFalse(any(name.startswith('def_scout_') for name in names), chapter)
         result = page.evaluate("""()=>{
             __test.load(4);__test.skip();__test.place(120);
             painted.length=0;__test.draw();
-            const idle=painted.find(({key})=>key.startsWith('actor_katie'));
+            const idle=painted.find(({key})=>key==='def_idle_katie');
             const dog=painted.find(({key})=>key.startsWith('idle'));
             __test.place(180,FLOOR,150);
             painted.length=0;__test.draw();
-            const turned=painted.find(({key})=>key.startsWith('actor_katie'));
+            const turned=painted.find(({key})=>key==='def_idle_katie');
             const run=painted.find(({key})=>key.startsWith('run'));
-            return {idle,turned,dog,run,books:painted.some(({key})=>key==='set_books')};
+            return {idle,turned,dog,run,books:painted.some(({key})=>key==='def_katie_books')};
         }""")
         self.assertEqual(result['idle']['key'], result['turned']['key'])
         self.assertEqual(result['idle']['args'][1:4], result['turned']['args'][1:4])

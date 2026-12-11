@@ -12,7 +12,7 @@ class Milestone25(baseline.MilestoneOne):
         page.click('#start')
         summary=page.evaluate("""() => ({
             cast:Object.keys(APPROVED_CAST).length,
-            expressions:Object.values(APPROVED_CAST).reduce((n,c)=>n+Object.keys(c.expressions).length,0),
+            expressions:new Set(Object.values(APPROVED_CAST).flatMap(c=>Object.values(c.expressions))).size,
             assignments:LEVELS.flatMap(level=>[level.intro,level.gates[0].speech,level.outro])
               .concat([FINALE]).flatMap(lines=>(lines??[]).flatMap(([speaker],i)=>{
                 const mood=PORTRAIT_MOODS.get(lines)?.[i];
@@ -20,7 +20,7 @@ class Milestone25(baseline.MilestoneOne):
               })),
             missing:Object.values(imgs).filter(i=>!i.naturalWidth).length
         })""")
-        self.assertEqual(summary,{'cast':20,'expressions':76,'assignments':[],'missing':0})
+        self.assertEqual(summary,{'cast':20,'expressions':80,'assignments':[],'missing':0})
         for line,mood,filename in [(0,'concerned','grandma'),(5,'happy','sandie'),(9,'surprised','sandie')]:
             page.evaluate('(line)=>{dialog.i=line;showLine();__test.draw();}',line)
             portrait=page.locator('#portrait')

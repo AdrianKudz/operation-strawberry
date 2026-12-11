@@ -2,9 +2,12 @@
   "jake": {
     "portrait": "cast_jake",
     "expressions": {
-      "happy": "face_jake_happy",
-      "excited": "face_jake_excited",
-      "sleepy": "face_jake_sleepy"
+      "calm": "full_jake_calm",
+      "surprised": "full_jake_surprised",
+      "concerned": "full_jake_concerned",
+      "laughing": "full_jake_laughing",
+      "happy": "full_jake_calm",
+      "excited": "full_jake_surprised"
     },
     "poses": {},
     "ground": 118,
@@ -13,27 +16,37 @@
   "sandie": {
     "portrait": "cast_sandie",
     "expressions": {
-      "happy": "face_sandie_happy",
-      "laughing": "face_sandie_laughing",
-      "gentle": "face_sandie_gentle",
-      "surprised": "face_sandie_surprised"
+      "calm": "full_sandie_calm",
+      "surprised": "full_sandie_surprised",
+      "concerned": "full_sandie_concerned",
+      "laughing": "full_sandie_laughing",
+      "happy": "full_sandie_calm",
+      "gentle": "full_sandie_calm"
     },
     "poses": {
-      "pose_1": "actor_sandie_pose_1"
+      "idle": "def_idle_sandie"
     },
     "ground": 118,
-    "height": 86
+    "height": 86,
+    "movement": [
+      "def_move_sandie_0",
+      "def_move_sandie_1",
+      "def_move_sandie_2",
+      "def_move_sandie_3"
+    ]
   },
   "adrian": {
     "portrait": "cast_adrian",
     "expressions": {
-      "happy": "face_adrian_happy",
-      "laughing": "face_adrian_laughing",
-      "surprised": "face_adrian_surprised",
-      "unimpressed": "face_adrian_unimpressed"
+      "calm": "full_adrian_calm",
+      "surprised": "full_adrian_surprised",
+      "concerned": "full_adrian_concerned",
+      "laughing": "full_adrian_laughing",
+      "happy": "full_adrian_calm",
+      "unimpressed": "full_adrian_concerned"
     },
     "poses": {
-      "pose_1": "actor_adrian_pose_1"
+      "idle": "def_idle_adrian"
     },
     "ground": 118,
     "height": 94
@@ -41,13 +54,14 @@
   "emma": {
     "portrait": "cast_emma",
     "expressions": {
-      "happy": "face_emma_happy",
-      "laughing": "face_emma_laughing",
-      "surprised": "face_emma_surprised",
-      "concerned": "face_emma_concerned"
+      "calm": "full_emma_calm",
+      "surprised": "full_emma_surprised",
+      "concerned": "full_emma_concerned",
+      "laughing": "full_emma_laughing",
+      "happy": "full_emma_calm"
     },
     "poses": {
-      "pose_1": "actor_emma_pose_1"
+      "idle": "def_idle_emma"
     },
     "ground": 118,
     "height": 91
@@ -55,13 +69,16 @@
   "paul": {
     "portrait": "cast_paul",
     "expressions": {
-      "happy": "face_paul_happy",
-      "laughing": "face_paul_laughing",
-      "attentive": "face_paul_attentive",
-      "unimpressed": "face_paul_unimpressed"
+      "calm": "full_paul_calm",
+      "surprised": "full_paul_surprised",
+      "concerned": "full_paul_concerned",
+      "laughing": "full_paul_laughing",
+      "happy": "full_paul_calm",
+      "unimpressed": "full_paul_concerned",
+      "attentive": "full_paul_calm"
     },
     "poses": {
-      "pose_1": "actor_paul_pose_1"
+      "idle": "def_idle_paul"
     },
     "ground": 118,
     "height": 94
@@ -69,13 +86,14 @@
   "grandma": {
     "portrait": "cast_grandma",
     "expressions": {
-      "happy": "face_grandma_happy",
-      "laughing": "face_grandma_laughing",
-      "surprised": "face_grandma_surprised",
-      "concerned": "face_grandma_concerned"
+      "calm": "full_grandma_calm",
+      "surprised": "full_grandma_surprised",
+      "concerned": "full_grandma_concerned",
+      "laughing": "full_grandma_laughing",
+      "happy": "full_grandma_calm"
     },
     "poses": {
-      "pose_1": "actor_grandma_pose_1"
+      "idle": "def_idle_grandma"
     },
     "ground": 118,
     "height": 82
@@ -83,13 +101,15 @@
   "josh": {
     "portrait": "cast_josh",
     "expressions": {
-      "happy": "face_josh_happy",
-      "laughing": "face_josh_laughing",
-      "surprised": "face_josh_surprised",
-      "smirk": "face_josh_smirk"
+      "calm": "full_josh_calm",
+      "surprised": "full_josh_surprised",
+      "concerned": "full_josh_concerned",
+      "laughing": "full_josh_laughing",
+      "happy": "full_josh_calm",
+      "smirk": "full_josh_calm"
     },
     "poses": {
-      "pose_1": "actor_josh_pose_1"
+      "idle": "def_idle_josh"
     },
     "ground": 118,
     "height": 96
@@ -97,13 +117,15 @@
   "brendan": {
     "portrait": "cast_brendan",
     "expressions": {
-      "happy": "face_brendan_happy",
-      "laughing": "face_brendan_laughing",
-      "surprised": "face_brendan_surprised",
-      "unimpressed": "face_brendan_unimpressed"
+      "calm": "full_brendan_calm",
+      "surprised": "full_brendan_surprised",
+      "concerned": "full_brendan_concerned",
+      "laughing": "full_brendan_laughing",
+      "happy": "full_brendan_calm",
+      "unimpressed": "full_brendan_concerned"
     },
     "poses": {
-      "idle": "actor_brendan_idle"
+      "idle": "def_idle_brendan"
     },
     "ground": 118,
     "height": 94
@@ -111,13 +133,14 @@
   "dave": {
     "portrait": "cast_dave",
     "expressions": {
-      "happy": "face_dave_happy",
-      "laughing": "face_dave_laughing",
-      "surprised": "face_dave_surprised",
-      "concerned": "face_dave_concerned"
+      "calm": "full_dave_calm",
+      "surprised": "full_dave_surprised",
+      "concerned": "full_dave_concerned",
+      "laughing": "full_dave_laughing",
+      "happy": "full_dave_calm"
     },
     "poses": {
-      "pose_1": "actor_dave_pose_1"
+      "idle": "def_idle_dave"
     },
     "ground": 118,
     "height": 84
@@ -125,13 +148,15 @@
   "katie": {
     "portrait": "cast_katie",
     "expressions": {
-      "happy": "face_katie_happy",
-      "laughing": "face_katie_laughing",
-      "surprised": "face_katie_surprised",
-      "gentle": "face_katie_gentle"
+      "calm": "full_katie_calm",
+      "surprised": "full_katie_surprised",
+      "concerned": "full_katie_concerned",
+      "laughing": "full_katie_laughing",
+      "happy": "full_katie_calm",
+      "gentle": "full_katie_calm"
     },
     "poses": {
-      "pose_1": "actor_katie_pose_1"
+      "idle": "def_idle_katie"
     },
     "ground": 118,
     "height": 89
@@ -139,13 +164,15 @@
   "dev": {
     "portrait": "cast_dev",
     "expressions": {
-      "confident": "face_dev_confident",
-      "laughing": "face_dev_laughing",
-      "surprised": "face_dev_surprised",
-      "determined": "face_dev_determined"
+      "calm": "full_dev_calm",
+      "surprised": "full_dev_surprised",
+      "concerned": "full_dev_concerned",
+      "laughing": "full_dev_laughing",
+      "confident": "full_dev_calm",
+      "determined": "full_dev_concerned"
     },
     "poses": {
-      "pose_1": "actor_dev_pose_1"
+      "idle": "def_idle_dev"
     },
     "ground": 118,
     "height": 100
@@ -153,13 +180,15 @@
   "george": {
     "portrait": "cast_george",
     "expressions": {
-      "happy": "face_george_happy",
-      "laughing": "face_george_laughing",
-      "surprised": "face_george_surprised",
-      "focused": "face_george_focused"
+      "calm": "full_george_calm",
+      "surprised": "full_george_surprised",
+      "concerned": "full_george_concerned",
+      "laughing": "full_george_laughing",
+      "happy": "full_george_calm",
+      "focused": "full_george_calm"
     },
     "poses": {
-      "pose_1": "actor_george_pose_1"
+      "idle": "def_idle_george"
     },
     "ground": 118,
     "height": 87
@@ -167,13 +196,17 @@
   "mali": {
     "portrait": "cast_mali",
     "expressions": {
-      "unimpressed": "face_mali_unimpressed",
-      "smirk": "face_mali_smirk",
-      "annoyed": "face_mali_annoyed",
-      "amused": "face_mali_amused"
+      "calm": "full_mali_calm",
+      "surprised": "full_mali_surprised",
+      "concerned": "full_mali_concerned",
+      "laughing": "full_mali_laughing",
+      "unimpressed": "full_mali_concerned",
+      "annoyed": "full_mali_concerned",
+      "amused": "full_mali_laughing",
+      "smirk": "full_mali_calm"
     },
     "poses": {
-      "pose_1": "actor_mali_pose_1"
+      "idle": "def_idle_mali"
     },
     "ground": 118,
     "height": 87
@@ -181,26 +214,37 @@
   "mum": {
     "portrait": "cast_mum",
     "expressions": {
-      "happy": "face_mum_happy",
-      "frightened": "face_mum_frightened",
-      "relieved": "face_mum_relieved"
+      "calm": "full_mum_calm",
+      "surprised": "full_mum_surprised",
+      "concerned": "full_mum_concerned",
+      "laughing": "full_mum_laughing",
+      "happy": "full_mum_calm",
+      "frightened": "full_mum_concerned"
     },
     "poses": {
-      "pose_1": "actor_mum_pose_1"
+      "idle": "def_idle_mum"
     },
     "ground": 118,
-    "height": 89
+    "height": 89,
+    "movement": [
+      "def_move_mum_0",
+      "def_move_mum_1",
+      "def_move_mum_2",
+      "def_move_mum_3"
+    ]
   },
   "adam": {
     "portrait": "cast_adam",
     "expressions": {
-      "happy": "face_adam_happy",
-      "laughing": "face_adam_laughing",
-      "surprised": "face_adam_surprised",
-      "enthusiastic": "face_adam_enthusiastic"
+      "calm": "full_adam_calm",
+      "surprised": "full_adam_surprised",
+      "concerned": "full_adam_concerned",
+      "laughing": "full_adam_laughing",
+      "happy": "full_adam_calm",
+      "enthusiastic": "full_adam_surprised"
     },
     "poses": {
-      "pose_1": "actor_adam_pose_1"
+      "idle": "def_idle_adam"
     },
     "ground": 118,
     "height": 98
@@ -208,12 +252,14 @@
   "louisa": {
     "portrait": "cast_louisa",
     "expressions": {
-      "happy": "face_louisa_happy",
-      "laughing": "face_louisa_laughing",
-      "concerned": "face_louisa_concerned"
+      "calm": "full_louisa_calm",
+      "surprised": "full_louisa_surprised",
+      "concerned": "full_louisa_concerned",
+      "laughing": "full_louisa_laughing",
+      "happy": "full_louisa_calm"
     },
     "poses": {
-      "pose_1": "actor_louisa_pose_1"
+      "idle": "def_idle_louisa"
     },
     "ground": 118,
     "height": 87
@@ -221,28 +267,35 @@
   "amaya": {
     "portrait": "cast_amaya",
     "expressions": {
-      "happy": "face_amaya_happy",
-      "giggling": "face_amaya_giggling",
-      "surprised": "face_amaya_surprised",
-      "upset": "face_amaya_upset"
+      "calm": "full_amaya_calm",
+      "surprised": "full_amaya_surprised",
+      "concerned": "full_amaya_concerned",
+      "laughing": "full_amaya_laughing",
+      "happy": "full_amaya_calm"
     },
     "poses": {
       "sit": "actor_amaya_sit"
     },
     "ground": 118,
-    "height": 43
+    "height": 43,
+    "movement": [
+      "def_crawl_amaya_0",
+      "def_crawl_amaya_1"
+    ]
   },
   "franklin": {
     "portrait": "cast_franklin",
     "expressions": {
-      "excited": "face_franklin_excited",
-      "laughing": "face_franklin_laughing",
-      "surprised": "face_franklin_surprised",
-      "determined": "face_franklin_determined"
+      "calm": "full_franklin_calm",
+      "surprised": "full_franklin_surprised",
+      "concerned": "full_franklin_concerned",
+      "laughing": "full_franklin_laughing",
+      "excited": "full_franklin_surprised",
+      "determined": "full_franklin_concerned"
     },
     "poses": {
-      "pose_1": "actor_franklin_pose_1",
-      "kick": "actor_franklin_kick"
+      "kick": "actor_franklin_kick",
+      "idle": "def_idle_franklin"
     },
     "ground": 118,
     "height": 65
@@ -250,13 +303,16 @@
   "bob": {
     "portrait": "cast_bob",
     "expressions": {
-      "happy": "face_bob_happy",
-      "confused": "face_bob_confused",
-      "surprised": "face_bob_surprised",
-      "amused": "face_bob_amused"
+      "calm": "full_bob_calm",
+      "surprised": "full_bob_surprised",
+      "concerned": "full_bob_concerned",
+      "laughing": "full_bob_laughing",
+      "happy": "full_bob_calm",
+      "confused": "full_bob_surprised",
+      "amused": "full_bob_laughing"
     },
     "poses": {
-      "pose_1": "actor_bob_pose_1"
+      "idle": "def_idle_bob"
     },
     "ground": 118,
     "height": 92
@@ -264,9 +320,12 @@
   "ralph": {
     "portrait": "cast_ralph",
     "expressions": {
-      "happy": "face_ralph_happy",
-      "excited": "face_ralph_excited",
-      "sleepy": "face_ralph_sleepy"
+      "calm": "full_ralph_calm",
+      "surprised": "full_ralph_surprised",
+      "concerned": "full_ralph_concerned",
+      "laughing": "full_ralph_laughing",
+      "happy": "full_ralph_calm",
+      "excited": "full_ralph_surprised"
     },
     "poses": {},
     "ground": 118,

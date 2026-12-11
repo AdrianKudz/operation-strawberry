@@ -11,8 +11,6 @@ for(const [name,uri] of Object.entries(ART)){
  image.src=uri;
  imgs[name]=image;
 }
-let artReady=false;
-Promise.allSettled(Object.values(imgs).map(image=>image.decode())).then(()=>{artReady=true;});
 const keys = new Map(), held = new Map(), padButtons = [];
 const STEP = 1 / 60, STORAGE = 'operation-strawberry-v3', SETTINGS = STORAGE + '-settings';
 const padActions = [[0,'jump'],[1,'bark'],[2,'dash'],[9,'pause']];
@@ -144,7 +142,7 @@ function hud() {
 function portrait(name){
  const approved=APPROVED_CAST[name.toLowerCase()];
  if(approved) return ART[approved.portrait];
- const image=imgs.gull_king_idle;
+ const image=imgs.def_king_idle;
  if(!image?.naturalWidth) return ART.cast_jake;
  const {canvas,g}=makePaper(72,72);
  area(g,'#73839a',0,0,72,72);
@@ -199,7 +197,7 @@ function showLine(){
  const lineIndex=dialog.i;
  const currentDialog=dialog;
  const opening=idx===0&&dialog.lines===world.intro;
- $('dialog').toggleAttribute('data-cinematic',opening);
+ $('dialog').toggleAttribute('data-cinematic',opening||dialog.lines===BOSS_INTRO||dialog.lines===FINALE);
  const playCue=()=>{
   if(dialog!==currentDialog||dialog.i!==lineIndex||paused||document.hidden) return;
   tone(name==='Jake'?520:260+(name.charCodeAt(0)%12)*22,.045,.018);
@@ -453,6 +451,15 @@ function update(dt) {
  runSeconds+=dt;
  if (dance&&!dance.done) return;
  levelTime+=dt;
+ if(idx===7){
+  const mum=world.npcs.find(actor=>actor.name==='Mum');
+  if(mum){
+   const offset=mum.offset??0;
+   const retreat=Math.abs(p.x-mum.x-offset)<74&&Math.abs(offset)<31;
+   mum.moving=retreat;
+   if(retreat) mum.offset=offset+(p.x<=mum.x+offset?1:-1)*36*dt;
+  }
+ }
  const dir=Number(hasInput('right')||padDir>0)-Number(hasInput('left')||padDir<0);
  if (dir&&p.dash<=0) p.face=dir;
  p.dash=Math.max(0,p.dash-dt);p.dashCD=Math.max(0,p.dashCD-dt);
@@ -502,9 +509,7 @@ function update(dt) {
    toastTimer=0;
    $('toast').classList.remove('show');
    setCheckpoint(boss.x-238);
-   openDialogue([['Jake','You’re doing that on purpose.'],['Jake','Bit bigger up close, aren’t you?'],
-    ['Sandie','Jake! There you are. I’ve been looking everywhere for you.','gentle'],
-    ['Sandie','Oh, you found it!','happy'],['Jake','Watch this.','excited']],()=>{});
+   openDialogue(BOSS_INTRO,()=>{});
    return;
   }
   boss.time+=dt;

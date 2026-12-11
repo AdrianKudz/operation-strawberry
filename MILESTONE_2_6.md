@@ -1,32 +1,39 @@
-# Milestone 2.6 — Playtest corrections and artwork handoff status
+# Milestone 2.6 — Definitive artwork integration and playtest corrections
 
-The private development branch starts from Milestone 2.5 commit `d63680a`. The definitive handoff attachment exceeds the 32 MiB transfer limit. Its documentation, manifest and artwork are pending transfer. The current build uses the approved artwork already in the repository, including the 20 character portraits and Milestone 2.5 expression assets.
+This pass builds on the playtest fixes at commit `6daa6f9` on the existing private development branch. All four archives are together in the Cloud scratch staging directory. It contains 491 files, including the package index. All 490 indexed files matched their byte counts and SHA-256 hashes. Image dimensions and decoding matched for the available entries in the older asset manifest. That manifest also describes 28 files omitted from this edition. The package index determined availability.
 
-## Playtest corrections
+The release uses the existing game and approved dialogue. Handoff documents and prototypes guided asset selection and staging. The current Milestone 2.6 request determines what ships. The review HTML, raw sheets and private references stay outside the release.
 
-- Audio unlock is attempted synchronously on trusted mouse, touch and keyboard interactions, including native button activation. The opening line waits for a suspended audio context before playing its cue, and abandons the cue if the player has already advanced. Both Test sound buttons remain available.
-- Dialogue has a fixed size and scrolls internally if a line exceeds its text area. Mobile keeps the canvas in the same position when switching between dialogue and gameplay. Checkpoint notices sit near the bottom of the scene and are hidden during dialogue. Existing touch input and gesture recovery remain in place.
-- The skippable House 44 opening stages the morning, Grandma at the ironing, Sandie’s arrival and the strawberry theft. It cuts outdoors for the gull’s landing and flight, then displays the title. It uses the existing house and street paintings, game sprites and sound effects. The new comic art remains pending.
-- Indoor gameplay uses feather clues. Outdoor chapter exits use route markers instead of freestanding doors. Supporting NPCs turn toward the current speaker or Jake while retaining their existing grounded poses. Jake uses his established idle and running frames. Katie carries books in Dave’s chapter and mentions marking her page. Emma has Coke in the opening and credits.
-- The 4.5-second credit timing, default disabled screen shake, saves, checkpoints and existing chapter mechanics carry forward.
+## Integrated artwork
 
-[Chapter screenshots, current expressions and opening preview](qa/milestone26/GALLERY.md)
+| Area | Implementation |
+|---|---|
+| Dialogue | All 20 canonical masters match the handoff byte for byte. The 80 new full-size candidates provide calm, concerned, laughing and surprised portraits at native resolution (209–210 pixels wide). Existing line-by-line directions use these expression families where appropriate. Unmapped moods, including sleepy, fall back to the master. The 4:5 portrait window sits within the fixed dialogue box. |
+| Characters | All 17 standing human characters use grounded idle frames, with Amaya in her seated pose. Dialogue actors face their scene partner. Sandie walks into the opening, Adrian’s mum steps away when Jake approaches, Amaya crawls in the reunion and Franklin uses the kick pose. Jake and Ralph keep the established idle, run and action frames. Emma’s Coke, Katie’s books, Dev’s sweets and other signature props appear in context. |
+| Environments | All 20 supplied environment plates appear across gameplay and cinematics. Each chapter uses its own base plate. Authored thresholds lead to the hallway and garden, driveway, course extension, recording booth, workbench, promenade and arena. Art pans within a plate at a uniform scale. Doorways remain indoors and the seafront uses a route marker. |
+| Platforms and objects | Integrated sofas, ironing board, wooden ledges, crates, tyres, cones, music equipment, building bricks and bridges, treadmills, stage cases, logs, coastal ledges, a fan and football assets. Art sits on the existing walkable surfaces. The physical ramp contour and a few older fitted assets remain where they match the collision geometry better. |
+| Enemies and vehicles | The scout uses the coherent gull family outdoors. Interior scenes retain feather clues. Eight individual frames from the final artwork give the Seagull King the same crown and red cape in idle, taunt, hover, glide, dive, hit, recovery and defeat. The plush is a separate sprite. The Transit and Lexus use extracted side views and Josh keeps the established helmeted rider with the selected Yamaha art. Exact vehicle models are provisional. |
+| Cinematics | The skippable sequence opens on Grandma’s ironing and Sandie’s arrival, moves to animated garden staging, then shows three cropped comic panels around the outdoor theft and title. The final comic panel is omitted to keep the boss reveal for the beach. House 44 has a street cutaway, and Bob’s chapter adds a binocular view, promenade and crowned King reveal. The existing ending dialogue has staged coast reunion and ironing visuals. |
 
-## Remaining artwork and gameplay
+[Gameplay screenshots from all ten chapters, all 20 characters, dialogue and cinematic preview](qa/definitive/GALLERY.md) · [Runtime artwork sources](assets/definitive/sources.json)
 
-The new full-size expressions, standing and action sprites, final crowned and red-caped Seagull King, comic panels, enemies, platform and vehicle sheets, and extended backgrounds require the definitive package. The existing collision map and boss art remain in use. Some chapters still have visible transitions between the detailed backgrounds and their extensions. The outdoor exit markers identify the existing routes. A staged coast transition, three combat phases, health with invulnerability and checkpoint recovery, unique chapter mechanics and the 18–25 minute story remain on the [Milestone 3 plan](MILESTONE_3_PLAN.md).
+## Playtest behaviour
 
-## Verification and private preview
-
-Use the owner-only port 3000 preview in the ChatGPT conversation. Choose **New game** for the opening and use **Next** or **Skip**. Cloud can verify the listening service locally. Its outbound proxy rejects a connection to the hosted preview, so standalone authentication is unverified. The embedded preview in the signed-in conversation was the route that worked in the earlier iPhone playtest.
+The original audio, volume and Test sound controls carry forward. The first valid mouse, touch or keyboard action unlocks audio. Mobile dialogue holds the canvas in place and checkpoint notices stay clear of the objectives and dialogue. Saves, checkpoints, menus, touch cancellation, default-off screen shake and 4.5-second credit cards carry forward.
 
 | Verification | Result |
 |---|---|
-| Regression suite | All 22 cases passed on Chromium 156.0.8078.79. |
-| First interaction | Post-mix output on the first mouse click, emulated phone tap and keyboard start without using Test sound. A separate test disabled music and simulated click-only audio activation. The probe measured audio output from the opening effect. |
-| Desktop and emulated mobile | Stable dialogue and canvas geometry through every opening line on desktop, two portrait sizes and landscape. Checkpoints, save and continue, touch controls and credits passed. The release served HTTP 200 with zero page, console or request errors at desktop, portrait and landscape sizes. |
-| Full route | All ten chapters and the ending in 153.5 simulated seconds each on desktop and emulated portrait with dialogue skipped. This is a regression route. The 18–25 minute normal playthrough remains a Milestone 3 target. |
-| Frame cadence | Headless emulated landscape measured 59.5 FPS in Auto and 30.0 FPS fixed, with p95 frame times of 17.6 and 34.0 milliseconds respectively. |
-| Art and choreography | Reviewed all ten chapter captures and the opening at game scale. Render checks confirm Jake changes from idle to run, existing NPC frames stay grounded while turning, Katie carries books, and indoor gameplay uses no gull sprite. |
+| Chromium suite | 25 passed in 96.9 seconds. Covers the full route, checkpoints, saves and credits, multiline dialogue geometry, long-hold and multitouch cancellation, audio and curated runtime art. |
+| First-interaction audio | Mouse, emulated phone tap and keyboard produced nonzero mixed output without the diagnostic. A separate click-only activation test measured the opening cue with music disabled. |
+| Traversal | All ten chapters and the ending completed on desktop and emulated portrait in 153.5 simulated seconds with dialogue skipped. Loading artwork left gameplay timings and the recorded route totals intact. |
+| Frame cadence | Headless landscape measured 58.1 FPS in Auto and 30.1 FPS fixed. Their 95th percentile frame times were 18.4 and 33.8 milliseconds. |
+| Release on port 3000 | HTTP 200, successful first interaction and opening skip, and no console or resource errors on desktop, phone portrait and phone landscape. Cloud’s outbound proxy blocks direct verification of the hosted preview login. |
+| Visual review | Inspected the ten chapter views, extension thresholds, props and vehicles, 20 actors, native expressions, comic panels, boss poses and ending staging in the running game. The tests also verify that Jake lands at the collision height on the new brick platform. |
 
-Physical iPhone Safari and WebKit remain unverified in this build. [Measurements](qa/milestone26/MEASUREMENTS.json)
+[Raw measurements](qa/definitive/MEASUREMENTS.json)
+
+## Private preview and remaining work
+
+Use the owner-only port 3000 preview from the ChatGPT conversation. Choose **New game** to see the opening, or **Continue** to use a saved run. If standalone sign-in fails in Safari, use the signed-in embedded preview that worked in the earlier iPhone playtest.
+
+The handoff includes a limited number of action frames and environment plates. Some supporting character actions use staging and separate props. Bespoke action loops, a reference-verified seated Yamaha rider and bespoke room extensions for the gym, theatre, bedroom, park and Bob’s storage remain art production items. The scene transition, boss reveal and reunion visuals are in place. The three-heart system, damaging hazards, distinct three-phase boss behaviour, playable reunion and 18–25-minute authored adventure remain in the [Milestone 3 plan](MILESTONE_3_PLAN.md). Physical iPhone Safari and WebKit remain unverified in this build.
