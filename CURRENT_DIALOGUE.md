@@ -97,7 +97,7 @@ This is the exact static dialogue data, not the full approved staging. Condition
 ### Intro
 - Dave: Careful. That’s not attached yet.
 - Dave: Yeah. That bit.
-- Katie: Is that Jake?
+- Katie: Is that Jake? I’ll just mark my page.
 - Dave: He’s already broken something.
 - Dave: Look at this. I can see the garden from here.
 - Dave: Is that what you’re after?

@@ -2,7 +2,29 @@
 const AUDIO=(()=>{
  let ac,master,musicGain,fxGain,output,unlock,track='',step=0,next=0,muted=false,volume=.7,layers=3,musicVol=.57,fxVol=.85,noise,active=new Set(),effects=new Set();
  const freq=n=>440*Math.pow(2,(n-69)/12);
- function init(){try{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();master=ac.createGain();musicGain=ac.createGain();fxGain=ac.createGain();output=ac.createDynamicsCompressor();musicGain.connect(master);fxGain.connect(master);master.connect(output);output.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const data=noise.getChannelData(0);let seed=12345;for(let i=0;i<data.length;i++){seed=(seed*1664525+1013904223)>>>0;data[i]=(seed/4294967296)*2-1}mix();}resume();return ac;}catch{return null}}
+ function init(){
+  try {
+   if(!ac){
+    const Context=window.AudioContext||window.webkitAudioContext;
+    if(!Context) return;
+    ac=new Context();
+    master=ac.createGain();musicGain=ac.createGain();fxGain=ac.createGain();
+    output=ac.createDynamicsCompressor();
+    musicGain.connect(master);fxGain.connect(master);
+    master.connect(output);output.connect(ac.destination);
+    noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
+    const data=noise.getChannelData(0);
+    let seed=12345;
+    for(let i=0;i<data.length;i++){
+     seed=(seed*1664525+1013904223)>>>0;
+     data[i]=(seed/4294967296)*2-1;
+    }
+    mix();
+   }
+   resume();
+   return ac;
+  } catch {return null}
+ }
  function mix(){if(!ac)return;master.gain.setTargetAtTime(muted?0:volume,ac.currentTime,.04);musicGain.gain.setTargetAtTime(musicVol,ac.currentTime,.04);fxGain.gain.setTargetAtTime(fxVol,ac.currentTime,.04)}
  function voice(hz,at,dur,amp,type='triangle',dest=musicGain,to=null){if(!ac||ac.state!=='running'||muted||amp<=0||(dest===fxGain&&fxVol===0)||(dest===musicGain&&musicVol===0))return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(20,hz),at);if(to)o.frequency.exponentialRampToValueAtTime(Math.max(20,to),at+dur*.8);g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(amp,at+Math.min(.015,dur*.2));g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(g);g.connect(dest);o.start(at);o.stop(at+dur+.015);const voices=dest===musicGain?active:effects;voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect();}}
  function hiss(at,dur,amp,cut=1600,dest=fxGain,high=false){if(!ac||ac.state!=='running'||muted||(dest===fxGain&&fxVol===0)||(dest===musicGain&&musicVol===0))return;const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;f.type=high?'highpass':'lowpass';f.frequency.value=cut;g.gain.setValueAtTime(amp,at);g.gain.exponentialRampToValueAtTime(.0001,at+dur);n.connect(f);f.connect(g);g.connect(dest);n.start(at);n.stop(at+dur);const voices=dest===musicGain?active:effects;voices.add(n);n.onended=()=>{voices.delete(n);n.disconnect();f.disconnect();g.disconnect();}}

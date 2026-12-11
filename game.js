@@ -193,7 +193,30 @@ function showLine(){
  $('words').textContent=words;
  $('portrait').src=face ? ART[face] : portrait(name);
  $('portrait').dataset.mood=face ? mood : 'neutral';
- $('lineCount').textContent=`${dialog.i+1}/${dialog.lines.length}`;$('next').textContent=dialog.i===dialog.lines.length-1?'Continue →':'Next →';tone(name==='Jake'?520:260+(name.charCodeAt(0)%12)*22,.045,.018);if(idx===0&&dialog.lines===world.intro&&[7,8].includes(dialog.i))sfx('squeak');if(name==='Sandie'&&words.includes('baby'))sfx('checkpoint');if(words.includes('Shotgun'))sfx('engine');if(words.includes('that’s going in the track'))sfx('click');if(name==='Jake'&&words==='Didn’t count.')framePose='land';if(name==='Jake'&&['Finished.','That was the show.'].includes(words))framePose='sleep';if(words.includes('That was a full bag!'))sfx('squeak');if(words.includes('Where’s my baby'))framePose='run0';if(name==='Adrian'&&words.includes('calculations'))sfx('cash');}
+ $('dialogCopy').scrollTop=0;
+ $('lineCount').textContent=`${dialog.i+1}/${dialog.lines.length}`;
+ $('next').textContent=dialog.i===dialog.lines.length-1?'Continue →':'Next →';
+ const lineIndex=dialog.i;
+ const currentDialog=dialog;
+ const opening=idx===0&&dialog.lines===world.intro;
+ $('dialog').toggleAttribute('data-cinematic',opening);
+ const playCue=()=>{
+  if(dialog!==currentDialog||dialog.i!==lineIndex||paused||document.hidden) return;
+  tone(name==='Jake'?520:260+(name.charCodeAt(0)%12)*22,.045,.018);
+  if(opening&&lineIndex===0) sfx('click');
+  if(opening&&[7,8].includes(lineIndex)) sfx('squeak');
+  if(opening&&lineIndex===9) sfx('boss');
+  if(name==='Sandie'&&words.includes('baby')) sfx('checkpoint');
+  if(words.includes('Shotgun')) sfx('engine');
+  if(words.includes('that’s going in the track')) sfx('click');
+  if(words.includes('That was a full bag!')) sfx('squeak');
+  if(name==='Adrian'&&words.includes('calculations')) sfx('cash');
+ };
+ if(ac?.state==='running') playCue();
+ else if(ac) AUDIO.ready().then(ready=>{if(ready) playCue();});
+ if(name==='Jake'&&words==='Didn’t count.') framePose='land';
+ if(name==='Jake'&&['Finished.','That was the show.'].includes(words)) framePose='sleep';
+}
 function finishDialogue() {
  if (!dialog || paused) return;
  const after=dialog.after;
@@ -515,7 +538,7 @@ function update(dt) {
  hud();
 }
 
-const CREDIT_SCENES=[['Jake','Starring as himself, strawberry recovered.'],['Sandie','Taking another photo of Jake.'],['Adrian','Updating the spreadsheet.'],['Josh','One more wheelie.'],['Brendan','Uploading Jake’s new track.'],['Dave','Building a brick strawberry.'],['Dev','Lifting weights. Eating sweets.'],['George','Teaching Ralph to dance.'],['Mali','Definitely not looking at Jake photos.'],['Paul','Looking for his keys. Again.'],['Emma','Finally having a cup of tea.'],['Grandma','Still ironing.'],['Bob','Bringing the abandoned collection home.'],['Katie','Photographing the antics.'],['Mum','Enjoying the peace and quiet.'],['Adam','Packing his Pompey shirt.'],['Franklin','Scoring into a suitcase.'],['Louisa','Out for another walk.'],['Amaya','Waving goodbye.'],['Ralph','Chasing his tail.']];
+const CREDIT_SCENES=[['Jake','Starring as himself, strawberry recovered.'],['Sandie','Taking another photo of Jake.'],['Adrian','Updating the spreadsheet.'],['Josh','One more wheelie.'],['Brendan','Uploading Jake’s new track.'],['Dave','Building a brick strawberry.'],['Dev','Lifting weights. Eating sweets.'],['George','Teaching Ralph to dance.'],['Mali','Definitely not looking at Jake photos.'],['Paul','Looking for his keys. Again.'],['Emma','Finally having a Coke.'],['Grandma','Still ironing.'],['Bob','Bringing the abandoned collection home.'],['Katie','Reading one more chapter.'],['Mum','Enjoying the peace and quiet.'],['Adam','Packing his Pompey shirt.'],['Franklin','Scoring into a suitcase.'],['Louisa','Out for another walk.'],['Amaya','Waving goodbye.'],['Ralph','Chasing his tail.']];
 const CREDIT_SECONDS=4.5;
 function renderCredit(){
  const i=Math.floor(creditsTime/CREDIT_SECONDS);
@@ -675,16 +698,16 @@ function inputKey(event){
 }
 window.addEventListener('keydown',event=>{
  if(event.ctrlKey||event.metaKey||event.altKey||event.isComposing) return;
- if(!ac||ac.state!=='running') audio();
  const value=inputKey(event),kind=keymap[value];
  if(!kind) return;
+ if(event.isTrusted&&!event.repeat) unlockFromGesture();
  if(kind==='pause'&&state==='play'){
   event.preventDefault();
   if(!event.repeat) togglePause();
   return;
  }
  if(paused||state==='menu'||state==='end') return;
- if(event.target.closest?.('input,select,textarea,[contenteditable]')) return;
+ if(event.target.closest?.('input,select,textarea,#dialogCopy,[contenteditable]')) return;
  // Keep Enter's native activation for the focused menu or dialogue button.
  if(event.target.closest?.('button')&&(kind==='advance'||value===' ')){
   if(event.repeat&&dialog) event.preventDefault();
@@ -798,8 +821,15 @@ $('frameRate').onchange=event=>{
  nextDraw=null;
 };
 function unlockFromGesture(){if(!ac||ac.state!=='running') audio();}
-document.addEventListener('pointerdown',unlockFromGesture,{capture:true,passive:true});
-document.addEventListener('pointerup',unlockFromGesture,{capture:true,passive:true});
+function unlockOnPlayInteraction(event){
+ if(!event.isTrusted||!event.target.closest?.('main')) return;
+ if(event.type==='pointerdown'&&event.pointerType!=='mouse') return;
+ unlockFromGesture();
+}
+// Safari can deliver activation at touchend or only when a button's click fires.
+// Keep each path synchronous with the trusted event.
+for(const type of ['pointerdown','pointerup','touchend','click'])
+ document.addEventListener(type,unlockOnPlayInteraction,{capture:true,passive:true});
 for(const id of ['audioCheck','pauseAudioCheck']){
  $(id).onclick=async()=>{
   audio();
