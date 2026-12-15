@@ -18,8 +18,7 @@ def build(output, *, test=False):
         for image in (sorted((ROOT / 'assets').glob('*.png'))
                       + sorted((ROOT / 'assets' / 'polish').glob('*.png')))
         if not image.stem.startswith(('app_icon_', 'portrait_', 'expression_', 'emote',
-                                      'pose_', 'npc_', 'scenery_', 'gull_king_', 'set_gull_'))
-        or image.stem == 'npc_josh'
+                                      'pose_', 'npc_', 'ralph_', 'scenery_', 'gull_king_', 'set_gull_'))
     }
     cast_dir = ROOT / 'assets' / 'approved_cast'
     cast = json.loads((cast_dir / 'runtime.json').read_text(encoding='utf-8'))

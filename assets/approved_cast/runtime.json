@@ -327,7 +327,11 @@
       "happy": "full_ralph_calm",
       "excited": "full_ralph_surprised"
     },
-    "poses": {},
+    "poses": {
+      "idle": "def_ralph_idle",
+      "bark": "def_ralph_bark"
+    },
+    "movement": ["def_ralph_walk", "def_ralph_run"],
     "ground": 118,
     "height": 46
   }

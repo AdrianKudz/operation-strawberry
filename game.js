@@ -210,7 +210,7 @@ function setControls() {
 function openDialogue(lines,after) {
  if (!lines?.length) { after?.(); return; }
  clearInput();
- dialog={lines,i:0,after};
+ dialog={lines,i:0,elapsed:0,after};
  setControls();
  showLine();
  $('next').focus({preventScroll:true});
@@ -637,7 +637,10 @@ function movePlayer(dt,dir) {
 function update(dt) {
  if (paused) return;
  t+=dt;sceneTime+=dt;
- if(dialog&&(state==='play'||state==='ending')) storySeconds+=dt;
+ if(dialog){
+  dialog.elapsed+=dt;
+  if(state==='play'||state==='ending') storySeconds+=dt;
+ }
  poseTime=Math.max(0,poseTime-dt);
  if (!poseTime&&!dialog) framePose=null;
  if (creditsVisible) {creditsTime+=dt;renderCredit();}

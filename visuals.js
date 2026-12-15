@@ -153,15 +153,10 @@ function stageClutter(o){
  shadow(x,FLOOR,width*.85);
  proportional(key,x,FLOOR,width);
 }
-function person(name,x,y,s=1,speaking=false,riding=false,face=1,movementTime=null) {
+function person(name,x,y,s=1,speaking=false,face=1,movementTime=null) {
  if(x<-66||x>W+66) return;
  const actor=APPROVED_CAST[name.toLowerCase()];
  if(!actor) return;
- if(riding){
-  // Preserve the helmeted Yamaha sequence until a seated cel is available.
-  proportional('npc_josh',x,y-Math.floor(levelTime*10)%2,25);
-  return;
- }
  const base=actor.poses.sit??actor.poses.idle??actor.poses.pose_1;
  const moving=movementTime!==null&&actor.movement?.length;
  const key=moving ? actor.movement[Math.floor(movementTime*10)%actor.movement.length]
@@ -208,10 +203,14 @@ function tinyBone(x,y) {
 function dog(x,y,frame,face=1,alpha=1){
  const image=imgs[frame];
  if(!image?.naturalWidth) return;
- const scale=frame.startsWith('ralph')?1:1.26;
  ctx.globalAlpha=alpha;
- proportional(frame,x,y,image.naturalWidth*scale,{flip:face<0});
+ proportional(frame,x,y,image.naturalWidth*1.26,{flip:face<0});
  ctx.globalAlpha=1;
+}
+function drawRalph(x,y,pose,face=1){
+ const actor=APPROVED_CAST.ralph, scale=.83;
+ shadow(x,y,28,.65);
+ paintArt(pose,x-64*scale,y-actor.ground*scale,128*scale,128*scale,face<0);
 }
 function jake() {
  const opening=openingBeat();
@@ -288,14 +287,13 @@ function motorcycle() {
  const pitch=world.raceStart===undefined?0:Math.max(0,(Math.sin((levelTime-world.raceStart)*2.7)-.52)/.48)*.29;
  const wheelX=x-22, wheelY=FLOOR-6;
  shadow(x-pitch*32,FLOOR,55-pitch*65,.8);
- // Use the rear wheel as the pivot and move the rider with the seat.
- const seatX=wheelX+14*Math.cos(pitch)-18*Math.sin(pitch);
- const seatY=wheelY-14*Math.sin(pitch)-18*Math.cos(pitch);
- proportional('npc_josh',seatX,seatY+10,20);
+ // The rider's saddle and grip follow the same pivot as the bike.
  ctx.save();
  ctx.translate(wheelX,wheelY);
  ctx.rotate(-pitch);
  proportional('def_yamaha',22,6,64);
+ const scale=.55;
+ paintArt('def_josh_rider',14-23*scale,-20-47*scale,64*scale,70*scale);
  ctx.restore();
  if(world.raceStart!==undefined&&!world.rivalFinished){
   for(let i=0;i<3;i++){
@@ -325,7 +323,7 @@ function castAndScenes() {
    x=15+46*clamp(sceneTime*2.3,0,1);
    if(sceneTime*2.3<1) movement=sceneTime;
   }
-  person(actor.name,x,FLOOR,1,actor.name===speaker,false,actor.moving?Math.sign(actor.offset):listener<x+renderCam?-1:1,movement);
+  person(actor.name,x,FLOOR,1,actor.name===speaker,actor.moving?Math.sign(actor.offset):listener<x+renderCam?-1:1,movement);
  }
  if(idx===0){
   if(opening>=0&&opening<5){
@@ -445,23 +443,32 @@ function drawOpeningExterior(beat) {
  }
 }
 
+// Two staggered rows keep the full cast readable in the same shot on phones.
+const BEACH_REUNION=[
+ ['Grandma',31,183,.81],['Paul',77,185,.82],['Brendan',123,184,.79],
+ ['Dev',169,184,.85],['George',215,183,.80],['Dave',261,183,.79],
+ ['Emma',307,184,.82],['Josh',353,185,.82],['Adrian',399,183,.82],
+ ['Mum',447,187,.82],['Bob',40,221,.94],['Katie',91,222,.93],
+ ['Adam',133,222,.96],['Franklin',172,224,.98],['Sandie',307,223,1.02],
+ ['Amaya',341,226,.94],['Louisa',384,222,.99],['Mali',435,222,1]
+];
 function drawFinaleScene() {
  const beat=dialog.i;
  const ground=223;
+ const speaker=dialog.lines[beat][0];
  rect(0,0,W,H,'#382632');
  if(beat<10){
   scenePlate('coast',215,.30,ground);
-  const step=clamp(sceneTime*40,0,29);
-  person('Sandie',119+step,ground,1.06,false,false,1,step<29?sceneTime:null);
-  const speaker=dialog.lines[beat][0];
-  if(APPROVED_CAST[speaker.toLowerCase()]?.poses.idle) person(speaker,305,ground,1.05,true,false,-1);
-  person('Amaya',386-step,ground,.87,false,false,-1,step<29?sceneTime:null);
-  dog(219,ground,'toy',-1);
+  for(const [name,x,y,scale] of BEACH_REUNION)
+   person(name,x,y,scale,name===speaker,x<240?1:-1);
+  shadow(219,ground,29,.8);
+  dog(219,ground,beat===9&&sceneTime<.32?'bark':'toy');
+  drawRalph(263,ground,APPROVED_CAST.ralph.poses.idle,-1);
  } else {
   scenePlate('house44',210,.49,ground);
-  person('Grandma',205,ground,1.04,false,false,-1);
-  person('Adrian',312,ground,1.04,false,false,-1);
-  person('Sandie',367,ground,1.04,false,false,-1);
+  person('Grandma',205,ground,1.04,speaker==='Grandma',-1);
+  person('Adrian',312,ground,1.04,speaker==='Adrian',-1);
+  person('Sandie',367,ground,1.04,speaker==='Sandie',-1);
   if(beat>=14){
    ironingStation(184,ground,sceneTime);
    foldedIroning(243,ground);
@@ -522,8 +529,8 @@ function drawGullGag(){
 function drawKingReveal() {
  rect(0,0,W,H,'#382632');
  scenePlate('beach_arena',374,.58,208);
- const approach=clamp(sceneTime*55,0,36);
- gull(332-approach,dialog.i===0?170:193,dialog.i===0?'glide':'idle',true,true,101);
+ const approach=clamp(dialog.elapsed/.66,0,1);
+ gull(332-36*approach,170+23*approach,approach<1?'glide':'idle',true,true,101);
  dog(121,199,'idle1');
 }
 
@@ -586,7 +593,14 @@ function bossScene(){
  const king=kingPosition(), x=king.x-renderCam;
  if(boss.dead){
   const defeatTime=levelTime-(boss.defeatedAt??-2);
-  if(defeatTime<1.8) gull(x,FLOOR-Math.max(0,.35-defeatTime)*28,'defeated',false,true);
+  // A recovered save has no live catch time and cannot replay the departure.
+  const sinceCatch=boss.caughtAt===undefined?null:levelTime-boss.caughtAt;
+  if(!boss.toyTaken||sinceCatch!==null&&sinceCatch<.48){
+   gull(x,FLOOR-Math.max(0,.35-defeatTime)*28,'defeated',false,true);
+  } else if(sinceCatch!==null&&sinceCatch<1.68){
+   const flight=(sinceCatch-.48)/1.2;
+   gull(x+310*flight,FLOOR-152*flight,'glide',false,true,null,1);
+  }
   if(!boss.toyTaken){
    const toy=fallenToy();
    shadow(toy.x-renderCam,FLOOR,19,Math.max(.2,1-(FLOOR-toy.y)/72));
@@ -719,9 +733,12 @@ function draw() {
  drawCardio();
  if(ralph){
   const rx=ralph.x-renderCam;
-  shadow(rx,FLOOR,25,.65);
+  const actor=APPROVED_CAST.ralph;
   const celebrating=levelTime-world.goalAt<1.4;
-  dog(rx,ralph.y,Math.abs(p.vx)>15||celebrating?'ralph_run'+Math.floor(t*11)%4:'ralph_idle0',p.face);
+  const frame=celebrating&&Math.sin(levelTime*10)>.35?actor.poses.bark
+   :Math.abs(p.vx)>15||celebrating?actor.movement[Math.floor(t*9)%actor.movement.length]
+   :actor.poses.idle;
+  drawRalph(rx,ralph.y,frame,p.face);
   if(celebrating&&ball) text('GOAL!',clamp(ball.goal-renderCam,32,W-32),FLOOR-84,'#ffe8ab',15,'center');
  }
  bossScene();
