@@ -31,7 +31,27 @@ const options = {muted:false, music:57, effects:85, screenShake:false, frameRate
 const clueTypes={house:'missing tools',lounge:'red fluff',bike:'race flags',studio:'music samples',brick:'building bricks',gym:'training tokens',stage:'stage stars',teen:'feathers',park:'dog treats',beach:'lost treasures'};
 const invoiceNames={house:'House 44 repairs',lounge:'Living-room repair',bike:'Stunt course equipment',studio:'Studio supplies',brick:'LEGO repairs',gym:'Gym equipment',stage:'Stage props',teen:'Bedroom belongings',park:'Park equipment',beach:'Miscellaneous property'};
 function puff(x,y,color,count=7){for(let i=0;i<count&&particles.length<100;i++)particles.push({x,y,vx:(Math.random()-.5)*80,vy:-20-Math.random()*55,life:.35+Math.random()*.35,color});}
-function renderParticles(){for(let a of particles){ctx.globalAlpha=Math.min(1,a.life*3);rect(a.x-renderCam,a.y,2,2,a.color)}ctx.globalAlpha=1;}
+function updateParticles(dt){
+ let alive=0;
+ for(const particle of particles){
+  particle.life-=dt;
+  if(particle.life<=0) continue;
+  particle.x+=particle.vx*dt;
+  particle.y+=particle.vy*dt;
+  particle.vy+=120*dt;
+  particles[alive++]=particle;
+ }
+ particles.length=alive;
+}
+function renderParticles(){
+ for(const particle of particles){
+  const x=particle.x-renderCam;
+  if(x<-2||x>W||particle.y<-2||particle.y>H) continue;
+  ctx.globalAlpha=Math.min(1,particle.life*3);
+  rect(x,particle.y,2,2,particle.color);
+ }
+ ctx.globalAlpha=1;
+}
 function award(n){if(!achievements.has(n)){achievements.add(n);notify(n+" unlocked!");sfx("checkpoint");}}
 function speak(name,line){dialogueBubble={name,line,until:t+3.5};}
 function discover(n){if(!secrets.has(n)){secrets.add(n);award(n);puff(p.x,p.y-18,"#f6cf72",18);}}
@@ -113,6 +133,10 @@ function loadOptions() {
 function changeOption(key,value) {
  options[key]=value;
  applyOptions();
+ if(key==='frameRate'){
+  resizeSurface();
+  nextDraw=null;
+ }
  writeLocal(SETTINGS,options);
 }
 function audio(){ac=AUDIO.init();}
@@ -127,6 +151,8 @@ function hud() {
   $('health').setAttribute('aria-label',`Jake has ${p.health} of 3 hearts`);
  }
  const objective=boss?.dead&&!boss.toyTaken?'Catch or pick up the squeaky strawberry'
+  : endingChoice?'Bark to show Sandie the strawberry'
+  : boss?.toyTaken?'Find Sandie by the beach exit →'
   : boss?.introduced&&!boss.dead ? (boss.phase===2?'Bark near the King!':BOSS_NOTICE[3-boss.hp])
   : world.cardio?'Jump over the foam · '+world.cardio.cleared+'/4'
   : stopObjective()??(!gate.done ? gate.label+(gate.need ? ' ('+clueCount+'/'+gate.need+')' : '')
@@ -207,7 +233,7 @@ function showLine(){
  const playCue=()=>{
   if(dialog!==currentDialog||dialog.i!==lineIndex||paused||document.hidden) return;
   tone(name==='Jake'?520:260+(name.charCodeAt(0)%12)*22,.045,.018);
-  if(opening&&lineIndex===0) sfx('click');
+  if(opening&&lineIndex===0) sfx('iron-start');
   if(opening&&[7,8].includes(lineIndex)) sfx('squeak');
   if(opening&&lineIndex===9) sfx('boss');
   if(name==='Sandie'&&words.includes('baby')) sfx('checkpoint');
@@ -216,8 +242,7 @@ function showLine(){
   if(words.includes('That was a full bag!')) sfx('squeak');
   if(name==='Adrian'&&words.includes('calculations')) sfx('cash');
  };
- if(ac?.state==='running') playCue();
- else if(ac) AUDIO.ready().then(ready=>{if(ready) playCue();});
+ AUDIO.cue(playCue);
  if(name==='Jake'&&words==='Didn’t count.') framePose='land';
  if(name==='Jake'&&['Finished.','That was the show.'].includes(words)) framePose='sleep';
 }
@@ -384,7 +409,38 @@ function begin(cont=false) {
 }
 function advance(){if(finished)return;finished=true;let lines=world.outro;if(idx===1){if(damage>chapterStart.damage)lines=[['Adrian','I’ll send you the invoice, Jake.','unimpressed'],['Sandie','Adrian, he’s only little.','gentle'],['Adrian','The repair bill isn’t.','concerned'],['Sandie','Look at him. He’s had a horrible morning.','gentle'],['Adrian','Fine. I’ll write it off.','happy']];else{lines=[['Adrian','Nothing broken? That’s a first.','surprised']];award('Model Citizen')}}openDialogue(lines,()=>{if(idx<LEVELS.length-1)loadLevel(idx+1);else ending()})}
 function formatTime(seconds){return Math.floor(seconds/60)+'m '+Math.floor(seconds%60)+'s';}
-function ending(){state='ending';saveProgress({finale:true,force:true});$('controls').hidden=true;$('hud').hidden=true;$('pause').hidden=true;award('A Very Good Boy');openDialogue(FINALE,()=>{state='end';clearSave();$('end').hidden=false;$('finalBill').textContent='£'+damage.toFixed(0);$('finalTreats').textContent=treats;$('finalTime').textContent=formatTime(runSeconds);$('adventureTime').textContent=formatTime(runSeconds+storySeconds);$('invoiceRows').textContent=Object.entries(invoice).map(([k,v])=>k+': £'+v).join(' · ')||'No damage. A statistical miracle.';$('continue').hidden=true;$('secretTotal').textContent=secrets.size+'/10';$('achList').textContent=[...achievements].join(' · ');$('bonusEnd').hidden=secrets.size<10;sfx('squeak');})}
+function renderInvoice(){
+ const rows=$('invoiceRows');
+ rows.replaceChildren();
+ const entries=Object.entries(invoice);
+ for(const [name,value] of entries.length?entries:[['No damage',0]]){
+  const item=document.createElement('dt'), cost=document.createElement('dd');
+  item.textContent=name;
+  cost.textContent='£'+value;
+  rows.append(item,cost);
+ }
+}
+function ending(){
+ state='ending';
+ award('A Very Good Boy');
+ saveProgress({finale:true,force:true});
+ $('controls').hidden=true;$('hud').hidden=true;$('pause').hidden=true;
+ openDialogue(FINALE,()=>{
+  state='end';
+  clearSave();
+  $('end').hidden=false;
+  $('finalBill').textContent='£'+damage.toFixed(0);
+  $('finalTreats').textContent=treats;
+  $('finalTime').textContent=formatTime(runSeconds);
+  $('adventureTime').textContent=formatTime(runSeconds+storySeconds);
+  renderInvoice();
+  $('continue').hidden=true;
+  $('secretTotal').textContent=secrets.size+'/10';
+  $('achList').textContent=[...achievements].join(' · ');
+  $('bonusEnd').hidden=secrets.size<10;
+  sfx('squeak');
+ });
+}
 function completeGate(){if(gate.done)return;
  if(nextStop()?.[1]<gate.x){notify(stopObjective());return;}if(gate.need&&clueCount<gate.need){notify('Collect the glowing items first: '+clueCount+'/'+gate.need);return;}gate.done=true;if(idx===6&&!dance?.mistakes)discover('Natural Performer');if(idx===8&&ball?.skilled)discover('Pompey’s New Signing');if(idx===8){sfx('crowd');for(const color of ['#fee6a1','#7c9fca','#f5b77d','#eee5cc'])puff(ball.goal,FLOOR-50,color,13);}if(idx===4){notify('Bridge deployed!');sfx('mechanical');world.bridgeTime=levelTime;}if(idx===3){sfx('remix');AUDIO.setLayers(3);}setCheckpoint(Math.max(checkpoint,gate.x+45));sfx(gate.kind==='football'?'goal':'gate');puff(gate.x,FLOOR-20,'#ffe298',16);notify('Clue secured! Keep going →');openDialogue(gate.speech,()=>{});saveProgress();hud()}
 function danceStep(key){if(!dance||dance.done||dance.cue>0)return;const wanted=dance.sequence[dance.i];if(key===wanted){framePose=key==='jump'?'jump1':key==='bark'?'bark':'run2';poseTime=.45;p.bark=key==='bark'?.3:0;landing=.15;puff(p.x,p.y-12,'#f9d88b',10);dance.i++;tone(440+dance.i*55,.12,.035);if(dance.i>=dance.sequence.length){dance.done=true;$('dance').hidden=true;completeGate()}else{dance.cue=dance.elapsed+(dance.i%4===0?1.32:.79);renderDance();}}else{dance.mistakes=(dance.mistakes||0)+1;tone(190,.07,.025);notify('George: Almost! Give that another go.')}}
@@ -590,8 +646,7 @@ function update(dt) {
   toastTimer-=dt;
   if (toastTimer<=0) $('toast').classList.remove('show');
  }
- for (const a of particles) {a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=120*dt;a.life-=dt;}
- if (particles.length) particles=particles.filter(a=>a.life>0);
+ updateParticles(dt);
  if (state!=='play'||dialog) return;
  runSeconds+=dt;
  if(world.cardio){updateCardio(dt);hud();return;}
@@ -616,6 +671,12 @@ function update(dt) {
  p.dash=Math.max(0,p.dash-dt);p.dashCD=Math.max(0,p.dashCD-dt);
  p.bark=Math.max(0,p.bark-dt);p.inv=Math.max(0,p.inv-dt);
  if(movePlayer(dt,dir)) return;
+ if(p.ground&&Math.abs(p.vx)>50&&p.dash===0&&levelTime>=(p.nextFootstep??0)){
+  const material=SCENE_SECTIONS[world.theme].findLast(section=>p.x>=section[0])?.[3];
+  const outdoors=material==='park'||material==='bike'||material==='coast';
+  p.nextFootstep=levelTime+.23;
+  sfx(outdoors?'step-grit':'step-soft');
+ }
  updateStops(dt);
  if(dialog) return;
  if (!gate.done&&gate.kind==='dance'&&Math.abs(p.x-gate.x)<70&&!(nextStop()?.[1]<gate.x)) {
@@ -675,11 +736,11 @@ function update(dt) {
   }
   if(ball.x>=ball.goal){
    if(ball.loft>52){ball.x=ball.goal-9;ball.v=-150;sfx('bounce');}
-   else {ball.x=ball.goal;completeGate();return;}
+   else {ball.x=ball.goal;world.goalAt=levelTime;completeGate();return;}
   }
  }
  if(ralph){
-  const playing=world.ralphPlayUntil>levelTime;
+  const playing=world.ralphPlayUntil>levelTime||levelTime-world.goalAt<1.4;
   const follow=playing?p.x+22:p.x-48;
   ralph.x+=(follow-ralph.x)*Math.min(1,dt*5);
   const hop=playing?FLOOR-Math.max(0,Math.sin(levelTime*10))*12:p.y;
@@ -709,21 +770,28 @@ const CREDIT_SCENES=[['Jake','Starring as himself, strawberry recovered.'],['San
 const CREDIT_SECONDS=4.5;
 function renderCredit(){
  const i=Math.floor(creditsTime/CREDIT_SECONDS);
+ if(i===CREDIT_SCENES.length&&creditsTime-i*CREDIT_SECONDS>=1.63&&!creditGrowled){
+  creditGrowled=true;
+  sfx('growl');
+ }
  if(i===creditIndex) return;
  creditIndex=i;
  const [name,line]=CREDIT_SCENES[i]??[];
+ const gag=i===CREDIT_SCENES.length;
+ $('credits').toggleAttribute('data-gull-gag',gag);
+ $('creditPortrait').hidden=gag;
  if(name){
   $('creditName').textContent=name==='Mum'?'Adrian’s mum':name;
   $('creditLine').textContent=line;
   $('creditPortrait').src=portrait(name);
- } else if(i===CREDIT_SCENES.length){
+ } else if(gag){
   $('creditName').textContent='One last visitor…';
   $('creditLine').textContent='The seagull lands outside. A growl from inside sends it flying.';
-  $('creditPortrait').src=portrait('Seagull King');
  } else endCredits();
 }
+let creditGrowled=false;
 function endCredits(){creditsVisible=false;$('credits').hidden=true;$('end').hidden=false;$('watchCredits').focus();}
-$('watchCredits').onclick=()=>{creditsVisible=true;creditsTime=0;creditIndex=-1;$('end').hidden=true;$('credits').hidden=false;renderCredit();$('skipCredits').focus()};$('skipCredits').onclick=endCredits;
+$('watchCredits').onclick=()=>{creditsVisible=true;creditsTime=0;creditIndex=-1;creditGrowled=false;$('end').hidden=true;$('credits').hidden=false;renderCredit();$('skipCredits').focus()};$('skipCredits').onclick=endCredits;
 function hasInput(action) {
  for (const value of keys.values()) if (value===action) return true;
  for (const value of held.values()) if (value===action) return true;
@@ -746,7 +814,12 @@ function focusGame() {
 }
 function pollPad() {
  let pad;
- try { pad=Array.from(navigator.getGamepads?.()||[]).find(Boolean); } catch {}
+ try {
+  const connected=navigator.getGamepads?.()||[];
+  for(const candidate of connected){
+   if(candidate){pad=candidate;break;}
+  }
+ } catch {}
  if (!pad) {padDir=0;padJump=false;padButtons.length=0;return;}
  const left=pad.axes[0]<-.25||pad.buttons[14]?.pressed;
  const right=pad.axes[0]>.25||pad.buttons[15]?.pressed;
@@ -794,8 +867,10 @@ function tickFrame(now) {
   fastFor=elapsed<19 ? fastFor+elapsed : Math.max(0,fastFor-elapsed*3);
   if (automaticRate===60&&slowFor>=900) {
    automaticRate=30;nextDraw=null;fastFor=0;
+   resizeSurface();
   } else if (automaticRate===30&&fastFor>=3500) {
    automaticRate=60;nextDraw=null;slowFor=0;
+   resizeSurface();
   }
  }
  pollPad();
@@ -986,10 +1061,7 @@ $('pauseMute').onclick=muteToggle;
 $('screenShake').onchange=event=>changeOption('screenShake',event.target.value==='on');
 $('musicVolume').oninput=event=>changeOption('music',+event.target.value);
 $('effectsVolume').oninput=event=>changeOption('effects',+event.target.value);
-$('frameRate').onchange=event=>{
- changeOption('frameRate',event.target.value);
- nextDraw=null;
-};
+$('frameRate').onchange=event=>changeOption('frameRate',event.target.value);
 function unlockFromGesture(){if(!ac||ac.state!=='running') audio();}
 function unlockOnPlayInteraction(event){
  if(!event.isTrusted||!event.target.closest?.('main')) return;
@@ -1017,8 +1089,8 @@ for(const id of ['audioCheck','pauseAudioCheck']){
 }
 new ResizeObserver(renderDialoguePage).observe($('words'));
 new ResizeObserver(resizeSurface).observe(c);
-resizeSurface();
 loadOptions();
+resizeSurface();
 $('continue').hidden=!readSave();
 $('endJake').src=ART.toy;
 /*__TEST__*/

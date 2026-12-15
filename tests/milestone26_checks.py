@@ -13,12 +13,12 @@ CLICK_ONLY_RESUME = """(() => {
         setTimeout(() => activatingClick = false);
     }, true);
     AudioContext.prototype.resume = function() {
-        return activatingClick ? resume.call(this)
+        return activatingClick ? resume.call(this).then(() => new Promise(resolve => setTimeout(resolve, 700)))
             : Promise.reject(new DOMException('Activation deferred until click', 'NotAllowedError'));
     };
 })();"""
 
-# The starting cue lasts only 60 ms. Record rendered PCM blocks beginning
+# The starting cue is brief. Record rendered PCM blocks beginning
 # before the tap, since the cue may finish before Playwright starts polling.
 FIRST_CUE_PROBE = """(() => {
     const connect = AudioNode.prototype.connect;
@@ -26,7 +26,7 @@ FIRST_CUE_PROBE = """(() => {
     AudioNode.prototype.connect = function(destination,...args) {
         const result = connect.call(this,destination,...args);
         if (destination===this.context.destination && this instanceof DynamicsCompressorNode) {
-            const recorder = this.context.createScriptProcessor(256,1,1);
+            const recorder = this.context.createScriptProcessor(1024,1,1);
             recorder.onaudioprocess = ({inputBuffer}) => {
                 const samples = inputBuffer.getChannelData(0);
                 let energy = 0;

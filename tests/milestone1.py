@@ -72,6 +72,10 @@ class MilestoneOne(unittest.TestCase):
         if init:
             context.add_init_script(init)
         page = context.new_page()
+        throttle = os.environ.get('STRAWBERRY_TEST_CPU_RATE')
+        if throttle and live and self.browser_name == 'chromium':
+            cdp = context.new_cdp_session(page)
+            cdp.send('Emulation.setCPUThrottlingRate', {'rate': float(throttle)})
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         self.addCleanup(self.assertEqual, [], errors)
@@ -494,12 +498,20 @@ class MilestoneOne(unittest.TestCase):
             page.wait_for_timeout(2100)
             times = page.evaluate('samples')
             intervals = [b-a for a,b in zip(times,times[1:])]
+            surface = page.locator('#game').evaluate("""canvas=>({
+                backing:canvas.width, display:canvas.getBoundingClientRect().width,
+                smoothing:canvas.getContext('2d').imageSmoothingEnabled
+            })""")
             metrics[mode] = {
                 'fps':round(1000/statistics.mean(intervals), 1),
                 'median_ms':round(statistics.median(intervals), 1),
                 'p95_ms':round(statistics.quantiles(intervals,n=20)[18], 1),
+                'surface':surface,
             }
         print('Live headless landscape cadence', json.dumps(metrics), flush=True)
+        self.assertEqual(metrics['auto']['surface']['display'], metrics['30']['surface']['display'])
+        self.assertGreater(metrics['auto']['surface']['backing'], metrics['30']['surface']['backing'])
+        self.assertFalse(metrics['30']['surface']['smoothing'])
         self.assertGreaterEqual(metrics['auto']['fps'], 25)
         self.assertAlmostEqual(metrics['30']['fps'], 30, delta=3)
         (OUT / 'cadence.json').write_text(json.dumps(metrics, indent=2))

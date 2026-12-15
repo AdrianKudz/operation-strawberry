@@ -174,7 +174,7 @@ function person(name,x,y,s=1,speaking=false,riding=false,face=1,movementTime=nul
  if(cel) paintPixels(cel,x-64*scale,y-actor.ground*scale,128*scale,128*scale,face<0);
  else paintArt(key,x-64*scale,y-actor.ground*scale,128*scale,128*scale,face<0);
  const hand=x+face*9, waist=y-actor.height*scale*.42;
- if(name==='Paul'&&openingBeat()===3) proportional('def_tape_measure',hand+4,waist+4,13);
+ if(name==='Paul'&&openingBeat()===3&&!cel) proportional('def_tape_measure',hand+4,waist+4,13);
  if(name==='Brendan'&&idx===3&&dialog) proportional('def_headphones_new',hand+2,waist,14);
  if(name==='Dave'&&idx===4&&dialog) proportional('def_brick_red_new',hand,waist+2,13);
  if(name==='George'&&idx===6&&dialog&&!cel) proportional('prop_microphone',hand+3,waist+6,12);
@@ -215,7 +215,10 @@ function dog(x,y,frame,face=1,alpha=1){
 }
 function jake() {
  const opening=openingBeat();
- const x=opening>=0&&opening<5?204:renderX-renderCam, y=renderY;
+ const ironing=opening>=0&&opening<5;
+ const greeting=opening===5||opening===6;
+ const x=ironing?216:greeting?89:renderX-renderCam;
+ const y=ironing?renderY-6:renderY;
  const speed=Math.abs(p.vx);
  const moving=speed>11;
  let frame='idle'+Math.floor(t*2)%2;
@@ -231,12 +234,13 @@ function jake() {
  if(boss?.toyTaken&&!moving&&p.ground) frame='toy';
  if(framePose) frame=framePose;
  if(state==='ending'||state==='end') frame='sleep';
- if(!gapAt(renderX)||p.support) shadow(x,p.support?y:FLOOR,27,Math.max(.2,1-(FLOOR-y)/60));
+ if(ironing) foldedIroning(x,FLOOR);
+ else if(!gapAt(renderX)||p.support) shadow(x,p.support?y:FLOOR,27,Math.max(.2,1-(FLOOR-y)/60));
  if(p.dash>0) for(let i=3;i>=1;i--){
   dog(x-p.face*i*11,y,frame,p.face,.09*(4-i));
   line(x-p.face*(9+i*9),y-7-i*4,x-p.face*(24+i*8),y-7-i*4,'#f9e2aa8a');
  }
- dog(x,y,frame,p.face,p.inv>0&&Math.floor(t*12)%2?.65:1);
+ dog(x,y,frame,greeting?-1:p.face,p.inv>0&&Math.floor(t*12)%2?.65:1);
  if(p.bark>0){
   const bx=x+p.face*24;
   line(bx,y-21,bx+p.face*11,y-24,'#f9db89',2);
@@ -251,7 +255,15 @@ function hazardSprite(h){
   text('✦',x,FLOOR-42,'#ffe3a1',9,'center');
   ctx.globalAlpha=.65;
  }
- if(h.kind==='vacuum') proportional('def_vacuum',x,FLOOR,33,{flip:p.x<h.x});
+ if(h.kind==='vacuum'){
+  const chasing=gate.done&&h.stun<=levelTime;
+  const face=p.x<h.x?-1:1;
+  proportional('def_vacuum',x,FLOOR,33,{flip:face<0});
+  if(chasing) for(let i=0;i<3;i++){
+   const drift=(levelTime*55+i*7)%22;
+   rect(x-face*(13+drift),FLOOR-2-i*2,3,1,'#ecd1a682');
+  }
+ }
  else if(h.kind==='squirrel'){
   rect(x-11,FLOOR-8,18,7,'#83513c');rect(x+2,FLOOR-15,9,10,'#b5794b');
   rect(x-13,FLOOR-22,5,17,'#a26749');rect(x+8,FLOOR-12,2,2,'#422c31');
@@ -273,21 +285,24 @@ function hazardSprite(h){
 function motorcycle() {
  const x=raceX-renderCam;
  if(x<-78||x>W+78) return;
- shadow(x,FLOOR,55,.8);
- const lift=Math.max(0,Math.sin(levelTime*4))*3;
- person('Josh',x-4,FLOOR-23-lift,.83,false,true);
- const wheelie=world.raceStart!==undefined&&Math.sin((levelTime-world.raceStart)*2.7)>.68;
- if(wheelie){
-  ctx.save();ctx.translate(x-22,FLOOR-lift-2);ctx.rotate(-.22);
-  proportional('def_yamaha',22,2,64);
-  ctx.restore();
- } else proportional('def_yamaha',x,FLOOR-lift,64);
- for(const wheel of [x-23,x+22]){
-  const angle=levelTime*30,wy=FLOOR-9-lift;
-  const dx=Math.cos(angle)*4,dy=Math.sin(angle)*4;
-  line(wheel-dx,wy-dy,wheel+dx,wy+dy,'#c6b9aa93');
+ const pitch=world.raceStart===undefined?0:Math.max(0,(Math.sin((levelTime-world.raceStart)*2.7)-.52)/.48)*.29;
+ const wheelX=x-22, wheelY=FLOOR-6;
+ shadow(x-pitch*32,FLOOR,55-pitch*65,.8);
+ // Use the rear wheel as the pivot and move the rider with the seat.
+ const seatX=wheelX+14*Math.cos(pitch)-18*Math.sin(pitch);
+ const seatY=wheelY-14*Math.sin(pitch)-18*Math.cos(pitch);
+ proportional('npc_josh',seatX,seatY+10,20);
+ ctx.save();
+ ctx.translate(wheelX,wheelY);
+ ctx.rotate(-pitch);
+ proportional('def_yamaha',22,6,64);
+ ctx.restore();
+ if(world.raceStart!==undefined&&!world.rivalFinished){
+  for(let i=0;i<3;i++){
+   const drift=(levelTime*58+i*7)%24;
+   line(x-26-drift,FLOOR-4-i*2,x-32-drift,FLOOR-4-i*2,'#f1d0a176');
+  }
  }
- for(let i=0;i<3;i++) line(x-30-i*8,FLOOR-5-i*3,x-38-i*10,FLOOR-5-i*3,'#f1d0a15f');
 }
 function castAndScenes() {
  const speaker=dialog?.lines[dialog.i][0];
@@ -299,25 +314,23 @@ function castAndScenes() {
   const listener=actor===speakingActor?renderX:speakingActor?.x??renderX;
   let x=actor.x+(actor.offset??0)-renderCam;
   let movement=actor.moving?levelTime:null;
-  if(opening>=0&&actor.name==='Grandma') x=259;
+  if(opening>=0&&actor.name==='Grandma') x=275;
+  if((opening===5||opening===6)&&actor.name==='Emma') x=131;
   if(opening===6&&actor.name==='Sandie') x=61;
   if(idx===6&&dance&&!dance.done){
    if(actor.name==='George') x=gate.x-72-renderCam;
    if(actor.name==='Katie') x=gate.x+68-renderCam;
   }
   if(opening===5&&actor.name==='Sandie'){
-   x=15+32*clamp(sceneTime*2.3,0,1);
+   x=15+46*clamp(sceneTime*2.3,0,1);
    if(sceneTime*2.3<1) movement=sceneTime;
   }
   person(actor.name,x,FLOOR,1,actor.name===speaker,false,actor.moving?Math.sign(actor.offset):listener<x+renderCam?-1:1,movement);
  }
  if(idx===0){
   if(opening>=0&&opening<5){
-   strawberry(219,FLOOR-6,.62);
-   for(let i=0;i<3;i++){
-    const rise=(sceneTime*12+i*4)%12;
-    rect(227+i*4,135-rise,2,2,'#fff4d280');
-   }
+   ironingStation(254,FLOOR,sceneTime);
+   strawberry(236,FLOOR-3,.62);
   } else if(opening===5||opening===6) strawberry(138,FLOOR-7,.64);
   else if(opening<0&&p.x<340){
    feather(306-renderCam,191);
@@ -377,6 +390,25 @@ function castAndScenes() {
  }
  if(idx===9&&renderX>COAST_START) proportional('def_barrel',2144-renderCam,FLOOR,27);
 }
+
+function ironingStation(x,ground,time){
+ const art=imgs.def_ironing_board;
+ if(!art?.naturalWidth) return;
+ // The transparent board crop starts below the baked iron.
+ ctx.drawImage(art,0,57,192,111,Math.round(x-23),ground-20,46,25);
+ for(let i=0;i<3;i++){
+  const rise=(time*13+i*4)%12;
+  rect(x-7+i*4,ground-28-rise,2,2,'#fff4d270');
+ }
+}
+
+function foldedIroning(x,ground){
+ shadow(x,ground,45,.8);
+ rect(x-22,ground-7,44,7,'#815c63');
+ rect(x-21,ground-11,41,5,'#c4b393');
+ rect(x-19,ground-10,38,1,'#f2dfb8');
+ rect(x-18,ground-5,36,1,'#b88f91');
+}
 function feather(x,y) {
  proportional('def_feather_new',x,y+8,19);
 }
@@ -415,23 +447,76 @@ function drawOpeningExterior(beat) {
 
 function drawFinaleScene() {
  const beat=dialog.i;
+ const ground=223;
  rect(0,0,W,H,'#382632');
  if(beat<10){
-  scenePlate('coast',215,.30,202);
+  scenePlate('coast',215,.30,ground);
   const step=clamp(sceneTime*40,0,29);
-  person('Sandie',119+step,202,1.06,false,false,1,step<29?sceneTime:null);
+  person('Sandie',119+step,ground,1.06,false,false,1,step<29?sceneTime:null);
   const speaker=dialog.lines[beat][0];
-  if(APPROVED_CAST[speaker.toLowerCase()]?.poses.idle) person(speaker,348,202,1.05,true,false,-1);
-  person('Amaya',386-step,202,.87,false,false,-1,step<29?sceneTime:null);
-  dog(219,202,'toy',-1);
+  if(APPROVED_CAST[speaker.toLowerCase()]?.poses.idle) person(speaker,305,ground,1.05,true,false,-1);
+  person('Amaya',386-step,ground,.87,false,false,-1,step<29?sceneTime:null);
+  dog(219,ground,'toy',-1);
  } else {
-  scenePlate('house44',210,.49,202);
-  person('Grandma',205,202,1.04);
-  person('Adrian',312,202,1.04,false,false,-1);
-  person('Sandie',367,202,1.04,false,false,-1);
-  dog(230,202,beat>=14?'sleep':'toy');
-  if(beat>=14) strawberry(243,196,.58);
+  scenePlate('house44',210,.49,ground);
+  person('Grandma',205,ground,1.04,false,false,-1);
+  person('Adrian',312,ground,1.04,false,false,-1);
+  person('Sandie',367,ground,1.04,false,false,-1);
+  if(beat>=14){
+   ironingStation(184,ground,sceneTime);
+   foldedIroning(243,ground);
+   dog(243,ground-6,'sleep');
+   strawberry(254,ground-11,.58);
+  }else{
+   dog(230,ground,'toy');
+   drawInvoiceProp();
+  }
  }
+}
+
+function drawInvoiceProp(){
+ const entries=Object.entries(invoice);
+ const rows=entries.length?entries.slice(0,3):[['No damage',0]];
+ rect(22,34,165,76+rows.length*12,'#4e3741');
+ rect(25,37,159,70+rows.length*12,'#f7e3be');
+ text('Damage invoice',34,53,'#63383c',10);
+ rows.forEach(([name,amount],i)=>{
+  text(name,34,66+i*12,'#543d36',7);
+  text('£'+amount,175,66+i*12,'#543d36',7,'right');
+ });
+ const footer=70+rows.length*12;
+ if(entries.length>rows.length) text('+ '+(entries.length-rows.length)+' more on the invoice',34,footer,'#79524a',7);
+ line(33,footer+6,175,footer+6,'#b88761');
+ text('Puppy-eyes discount',34,footer+21,'#63383c',8);
+ text('£0 due',175,footer+21,'#63383c',8,'right');
+}
+
+function drawGullGag(){
+ const beat=creditsTime-CREDIT_SCENES.length*CREDIT_SECONDS;
+ rect(0,0,W,H,'#332735');
+ scenePlate('house44',210,.51,201);
+ ctx.save();
+ ctx.beginPath();
+ ctx.rect(252,20,216,184);
+ ctx.clip();
+ scenePlate('house44_garden',383,.56,199);
+ rect(252,20,216,184,'#37445a34');
+ const landed=clamp(beat/.85,0,1), flee=Math.max(0,beat-1.72);
+ gull(478-119*landed+flee*211,191-48*(1-landed)-flee*78,
+      landed===1&&flee===0?'idle':'fly',false,false,33,flee>0?1:-1);
+ ctx.restore();
+ rect(248,16,224,4,'#deb080');
+ rect(248,204,224,4,'#9a6652');
+ rect(248,16,4,192,'#9a6652');
+ rect(468,16,4,192,'#9a6652');
+ foldedIroning(152,202);
+ dog(152,196,'sleep');
+ strawberry(172,192,.67);
+ if(beat>=1.62&&beat<1.98){
+  line(180,183,190,179,'#f3ca92',2);
+  line(182,190,192,191,'#f3ca92',2);
+ }
+ if(beat>2.45) text('Thought so.',146,133,'#fff1ca',10,'center');
 }
 
 function drawKingReveal() {
@@ -500,27 +585,37 @@ function bossScene(){
  if(!boss) return;
  const king=kingPosition(), x=king.x-renderCam;
  if(boss.dead){
-  if(levelTime-(boss.defeatedAt??-2)<1.8) gull(x,FLOOR,'defeated',false,true);
+  const defeatTime=levelTime-(boss.defeatedAt??-2);
+  if(defeatTime<1.8) gull(x,FLOOR-Math.max(0,.35-defeatTime)*28,'defeated',false,true);
   if(!boss.toyTaken){
    const toy=fallenToy();
+   shadow(toy.x-renderCam,FLOOR,19,Math.max(.2,1-(FLOOR-toy.y)/72));
+   if(defeatTime<1.35){
+    const twinkle=5+Math.floor(t*10)%4;
+    line(toy.x-renderCam-twinkle,toy.y-12,toy.x-renderCam+twinkle,toy.y-12,'#ffce929c');
+   }
    strawberry(toy.x-renderCam,toy.y,1);
   }
   return;
  }
- if(x<-110||x>W+110) return;
- shadow(x,FLOOR,43,.55);
- gull(x,king.y,boss.introduced?king.pose:'idle',true,true,null,boss.hp===1&&boss.phase===1?1:-1);
+ const visible=x>=-110&&x<=W+110;
+ if(visible){
+  shadow(x,FLOOR,43,.55);
+  gull(x,king.y,boss.introduced?king.pose:'idle',true,true,null,boss.hp===1&&boss.phase===1?1:-1);
+ }
  if(!boss.introduced) return;
  if(boss.hp===3&&boss.phase===0){
   for(let dx=-202;dx<52;dx+=24) rect(boss.x-renderCam+dx,FLOOR-3,13,2,'#ffc287');
  }
  for(const sweet of fallingSweets()){
   const sx=sweet.x-renderCam;
-  rect(sx-13,FLOOR-5,26,4,'#f2a7769c');
+  if(sx<-20||sx>W+20) continue;
+  rect(sx-13,FLOOR-5,26,4,sweet.active?'#ffbc85':'#f2a7769c');
+  if(sweet.active) rect(sx-2,FLOOR-11,4,5,'#fff2b4');
   if(sweet.active) proportional('def_sweets',sx,sweet.y+6,19);
  }
- if(boss.phase===2) text('BARK NOW!',x,king.y-68,'#fff3bd',10,'center');
- else if(boss.hp===1&&boss.phase===1) text('ZOOMIES →',x,king.y-48,'#fff3bd',9,'center');
+ if(boss.phase===2) text(x>W-26?'BARK →':x<26?'← BARK':'BARK NOW!',clamp(x,26,W-26),king.y-68,'#fff3bd',10,'center');
+ else if(boss.hp===1&&boss.phase===1) text('ZOOMIES →',clamp(x,32,W-32),king.y-48,'#fff3bd',9,'center');
  rect(178,53,124,12,'#332b3beb');
  for(let i=0;i<boss.hp;i++) rect(184+i*39,57,34,4,'#e6a087');
 }
@@ -550,6 +645,7 @@ function draw() {
   return;
  }
  if(!world) return;
+ if(creditsVisible&&creditIndex===CREDIT_SCENES.length){drawGullGag();return;}
  if(dialog?.lines===FINALE){drawFinaleScene();return;}
  if(dialog?.lines===BOSS_INTRO){drawKingReveal();return;}
  if(idx===9&&dialog?.lines===gate.speech&&dialog.i>0){drawBinocularView();return;}
@@ -582,11 +678,6 @@ function draw() {
  }
  const opening=openingBeat();
  ctx.save();
- if(opening>=0){
-  // Keep feet, toy and streetscape visible above the dialogue panel.
-  rect(0,0,W,H,'#382632');
-  ctx.translate(0,-23);
- }
  if(opening>=7&&opening<=9){
   drawOpeningExterior(opening);
   ctx.restore();
@@ -629,7 +720,9 @@ function draw() {
  if(ralph){
   const rx=ralph.x-renderCam;
   shadow(rx,FLOOR,25,.65);
-  dog(rx,ralph.y,Math.abs(p.vx)>15?'ralph_run'+Math.floor(t*11)%4:'ralph_idle0',p.face);
+  const celebrating=levelTime-world.goalAt<1.4;
+  dog(rx,ralph.y,Math.abs(p.vx)>15||celebrating?'ralph_run'+Math.floor(t*11)%4:'ralph_idle0',p.face);
+  if(celebrating&&ball) text('GOAL!',clamp(ball.goal-renderCam,32,W-32),FLOOR-84,'#ffe8ab',15,'center');
  }
  bossScene();
  jake();

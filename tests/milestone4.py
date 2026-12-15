@@ -122,7 +122,8 @@ class MilestoneFour(baseline.MilestoneOne):
                 return String(g.getImageData(30,93,67,28).data)};
             return {name,width:first.width,height:first.height,frames:frames.size,stableFeet:crop(first)===crop(last)};
         })""")
-        self.assertEqual(len(actions),7)
+        self.assertEqual({actor['name'] for actor in actions},
+                         {'Emma','Grandma','Katie','Sandie','Adrian','George','Dev','Paul'})
         for actor in actions:
             self.assertEqual((actor['width'],actor['height']),(128,128))
             self.assertGreaterEqual(actor['frames'],4,actor)

@@ -6,8 +6,11 @@ const ACTOR_ACTIONS={
   frames:[[79,77,80,88,0],[82,75,85,73,0],[81,68,77,63,1],[80,66,76,61,1],[81,68,77,63,1],[82,75,85,73,0],[79,77,80,88,0]],
   ticks:[0,0,1,2,3,3,3,4,5,6,6,6]},
  Grandma:{shoulder:[75,70],mask:[77,76,9,17],colors:['#723747','#ca5378','#ea7892'],prop:'iron',
-  frames:[[79,78,84,84,0],[81,79,91,84,0],[81,79,98,84,0],[80,78,92,84,0],[78,77,85,84,0]],
-  ticks:[0,0,1,2,2,2,3,4,4,4]},
+  frames:[[79,78,84,83,0],[81,79,91,83,0],[81,79,98,83,0],[80,78,92,83,0],[78,77,85,83,0]],
+  ticks:[0,0,1,1,2,2,2,3,3,4,4,4]},
+ Paul:{shoulder:[74,68],mask:[76,74,13,20],colors:['#26394d','#42647e','#62829a'],prop:'pocket',
+  frames:[[77,78,76,88,0],[83,80,71,88,0],[83,79,71,86,0],[81,76,71,81,0],[80,75,80,74,1],[79,78,77,88,0]],
+  ticks:[0,0,1,1,2,2,3,4,4,4,4,5]},
  Katie:{shoulder:[74,69],mask:[77,77,10,15],colors:['#352a25','#544035','#6f5645'],prop:'book',
   frames:[[78,79,75,78,0],[79,75,76,73,0],[78,72,73,68,1],[77,75,72,74,2],[78,79,75,78,0]],
   ticks:[0,0,0,0,1,2,2,3,4,4,4,4]},
@@ -21,16 +24,18 @@ const ACTOR_ACTIONS={
   frames:[[80,65,87,59,0],[83,63,89,51,0],[80,60,80,48,0],[81,68,90,72,0],[78,78,82,88,0]],
   ticks:[0,1,2,2,1,0,3,4,3,0]},
  Dev:{shoulder:[78,61],mask:[80,70,16,21],colors:['#81533e','#ce9367','#efbc87'],prop:'sweet',
-  frames:[[84,74,88,82,0],[87,71,80,72,0],[85,65,76,58,1],[84,64,76,57,1],[85,65,76,58,1],[87,72,83,77,0],[84,74,88,82,0]],
-  ticks:[0,0,1,2,3,3,4,5,6,6,6,6]}
+  frames:[[84,74,88,82,0],[87,71,80,72,0],[85,65,76,58,1],[84,64,76,57,1],[85,65,76,58,1],[87,72,83,77,0],[84,74,88,82,0],
+   [91,71,89,64,2],[97,68,94,57,2],[99,65,96,52,2],[98,66,95,51,2]],
+  ticks:[0,0,1,2,3,3,4,5,6,6,6,7,8,9,10,10,9,8,7,6]}
 };
 const actionFrames=new Map();
 
 function actionFrame(name){
  if(name==='Emma'&&(openingBeat()===1||openingBeat()===4)) return sceneTime;
  if(name==='Grandma'&&(openingBeat()>=0&&openingBeat()<5||dialog?.lines===FINALE&&dialog.i>=14)) return sceneTime*.8;
+ if(name==='Paul'&&[3,12,13].includes(openingBeat())) return sceneTime;
  if(name==='Katie'&&(idx===4||idx===6)) return t*.7;
- if(name==='Sandie'&&openingBeat()===6) return sceneTime*.85;
+ if(name==='Sandie'&&(openingBeat()===6||dialog?.lines===FINALE&&dialog.i===8)) return sceneTime*.85;
  if(name==='Adrian'&&dialog?.lines===FINALE&&dialog.i>=10&&dialog.i<14) return sceneTime;
  if(name==='George'&&idx===6&&dance&&!dance.done) return dance.elapsed*1.18;
  if(name==='Dev'&&idx===5&&dialog?.lines===world.intro) return sceneTime*.7;
@@ -67,9 +72,17 @@ function drawActionProp(g,type,x,y,phase) {
    break;
   case 'iron':
    block(1,1,14,3,'#463f51');
-   block(3,-2,8,4,'#c0c1c5');
+   block(2,-2,10,4,'#c0c1c5');
    block(5,-5,6,3,'#704e4b');
-   block(11,0,3,2,'#dfd9d0');
+   block(7,-1,6,2,'#f3dec7');
+   block(12,0,4,2,'#dfd9d0');
+   break;
+  case 'pocket':
+   if(phase) {
+    block(2,-6,8,7,'#75523b');
+    block(3,-5,6,5,'#dfac62');
+    block(9,-3,3,1,'#e8d6a5');
+   }
    break;
   case 'book':
    block(-10,-5,20,12,'#603b35');
@@ -77,8 +90,14 @@ function drawActionProp(g,type,x,y,phase) {
    block(-1,-5,2,10,'#b99172');
    block(-7,-2,5,1,'#c3a78c');
    block(3,0,5,1,'#b79a81');
-   if(phase===1) block(0,-9,3,10,'#fff0ca');
-   if(phase===2) block(-4,-7,4,8,'#ffebc4');
+   if(phase===1) {
+    block(0,-10,4,11,'#fff0ca');
+    block(4,-8,2,6,'#dbbc8d');
+   }
+   if(phase===2) {
+    block(-8,-7,8,5,'#ffebc4');
+    block(-9,-5,3,2,'#dbbc8d');
+   }
    break;
   case 'calculator':
    block(-9,-2,13,8,'#343242');
@@ -86,8 +105,10 @@ function drawActionProp(g,type,x,y,phase) {
    block(-8,3,10,1,'#a29fad');
    break;
   case 'sweet':
-   block(-3,-4,5,4,phase?'#e98972':'#f4ab7a');
-   block(-2,-4,3,1,'#ffe2a7');
+   if(phase!==2){
+    block(-3,-5,5,5,phase?'#e98972':'#f4ab7a');
+    block(-2,-5,3,1,'#ffe2a7');
+   }
    break;
  }
 }

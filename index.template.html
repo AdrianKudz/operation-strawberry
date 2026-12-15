@@ -80,9 +80,16 @@ canvas:focus-visible{outline-offset:-3px}
 .endPanel img{height:clamp(29px,7vw,80px);image-rendering:pixelated}
 .statrow{display:flex;justify-content:center;gap:12px;margin:6px;font-size:clamp(11px,1.4vw,15px)}
 .statrow strong{font-size:1.4em;color:#f4c887}
-#invoiceRows,#achList{max-height:3em;overflow:auto}
+#invoiceRows{display:grid;grid-template-columns:1fr auto;text-align:left;gap:2px 12px;max-height:4.2em;overflow:auto;margin:5px auto;padding:4px 9px;width:min(100%,300px);background:#342837;border-radius:5px}
+#invoiceRows dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#achList{max-height:3em;overflow:auto}
 .creditsPanel{text-align:center}
 #creditPortrait{image-rendering:pixelated;object-fit:contain;border:3px double #d5a569}
+#credits[data-gull-gag]{align-items:flex-end;background:linear-gradient(0deg,#251e2ac7,transparent 52%)}
+#credits[data-gull-gag] .creditsPanel{width:auto;padding:5px 9px;display:flex;align-items:center;gap:8px;text-align:left}
+#credits[data-gull-gag] h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#credits[data-gull-gag] p{margin:0;font-size:clamp(10px,2.8vw,13px)}
+#credits[data-gull-gag] button{flex:none;font-size:12px}
 .landscapeHint{display:none}
 @media (any-pointer:coarse),(hover:none){
  .stage{width:min(100%,calc((100dvh - var(--dock) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),1280px)}
@@ -233,7 +240,7 @@ canvas:focus-visible{outline-offset:-3px}
      <div>Active time<br><strong id="finalTime"></strong></div>
     </div>
     <p class="small">Adventure time including dialogue <b id="adventureTime"></b></p>
-    <p class="small" id="invoiceRows"></p>
+    <dl class="small" id="invoiceRows" aria-label="Itemised damage invoice" tabindex="0"></dl>
     <p class="small" id="invoiceDiscount">Puppy-eyes discount: 100% · Amount due £0</p>
     <p class="small">Secrets: <b id="secretTotal"></b></p>
     <p class="small" id="achList"></p>

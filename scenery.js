@@ -25,7 +25,11 @@ let renderScaleX=1,renderScaleY=1;
 function resizeSurface() {
  const cssWidth=c.getBoundingClientRect().width;
  if(!cssWidth) return;
- const width=clamp(Math.round(cssWidth*(devicePixelRatio||1)),240,W*3);
+ const density=devicePixelRatio||1;
+ // Use a smaller backing buffer in the lower-power mode. The CSS size,
+ // logical coordinates, and nearest-neighbour sampling stay the same.
+ const renderDensity=frameRate()===30?Math.min(density,1.5):density;
+ const width=clamp(Math.round(cssWidth*renderDensity),240,W*3);
  const height=Math.round(width*H/W);
  if(c.width===width&&c.height===height) return;
  c.width=width;c.height=height;
@@ -116,47 +120,48 @@ function paintFloor(theme) {
 }
 // The source floor is aligned to the engine floor with a uniform scale.
 // The camera pans only within the source plate. Art never wraps or mirrors.
-function scenePlate(name,floor,progress=.5,ground=FLOOR) {
+function scenePlate(name,floor,progress=.5,ground=FLOOR,material=null) {
  const art=imgs['plate_'+name];
  if(!art?.naturalWidth) return;
  const scale=Math.max(W/art.naturalWidth,ground/floor);
  const width=art.naturalWidth*scale;
- ctx.drawImage(art,Math.round((W-width)*progress),Math.round(ground-floor*scale),
-               width,art.naturalHeight*scale);
+ const x=Math.max(Math.ceil(W-width),Math.round((W-width)*progress)),y=Math.round(ground-floor*scale);
+ const height=art.naturalHeight*scale;
+ // Skip the opaque base coat and covered floor. Only viewport-visible plate
+ // pixels go through the Canvas scaler.
+ if(material&&y+height<H){
+  if(!floorTiles.has(material)) floorTiles.set(material,paintFloor(material));
+  const tile=floorTiles.get(material), offset=Math.round(renderCam)%tile.width;
+  for(let dx=-offset;dx<W;dx+=tile.width) ctx.drawImage(tile,dx,FLOOR);
+ }
+ const left=Math.max(0,x), top=Math.max(0,y);
+ const right=Math.min(W,x+width), bottom=Math.min(H,y+height);
+ const visibleWidth=right-left, visibleHeight=bottom-top;
+ if(visibleWidth>0&&visibleHeight>0){
+  ctx.drawImage(art,(left-x)/scale,(top-y)/scale,visibleWidth/scale,visibleHeight/scale,
+                left,top,visibleWidth,visibleHeight);
+ }
 }
 
 function drawSceneSection(sections,index) {
  const [start,name,floor,material]=sections[index];
  const end=sections[index+1]?.[0]??world.length;
  const progress=clamp((renderX-start)/Math.max(1,end-start),0,1);
- if(!floorTiles.has(material)) floorTiles.set(material,paintFloor(material));
- const tile=floorTiles.get(material);
- ctx.fillStyle='#382d3c';
- ctx.fillRect(0,0,W,H);
- const offset=Math.round(renderCam)%tile.width;
- for(let x=-offset;x<W;x+=tile.width) ctx.drawImage(tile,x,FLOOR);
- scenePlate(name,floor,progress);
+ if(!imgs['plate_'+name]?.naturalWidth) rect(0,0,W,H,'#382d3c');
+ else scenePlate(name,floor,progress,FLOOR,material);
 }
 
 function scenery() {
  const sections=SCENE_SECTIONS[world.theme];
  const transition=38;
  let index=0;
- while(sections[index+1]&&renderX>=sections[index+1][0]+transition) index++;
+ while(sections[index+1]&&renderX>=sections[index+1][0]) index++;
  drawSceneSection(sections,index);
- const next=sections[index+1]?.[0];
- if(next!==undefined&&renderX>next-transition) {
-  // Cut through a short threshold fade without moving the player or collisions.
-  const amount=(renderX-next+transition)/(2*transition);
-  ctx.save();
-  ctx.fillStyle='#382d3c';
-  ctx.globalAlpha=.48*(1-Math.abs(1-2*amount));
-  if(amount>=.5){
-   ctx.globalAlpha=1;
-   drawSceneSection(sections,index+1);
-   ctx.globalAlpha=.96*(1-amount);
-  }
-  ctx.fillRect(0,0,W,H);
-  ctx.restore();
+ const distance=Math.min(index?renderX-sections[index][0]:Infinity,
+                         (sections[index+1]?.[0]??Infinity)-renderX);
+ if(distance<transition) {
+  ctx.globalAlpha=.48*(1-distance/transition);
+  rect(0,0,W,H,'#382d3c');
+  ctx.globalAlpha=1;
  }
 }

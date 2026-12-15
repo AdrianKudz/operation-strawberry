@@ -20,7 +20,8 @@ function gapAt(x, margin=0){
 function clearGround(x,margin=14){
  return !gapAt(x,margin)&&!world.platforms.some(q=>!q.floating&&!q.gone&&
    x>q.baseX-margin&&x<q.baseX+q.w+margin)&&
-   !world.hazards.some(h=>Math.abs(x-h.base)<62);
+   !world.hazards.some(h=>Math.abs(x-h.base)<62||
+     h.stun<=levelTime&&Math.abs(x-h.x)<36);
 }
 
 function recoverFall(gap){
@@ -47,9 +48,11 @@ function recoverFall(gap){
  if(ralph){ralph.x=Math.max(0,bank-48);ralph.y=FLOOR;}
  cam=clamp(bank-156,0,world.length-W);
  snapRender();
- sfx(gap[2]==='water'||gap[2]==='spill'?'splash':'hurt');
- puff(bank,FLOOR-4,'#e5cdb3',7);
- notify(gap[2]==='water'?'Back on dry ground · Hold Jump to clear the water':'Back on the ledge · Hold Jump to cross');
+ const wet=gap[2]==='water'||gap[2]==='spill';
+ sfx(wet?'splash':'hurt');
+ if(wet) puff((gap[0]+gap[1])/2,FLOOR+8,'#a1ccd4',8);
+ puff(bank,FLOOR-4,'#e5cdb3',5);
+ notify(wet?'Back on dry ground · Hold Jump to cross':'Back on the ledge · Hold Jump to cross');
  hud();
 }
 
@@ -81,9 +84,12 @@ function drawCrossings(){
   }else{
    line(x+7,FLOOR+26,x+width-9,FLOOR+26,'#684d52');
   }
-  if(Math.abs(renderX-left)<112&&renderX<left){
-   line(x-22,FLOOR-15,x-13,FLOOR-24,'#ffe7ae',2);
-   line(x-13,FLOOR-24,x-5,FLOOR-15,'#ffe7ae',2);
+  const onLeft=renderX<=left, onRight=renderX>=right;
+  if((onLeft||onRight)&&Math.min(Math.abs(renderX-left),Math.abs(right-renderX))<112){
+   const sign=onLeft?1:-1;
+   const tip=onLeft?x:x+width;
+   line(tip-sign*22,FLOOR-15,tip-sign*13,FLOOR-24,'#ffe7ae',2);
+   line(tip-sign*13,FLOOR-24,tip-sign*5,FLOOR-15,'#ffe7ae',2);
   }
  }
 }

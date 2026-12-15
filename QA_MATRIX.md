@@ -1,5 +1,7 @@
 # QA and release sign-off
 
+The [Milestone 4.5 report](MILESTONE_4_5.md) records the latest release-candidate evidence and the physical iPhone checklist. The matrix below preserves the earlier acceptance baseline.
+
 Use PASS / FAIL / NOT RUN. A test in mobile emulation is not real iPhone verification. Do not update to PASS without evidence.
 
 | Test | Current evidence | Release action |

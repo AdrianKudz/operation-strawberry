@@ -13,7 +13,7 @@ Open **Pause** to change music and effects independently, mute all sound, enable
 ## Development and private preview
 
 - Run `python build.py` to create the self-contained `index.html`. The HTML uses the approved runtime assets, authored chapters and original synthesised soundtrack.
-- Run `python build_web.py` to generate `dist/` for web preview. For a Cloud preview, run `python -m http.server 3000 --bind 0.0.0.0 --directory dist` and use the owner's authenticated port 3000 preview. If the link has yet to appear, add port **3000** under **Edit Environment → HTTP Previews** and choose **Apply to this chat**. Only serve `dist/`.
+- Run `python preview.py` in the Cloud checkout to build and start or refresh the private preview on port 3000. It reuses a listener serving this build and starts a detached listener if the port is free. `python preview.py --status` checks the served file. If Cloud has stopped, resume the environment and run the same command again. Open the owner's authenticated HTTP preview from the ChatGPT conversation. The preview serves only `dist/`.
 - For private LAN play after building, the included Windows `PLAY_ON_PHONE.cmd` and Python `phone_server.py` launchers serve the game on a trusted local network. Keep the computer and launcher running during LAN play.
 - Run `python -m unittest discover -s tests -p 'milestone*.py' -v` with Python Playwright and Chromium available. Set `STRAWBERRY_TEST_OUTPUT` to choose where screenshots and frame measurements go. `STRAWBERRY_TEST_BROWSER` selects the browser and `STRAWBERRY_BROWSER_PATH` can specify a binary.
 
