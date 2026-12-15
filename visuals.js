@@ -19,7 +19,7 @@ const CAST_X=[
 const FLOOR_GUIDE=[
  [105, 'Move right', 'A / D or ← / →', 'Use the direction buttons to move'],
  [175, 'Hold Jump to clear the sofa', 'Space / W / ↑', 'Hold Jump to clear the sofa'],
- [1000, 'Bark to find the van keys', 'E', 'Tap Bark near the van keys'],
+ [1000, 'Show Paul the van keys', 'E', 'Tap Bark near Paul'],
  [1230, 'Zoom past the vacuum', 'Shift', 'Tap Zoomies to zip past the vacuum']
 ];
 function arrangedPlatform(layout,theme) {
@@ -35,15 +35,14 @@ function arrangedPlatform(layout,theme) {
  }
  if(kind==='shelf'&&behavior==='oneway') [key,anchor,span]=['def_wood_ledge_new',.09,1];
  if(kind==='shelf'&&behavior==='fan') [key,anchor,span]=['def_coffee_table',.1,1];
+ if(theme==='teen'&&x===350) [key,anchor,span]=['set_mattress',.12,1];
  if(theme==='beach'&&x>COAST_START&&kind==='crate') [key,anchor,span]=['def_coastal_ledge',.1,1];
  if(theme==='beach'&&kind==='log') [key,anchor,span]=['def_driftwood_new',.28,1];
  if(kind==='cushion'&&theme==='beach') key='set_mattress';
- if(kind==='cushion'&&theme==='house'&&x>800) [key,anchor,span]=['prop_laundry',.25,.65];
  const half=w/2;
  // The narrow contact patch of balls/cones and the gaps beside laundry are
  // deliberately separate from the decorative art bounds.
- const inset=kind==='ball'?w*.22:kind==='cone'?w*.24:kind==='laundry'?w*.12:
-  kind==='cushion'&&key==='prop_laundry'?w*.18:0;
+ const inset=kind==='ball'?w*.22:kind==='cone'?w*.24:kind==='laundry'?w*.12:0;
  const slope=kind==='ramp';
  return {x:x+inset,y,w:w-2*inset,h,kind,behavior,baseX:x+inset,baseY:y,
   visualWidth:w*(span??1),artOffset:half-inset,key,anchor,slope,gone:false,
@@ -185,12 +184,15 @@ function platform(q){
  }
 }
 function stageClutter(o){
- if(o.name==='Television'||o.name==='Lexus paintwork') return;
+ if(['Television','Lexus paintwork','Paul’s toolbox'].includes(o.name)) return;
  const x=o.x-renderCam;
  if(x<-100||x>W+100) return;
  if(o.hit){
-  if(o.name==='Lexus paintwork') return;
-  for(let i=0;i<6;i++) rect(x-13+i*5,FLOOR-2-i%3*2,3,2,['#9c6c55','#d3a780','#685360'][i%3]);
+  const settle=Math.min(1,(t-(o.hitAt??-1))/.38);
+  for(let i=0;i<6;i++) {
+   const y=FLOOR-2-i%3*2-13*Math.sin(Math.PI*settle)*(i%3+1)/3;
+   rect(x-13+i*5+(i-2)*6*settle,y,3+i%3,2,['#9c6c55','#d3a780','#685360'][i%3]);
+  }
   return;
  }
  const rules={
@@ -244,12 +246,6 @@ function gull(x,y,pose,carry=false,king=false,width=null,face=king?-1:1){
  proportional(key,x,y,size,{flip:face<0});
  if(carry) strawberry(beakX,y-(1-v)*height+4,king?.8:.53);
 }
-function tinyBone(x,y) {
- rect(x-5,y-2,10,4,'#be8e62');
- rect(x-7,y-4,4,4,'#f5dfb1');rect(x-7,y+1,4,4,'#f5dfb1');
- rect(x+3,y-4,4,4,'#f5dfb1');rect(x+3,y+1,4,4,'#f5dfb1');
- rect(x-3,y-2,6,1,'#f8e5b7');
-}
 function dog(x,y,frame,face=1,alpha=1){
  const image=imgs[frame];
  if(!image?.naturalWidth) return;
@@ -296,7 +292,8 @@ function jake() {
   dog(x-p.face*i*11,y,frame,p.face,.09*(4-i));
   line(x-p.face*(9+i*9),y-7-i*4,x-p.face*(24+i*8),y-7-i*4,'#f9e2aa8a');
  }
- dog(x,y,frame,greeting?-1:p.face,p.inv>0&&Math.floor(t*12)%2?.65:1);
+ const board=world.boardAt===undefined?0:clamp((t-world.boardAt)/.69,0,1);
+ dog(x,y,frame,greeting?-1:p.face,(p.inv>0&&Math.floor(t*12)%2?.65:1)*(1-board**3));
  if(p.bark>0){
   const bx=x+p.face*24;
   line(bx,y-21,bx+p.face*11,y-24,'#f9db89',2);
@@ -340,7 +337,7 @@ function hazardSprite(h){
  ctx.globalAlpha=1;
 }
 function motorcycle() {
- const x=raceX-renderCam;
+ const x=(world.raceStart===undefined?175:raceX)-renderCam;
  if(x<-78||x>W+78) return;
  const pitch=world.raceStart===undefined?0:Math.max(0,(Math.sin((levelTime-world.raceStart)*2.7)-.52)/.48)*.29;
  const wheelX=x-22, wheelY=FLOOR-6;
@@ -364,7 +361,11 @@ function castAndScenes() {
  const speaker=dialog?.lines[dialog.i][0];
  const speakingActor=world.npcs.find(actor=>actor.name===speaker);
  const opening=openingBeat();
+ const stop=nextStop();
+ const [fixture,assistant]=STOP_FIXTURES[stop?.[0]]??[];
  for(const actor of world.npcs){
+  if(opening<0&&(actor.name===fixture||actor.name===assistant)&&Math.abs(renderX-stop[1])<185) continue;
+  if(idx===9&&boss.toyTaken&&actor.name==='Sandie') continue;
   if(idx===2&&actor.name==='Josh'&&!dialog) continue;
   if(actor.name==='Sandie'&&opening>=0&&opening<5) continue;
   const listener=actor===speakingActor?renderX:speakingActor?.x??renderX;
@@ -391,19 +392,16 @@ function castAndScenes() {
   else if(opening<0&&p.x<340){
    feather(306-renderCam,191);
   }
-  if(renderX>1735){
-   const x=world.length-122-renderCam;
-   shadow(x,FLOOR,127);
-   proportional('def_transit',x,FLOOR,143);
-  }
+  if(renderX>1735) paintBoardingVan();
  }
  if(idx===1){
   const fan=872-renderCam;
   if(fan>-40&&fan<W+40){
-   proportional('def_fan',fan,FLOOR-12,32);
-   for(let i=0;i<3;i++){
-    const drift=(levelTime*26+i*8)%24;
-    line(fan-4+i*4,FLOOR-44-drift,fan-2+i*4,FLOOR-50-drift,'#dfd4ef90');
+   const boost=Math.max(0,1-(t-(world.fanAt??-4))/.8);
+   propAt('def_fan',fan,FLOOR,27);
+   for(let i=0;i<2+(boost>0?3:0);i++){
+    const drift=(levelTime*(26+boost*32)+i*8)%37;
+    line(fan-4+i*4,FLOOR-34-drift,fan-2+i*4,FLOOR-39-drift,'#dfd4ef90');
    }
   }
   const car=world.props.find(o=>o.name==='Lexus paintwork');
@@ -412,9 +410,14 @@ function castAndScenes() {
    shadow(x,FLOOR,145,.8);
    proportional('def_lexus',x,FLOOR,153);
    if(car.hit) line(x+12,FLOOR-22,x+29,FLOOR-23,'#d7af96');
+   if(renderX>=DRIVE_START){
+    const flight=clamp((levelTime-(world.lexusGullAt??levelTime))/1.45,0,1);
+    if(flight<1) gull(x+24+flight*132,FLOOR-41-flight*91,flight>0?'fly':'idle',true);
+    else feather(x+52,FLOOR-4);
+   }
   }
  }
- if(idx>0&&idx<9&&Math.abs(p.x-gate.x)<215){
+ if(idx>1&&idx<9&&Math.abs(p.x-gate.x)<215){
   const x=gate.x+127-renderCam;
   if(idx===2||idx===8) gull(x+Math.sin(t*1.4)*23,100+Math.sin(t*2.3)*7,Math.sin(t*12)>0?'fly':'dive',true);
   else feather(x,173+Math.sin(t*1.8)*3);
@@ -612,33 +615,7 @@ function drawBinocularView() {
  proportional('def_binoculars',240,217,48);
 }
 
-function goalAndClues() {
- for(const clue of clues){
-  const x=clue.x-renderCam,y=clue.y+Math.sin(t*4+clue.x)*3;
-  if(clue.taken||x<-15||x>W+15) continue;
-  rect(x-8,y-8,16,16,'#edba5668');
-  if(world.theme==='brick') proportional('def_brick_blue_new',x,y+7,20);
-  else proportional('def_music_crate_new',x,y+8,17);
- }
- const gx=gate.x-renderCam;
- if(!gate.done&&!(nextStop()?.[1]<gate.x)&&gx>-45&&gx<W+45&&gate.kind!=='football') {
-  shadow(gx,FLOOR,29);
-  if(idx===0) {
-   rect(gx-9,FLOOR-14,10,8,'#92724b');rect(gx-8,FLOOR-15,8,6,'#ffd58b');
-   rect(gx,FLOOR-12,12,2,'#f8c764');rect(gx+7,FLOOR-10,2,4,'#f8c764');
-  } else if(idx===3) proportional('def_sound_switch',gx,FLOOR,29);
-  else if(idx===9) proportional('def_binoculars',gx,FLOOR,28);
-  else if(idx===7) feather(gx,FLOOR-12);
-  else if(idx===6) proportional('def_rhythm_pad',gx,FLOOR,36);
-  else if(idx===2) proportional('def_foam_stack_new',gx,FLOOR,36);
-  else proportional(idx===4?'def_brick_red_new':'set_roadcase',gx,FLOOR,27);
-  const y=FLOOR-65+Math.sin(t*4)*3;
-  text('◆',gx,y+12,'#ffda8b',10,'center');
-  const label=gate.kind==='dash'?'ZOOMIES':gate.kind==='dance'?'DANCE':'BARK / USE';
-  rect(gx-33,y-10,66,14,'#3f2936e6');
-  rect(gx-33,y-10,66,1,'#d2a878');
-  text(label,gx,y,'#fff0c5',7,'center');
- }
+function drawFootball(){
  if(ball){
   const x=ball.x-renderCam,gx=ball.goal-renderCam;
   shadow(x,FLOOR,15);
@@ -691,21 +668,13 @@ function bossScene(){
  rect(178,53,124,12,'#332b3beb');
  for(let i=0;i<boss.hp;i++) rect(184+i*39,57,34,4,'#e6a087');
 }
-function drawDoorway(x,label) {
- rect(x-19,FLOOR-81,38,81,'#825c4f');
- rect(x-15,FLOOR-77,30,77,'#4c3943');
- rect(x-12,FLOOR-76,24,76,'#3c2e3a');
- rect(x-25,FLOOR-94,50,12,'#553943');
- text(label,x,FLOOR-86,'#ffde99',7,'center');
-}
 function drawOutdoorExit(x,label){
- const y=FLOOR-12;
- shadow(x+2,FLOOR,36);
- line(x-11,y+1,x+14,y+1,'#fbe2a8',2);
- line(x+9,y-4,x+14,y+1,'#fbe2a8',2);
- line(x+9,y+6,x+14,y+1,'#fbe2a8',2);
- rect(x-19,y-18,39,13,'#3d3039e6');
- text(label,x,y-9,'#ffe4ae',7,'center');
+ shadow(x+3,FLOOR,27);
+ gatePost(x+4,FLOOR-39,'#a37d56');
+ sceneSign(label+' →',x+4,FLOOR-35,'#795342');
+ line(x-11,FLOOR+3,x+17,FLOOR+3,'#ecd1a4',2);
+ line(x+11,FLOOR-1,x+17,FLOOR+3,'#ecd1a4',2);
+ line(x+11,FLOOR+7,x+17,FLOOR+3,'#ecd1a4',2);
 }
 function draw() {
  if(state==='menu'){
@@ -739,15 +708,7 @@ function draw() {
   text('GARDEN CAMERA',70,26,'#ffe6ac',9,'center');
   return;
  }
- if(idx===0&&dialog?.lines===world.outro){
-  rect(0,0,W,H,'#382632');
-  scenePlate('street',218,clamp(.27+sceneTime*.2,0,1),230);
-  if(dialog.i>0){
-   gull(245+Math.min(173,sceneTime*110),135-Math.min(40,sceneTime*22),'fly',true,false);
-   text('HOUSE 44 → THE FLAT',242,64,'#ffe9b4',11,'center');
-  }
-  return;
- }
+ if(idx===0&&dialog?.lines===world.outro){drawJourney();return;}
  const opening=openingBeat();
  ctx.save();
  if(opening>=7&&opening<=9){
@@ -774,19 +735,22 @@ function draw() {
  }
  if(idx===2&&!dialog) motorcycle();
  for(const item of world.items){
-  const x=item.x-renderCam;
-  if(!item.taken&&x>-15&&x<W+15) tinyBone(x,item.y+Math.sin(t*3+item.x)*2);
+  if(!availableTreat(item)) continue;
+  const q=item.support, pos=q?q.x+q.w/2:item.x;
+  const x=pos-renderCam,y=q?topOf(q,pos)-4:item.y;
+  if(x<-15||x>W+15) continue;
+  shadow(x,y+4,13,.45);
+  proportional('strawberry_treat',x,y+4,15);
  }
  for(const prop of world.props) stageClutter(prop);
  const cost=world.costFloat;
  if(cost?.until>levelTime){
   text('+£'+cost.amount,cost.x-renderCam,FLOOR-45-(1.2-(cost.until-levelTime))*15,'#ffe09b',9,'center');
  }
- const [sx,sy,secret]=world.secret;
- if(sx-renderCam>0&&sx-renderCam<W&&!secrets.has(secret)&&![1,3,5,6,7,8].includes(idx))
-  text('✦',sx-renderCam,FLOOR-sy-11+Math.sin(t*4)*3,'#ffdb92',12,'center');
+ drawOptionalFixtures();
  for(const h of world.hazards) hazardSprite(h);
- goalAndClues();
+ drawFootball();
+ drawRouteBarriers();
  drawChapterStops();
  drawCardio();
  if(ralph){
@@ -804,8 +768,10 @@ function draw() {
  renderParticles();
  const exit=world.length-62-renderCam;
  if(exit>-21&&exit<W+44&&(!boss||boss.dead)){
-  if(idx===0||idx===1||idx===2||idx===8||idx===9) drawOutdoorExit(exit,idx===9?'HOME':'ONWARD');
-  else drawDoorway(exit,'EXIT →');
+  const [kind,label]=EXIT_STAGING[idx];
+  if(idx!==0&&kind==='road') drawOutdoorExit(exit,label);
+  else if(idx!==0) drawBarrier({x:world.length-70,style:[kind,label]},1);
+  if(idx===9&&boss.toyTaken) person('Sandie',exit-14,FLOOR,1,endingChoice,-1);
  }
  if(dialogueBubble&&dialogueBubble.until>t&&!dialog){
   const words=dialogueBubble.name+': '+dialogueBubble.line;

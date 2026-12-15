@@ -114,6 +114,7 @@ function barkAtKing() {
  const range=boss.hp===1?82:156;
  if(Math.abs(p.x-king.x)>range) return false;
  if(boss.phase!==2 && !(boss.hp===1&&boss.phase===1&&boss.time>1.35)) return false;
+ if(boss.hp<=2) openRoute(routeObstruction());
  boss.hp--;
  Object.assign(boss,{phase:0,time:0,hit:false});
  p.inv=Math.max(p.inv,.7);

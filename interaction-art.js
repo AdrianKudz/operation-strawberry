@@ -1,0 +1,410 @@
+const BARRIER_PALETTES={
+ oak:['#412b31','#694239','#9f6850','#d49c65'],closet:['#372833','#674348','#9d6962','#d6a081'],
+ patio:['#3a343e','#726059','#a88062','#e0ba8b'],garden:['#3b4230','#646849','#919263','#c7ba7a'],
+ park:['#344237','#4c6350','#7c9262','#b5b979'],course:['#34323f','#665661','#ae655a','#edac85'],
+ gym:['#363444','#5e576d','#8c8497','#d0b6a1'],shutter:['#333044','#50485b','#817384','#bbaaab'],
+ workrail:['#48343a','#755048','#b58162','#edb982'],curtain:['#39263f','#563553','#855381','#d489a5'],
+ velvet:['#3d2335','#672b3b','#9d4653','#e09983'],foam:['#303846','#4b606e','#82939c','#e2bd7a'],
+ breakwater:['#42414b','#686373','#91858a','#c1a590']
+};
+const BARRIER_FRAMES=new Map();
+
+function barrierFrame(kind){
+ if(BARRIER_FRAMES.has(kind)) return BARRIER_FRAMES.get(kind);
+ const p=BARRIER_PALETTES[kind], [edge,shade,mid,light]=p;
+ const {canvas,g}=makePaper(34,106);
+ const fill=(x,y,w,h,color)=>area(g,color,x,y,w,h);
+ const oak=kind==='oak'||kind==='closet'||kind==='patio';
+ const cloth=kind==='curtain'||kind==='velvet';
+ const rails=['garden','park','course','gym','workrail'].includes(kind);
+ fill(1,5,32,100,edge);
+ fill(3,6,28,97,mid);
+ fill(5,9,24,93,shade);
+ if(oak){
+  fill(7,12,20,80,edge);fill(8,13,18,78,mid);
+  for(let y of [16,46,72]){
+   fill(9,y,16,17,shade);fill(10,y+1,14,14,kind==='patio'?'#557480':mid);
+   fill(10,y+1,13,1,light);
+   if(kind==='patio') fill(19,y+2,2,12,'#adc6bb');
+  }
+  fill(22,62,4,3,'#ead297');fill(25,64,2,3,edge);
+ }else if(cloth){
+  for(let x=6;x<29;x+=6){
+   fill(x,11,4,87,mid);fill(x+1,12,1,75,light+'90');fill(x+4,9,2,91,edge);
+  }
+  fill(6,85,23,3,light);fill(6,89,23,2,'#d4aa7060');
+ } else if(rails){
+  g.clearRect(6,15,22,85);
+  for(let x=8;x<28;x+=6){fill(x,17,3,81,shade);fill(x,17,1,81,light);}
+  for(let y of [18,43,69,94]){
+   fill(5,y,24,7,edge);fill(5,y,24,4,mid);fill(6,y,21,1,light);
+  }
+ } else {
+  for(let y=12;y<99;y+=9){
+   fill(6,y,22,8,mid);fill(6,y+1,21,1,light+'a0');fill(8,y+6,20,2,edge);
+  }
+ }
+ fill(2,5,30,4,light);fill(2,9,2,93,light+'90');
+ fill(3,101,28,3,edge);
+ fill(5,13,3,3,'#d4bd9c');fill(26,13,3,3,'#d4bd9c');
+ fill(5,95,3,3,'#d4bd9c');fill(26,95,3,3,'#d4bd9c');
+ BARRIER_FRAMES.set(kind,canvas);
+ return canvas;
+}
+function sceneSign(label,x,y,color='#734c43'){
+ ctx.save();
+ ctx.font='bold 7px monospace';
+ const width=Math.max(34,ctx.measureText(label).width+12);
+ ctx.restore();
+ rect(x-width/2,y-11,width,13,'#332633');
+ rect(x-width/2+1,y-10,width-2,10,color);
+ rect(x-width/2+2,y-10,width-4,1,'#d8ab7380');
+ text(label,x,y-2,'#ffe8b8',7,'center');
+}
+function gatePost(x,y,color){
+ rect(x-3,y,6,FLOOR-y,'#3b3039');
+ rect(x-2,y+1,4,FLOOR-y-2,color);
+ rect(x-2,y+1,1,FLOOR-y-2,'#dcb89585');
+ rect(x-5,FLOOR-3,10,3,'#51404a');
+}
+function drawFenceGate(x,kind,label,progress){
+ const [edge,shade,mid,light]=BARRIER_PALETTES[kind];
+ const top=FLOOR-79, span=54;
+ const track=kind==='course'||kind==='gym'||kind==='workrail';
+ shadow(x+26,FLOOR,66,.76);
+ // The fence wings sit behind the path. The hinged centre fills the playable lane.
+ for(const y of [FLOOR-52,FLOOR-32]){
+  line(x+span-2,y,x+span+35,y-6,edge,6);
+  line(x+span-2,y-1,x+span+35,y-7,mid,3);
+ }
+ gatePost(x+span+33,FLOOR-57,mid);
+ gatePost(x+span,top+3,mid);
+ gatePost(x+2,top,mid);
+ const width=span*Math.max(.06,1-progress);
+ if(progress<.999){
+  if(!track){
+   for(let j=0;j<width-7;j+=7){
+    rect(x+4+j,top+14,5,60,edge);
+    rect(x+5+j,top+15,3,58,mid);
+    rect(x+5+j,top+16,1,55,light);
+   }
+   line(x+4,FLOOR-14,x+width-2,top+21,shade,4);
+  }
+  for(const dy of [8,39,66]){
+   rect(x+3,top+dy,width-2,6,edge);
+   rect(x+3,top+dy,width-2,3,mid);
+   rect(x+4,top+dy,width-4,1,light);
+   if(track&&dy===39) for(let j=5;j<width-6;j+=12){
+    line(x+j,top+dy+4,x+j+4,top+dy,'#efd4a3',2);
+   }
+  }
+ }
+ const signal=progress>.88?'#a9cb88':'#dfa77a';
+ rect(x+span-6,top-8,12,11,edge);
+ rect(x+span-3,top-6,6,5,signal);
+ sceneSign(label,x+span/2,top-4,shade);
+}
+function drawBarrier(barrier,progress=0){
+ if(!barrier) return;
+ const x=barrier.x-renderCam;
+ if(x<-85||x>W+85) return;
+ const [kind,label]=barrier.style;
+ if(kind==='boarding') return;
+ if(['garden','park','course','gym','workrail'].includes(kind)){
+  drawFenceGate(x,kind,label,progress);
+  return;
+ }
+ const [edge,shade,mid,light]=BARRIER_PALETTES[kind];
+ if(kind==='foam'){
+  const out=progress*progress;
+  for(let i=0;i<4;i++){
+   const dx=i%2===0?-1:1;
+   const y=FLOOR-19*i-Math.sin(progress*Math.PI)*(15+i*5);
+   ctx.globalAlpha=1-Math.max(0,progress-.66)/.34;
+   proportional('def_foam_stack_new',x+15+out*(17+15*i)*dx,y,37-i*4);
+  }
+  ctx.globalAlpha=1;
+  if(progress<.1) sceneSign(label,x+12,FLOOR-92);
+  return;
+ }
+ if(kind==='breakwater'){
+  const bank=FLOOR+25*progress;
+  for(const [dx,dy,w] of [[18,0,44],[39,-6,36],[26,-15,34],[43,-26,27]])
+   proportional('def_barrel',x+dx+progress*42,bank+dy,w);
+  gatePost(x+9,FLOOR-90,mid);
+  gatePost(x+56,FLOOR-86,mid);
+  if(progress<.95){
+   line(x+8,FLOOR-81,x+58,FLOOR-75,'#ad875a',4);
+   line(x+8,FLOOR-82,x+58,FLOOR-76,'#e0b681',1);
+   sceneSign(label,x+34,FLOOR-87);
+  }
+  return;
+ }
+ const span=kind==='shutter'?57:kind==='curtain'||kind==='velvet'?65:40;
+ const base=FLOOR;
+ const top=base-103;
+ const swing=kind==='oak'||kind==='closet'||kind==='patio';
+ const retract=kind==='curtain'||kind==='velvet';
+ shadow(x+span/2,FLOOR,span+9,.78);
+ rect(x+span+4,top+9,11,94,shade+'a0');
+ rect(x+span+4,top+78,12,4,light+'9a');
+ gatePost(x+2,top,mid);gatePost(x+span+1,top+6,mid);
+ rect(x-2,top-1,span+9,5,edge);rect(x,top-2,span+5,2,light);
+ ctx.save();
+ ctx.beginPath();ctx.rect(x+3,top+4,span-4,103);ctx.clip();
+ const leaf=barrierFrame(kind);
+ if(swing) paintPixels(leaf,x+1,base-106,span*Math.max(.09,1-progress),106);
+ else if(retract){
+  paintPixels(leaf,x+1-progress*(span-6),base-106,span,106);
+ }else paintPixels(leaf,x+1,base-106-progress*100,span,106);
+ ctx.restore();
+ if(progress<.15) sceneSign(label,x+span/2,top-4,shade);
+}
+function drawRouteBarriers(){
+ const barrier=routeObstruction();
+ drawBarrier(barrier);
+ const opening=world.openingRoute;
+ if(opening){
+  const progress=clamp((t-opening.at)/ROUTE_OPEN_TIME,0,1);
+  if(progress<1) drawBarrier(opening,1-(1-progress)**2);
+ }
+ if(gate.done&&idx!==2&&idx!==4&&idx!==5&&Math.abs(gate.x-renderCam-W/2)<W/2+55&&
+    !(opening?.id==='main'&&t-opening.at<ROUTE_OPEN_TIME)){
+  drawBarrier(routeBarrier('main',gate.x+26,ROUTE_GATES[idx]),1);
+ }
+}
+
+function toolbox(x,amount){
+ const img=imgs.prop_toolbox;
+ const w=40,h=w*149/191;
+ shadow(x,FLOOR,w,.7);
+ if(!amount||!img?.naturalWidth){proportional('prop_toolbox',x,FLOOR,w);return;}
+ ctx.drawImage(img,0,68,191,81,x-w/2,FLOOR-h*.55,w,h*.55);
+ rect(x-w/2+2,FLOOR-h*.58,w-4,5,'#43303a');
+ rect(x-w/2+3,FLOOR-h*.57,w-6,1,'#e38863');
+ ctx.save();
+ ctx.translate(x-w/2,FLOOR-h*.54);
+ ctx.rotate(-amount*.54);
+ ctx.drawImage(img,0,0,191,69,0,-h*.46,w,h*.36);
+ ctx.restore();
+}
+function propAt(key,x,y,width){
+ if(x<-105||x>W+105) return;
+ if(y>=FLOOR-2) shadow(x,FLOOR,width*.82,.74);
+ proportional(key,x,y,width);
+}
+function paintBoardingVan(){
+ const x=TRANSIT_X-renderCam, width=TRANSIT_WIDTH;
+ if(x<-width||x>W+width) return;
+ const img=imgs.def_transit;
+ const height=width*244/507;
+ const left=x-width/2,top=FLOOR-height;
+ const open=transitOpening();
+ propAt('def_transit',x,FLOOR,width);
+ if(open<=0||!img?.naturalWidth){
+  if(nextStop()?.[0]==='transit') sceneSign('WAIT FOR PAUL',TRANSIT_DOOR-renderCam,FLOOR-height-3);
+  return;
+ }
+ const doorX=left+width*.369,doorY=top+height*.074;
+ const doorW=width*.259,doorH=height*.763;
+ const amount=clamp(open*1.2,0,1);
+ const shift=doorW*.89*amount;
+ rect(doorX,doorY,doorW,doorH,'#40404c');
+ rect(doorX+3,doorY+2,doorW-7,doorH-8,'#242433');
+ rect(doorX+4,doorY+doorH-10,doorW-7,6,'#6e625f');
+ rect(doorX+1,doorY+doorH-3,doorW+2,3,'#b7ac9c');
+ rect(doorX+1,doorY+doorH+3,16,3,'#6e646c');
+ rect(doorX+2,doorY+doorH+3,13,1,'#c6b09a');
+ const srcX=img.naturalWidth*.369,srcY=img.naturalHeight*.074;
+ ctx.drawImage(img,srcX,srcY,img.naturalWidth*.259,img.naturalHeight*.763,
+               doorX-shift,doorY,doorW,doorH);
+ if(world.boardAt===undefined&&Math.abs(p.x-TRANSIT_DOOR)<96) sceneSign('BOARD',TRANSIT_DOOR-renderCam,FLOOR-height-3);
+}
+function drawJourney(){
+ rect(0,0,W,H,'#382632');
+ const trip=clamp(dialog.elapsed/2.1,0,1);
+ scenePlate('flat_driveway',416,.16+trip*.48,235);
+ const x=111+trip*198;
+ shadow(x,235,133,.85);
+ proportional('def_transit',x,235,147);
+ for(let i=0;i<3;i++) rect(x-87-i*11,227+i%2*3,6,1,'#efd1ad9c');
+ if(dialog.i>0){
+  gull(245+trip*167,127-trip*24,'fly',true);
+  text('HOUSE 44 → THE FLAT',242,64,'#ffe9b4',11,'center');
+ }
+}
+function paintRecording(x,channel,active){
+ propAt('def_sound_switch',x,FLOOR-13,22);
+ rect(x-13,FLOOR-16,26,3,'#66535e');
+ line(x-9,FLOOR-14,x-12,FLOOR-1,'#776269',2);
+ line(x+9,FLOOR-14,x+12,FLOOR-1,'#776269',2);
+ const colors={BASS:'#efb17d',VOICE:'#acd9ed',SQUEAK:'#ecb8df',PLAYBACK:'#e4b979'};
+ const y=FLOOR-42;
+ rect(x-18,y-6,36,12,'#31253f');
+ for(let i=0;i<9;i++){
+  const phase=(active?t*14:t*3)+i*.79;
+  const h=2+Math.floor(Math.abs(Math.sin(phase))*(active?8:4));
+  rect(x-14+i*3,y-h/2,2,h,colors[channel]);
+ }
+ if(active) sceneSign(channel,x,y-9,'#69465e');
+}
+function paintFixture(stop,active){
+ const [id,at,method]=stop;
+ const x=at-renderCam;
+ if(x<-90||x>W+90) return;
+ const [type,arg]=STOP_FIXTURES[id];
+ const completed=world.stops.has(id);
+ const thisEffect=world.stopEffect?.id===id?clamp((t-world.stopEffect.at)/.62,0,1):1;
+ const fixtures=['toolbox','basket','mic','camera','remote','scarf','flowers','pad','sweets'];
+ if(!active&&thisEffect===1&&!fixtures.includes(type)) return;
+ if(APPROVED_CAST[type.toLowerCase()]){
+  const face=p.x<at+arg?-1:1;
+  person(type,x+arg,FLOOR,1,thisEffect<1,face);
+ }else switch(type){
+  case 'toolbox':
+   toolbox(x,completed?Math.min(1,thisEffect*3):0);
+   if(active||thisEffect<1) person('Paul',x+32,FLOOR,1,thisEffect<1,p.x<at+32?-1:1);
+   if(completed&&thisEffect<1) proportional('strawberry_keys',x+6,FLOOR-18-11*Math.sin(Math.PI*thisEffect),13);
+   break;
+  case 'basket':
+   propAt('prop_laundry',x-17,FLOOR,43);
+   if(arg&&(active||thisEffect<1)) person(arg,x+36,FLOOR,1,thisEffect<1,p.x<at+36?-1:1);
+   break;
+  case 'flowers':propAt('set_plant',x-14,FLOOR,27);break;
+  case 'window':propAt('def_feather_new',x+7,FLOOR-47,17);break;
+  case 'feather':propAt('def_feather_new',x,FLOOR-4,18);break;
+  case 'line':
+   for(let dx=-22;dx<29;dx+=8) rect(x+dx,FLOOR+1,7,3,dx%16===2?'#eac494':'#5a464d');
+   if(id==='start'&&!completed) proportional('def_cone_new',x-26,FLOOR,20);
+   break;
+  case 'channel':paintRecording(x+24,arg,thisEffect<1);break;
+  case 'mic':
+   propAt('prop_microphone',x-8,FLOOR-16,17);
+   line(x-9,FLOOR-19,x-5,FLOOR-2,'#9c8897',2);line(x-14,FLOOR-1,x+3,FLOOR-1,'#534957',3);
+   paintRecording(x+22,arg,thisEffect<1);break;
+  case 'brick':{
+   const q=world.platforms.find(q=>q.behavior==='move');
+   const lift=id==='lift';
+   const pos=lift?q.x+q.w/2-renderCam:x+36*thisEffect*Number(completed);
+   const y=(lift?q.y-1:FLOOR)-Math.sin(thisEffect*Math.PI)*Number(completed)*13;
+   if(!completed||thisEffect<1) propAt(arg,pos,y,18);
+   break;
+  }
+  case 'trolley':if(!world.trolley) {
+   propAt('set_roadcase',x-21,FLOOR,33);proportional('def_brick_red_new',x-21,FLOOR-16,17);
+  }break;
+  case 'bridge':break;
+  case 'camera':propAt('strawberry_camera',x,FLOOR-11,24);line(x,FLOOR-12,x,FLOOR-2,'#d3ad80',2);break;
+  case 'lane':
+   for(let i=0;i<3;i++) rect(x-21+i*17,FLOOR+3,9,2,'#f1bf8999');
+   break;
+  case 'foam':
+   if(!completed) propAt('def_foam_stack_new',x,FLOOR,38);
+   else if(thisEffect<1) for(let i=0;i<3;i++) proportional('def_foam_stack_new',x+thisEffect*(20+i*17),FLOOR-18*Math.sin(Math.PI*thisEffect),22-i*4);
+   break;
+  case 'sweets':
+   propAt('def_coffee_table',x,FLOOR,52);
+   if(!completed) propAt('def_sweets',x,FLOOR-20,22);
+   else if(thisEffect<1) proportional('def_sweets',x+thisEffect*48,FLOOR-18-30*thisEffect,21);
+   break;
+  case 'pad':
+   propAt('def_rhythm_pad',x,FLOOR+1,42);
+   if(thisEffect<1) rect(x-16,FLOOR-11,32,2,'#ffdb95');
+   break;
+  case 'bed':
+   break;
+  case 'flag':if(world.reveal?.id!=='flag'&&!completed) proportional('strawberry_flag',x-15,interactionSurface(at)-2,26);break;
+  case 'remote':propAt('set_roadcase',x-11,FLOOR,37);break;
+  case 'crate':propAt('def_crate_new',x,FLOOR,34);break;
+  case 'scarf':proportional('strawberry_scarf',x-13*thisEffect*Number(completed),interactionSurface(at)+3,30);break;
+ }
+ if(active&&Math.abs(at-p.x)<100&&world.reveal?.id!==id&&!['land','bounce','floor','route','aerial'].includes(method)){
+  const mark=method==='jump'?'JUMP':method==='dash'?'ZOOMIES':method==='cardio'?'TREADMILL':id==='start'?'BARK TO START':'BARK';
+  sceneSign(mark,x,FLOOR-(arg&&typeof arg==='number'?58:48));
+ }
+}
+function drawStopPickup(){
+ const data=world.reveal;
+ if(!data) return;
+ const item=revealPosition(data);
+ const x=item.x-renderCam;
+ if(x<-30||x>W+30) return;
+ shadow(x,data.ground,data.w*.8,item.lift?.32:.65);
+ proportional(data.key,x,item.y,data.w);
+ if(item.landed&&Math.sin(t*6)>.25) text('✦',x+data.w*.45,item.y-16,'#fff1bd',8,'center');
+}
+function drawGateFixture(){
+ const x=gate.x-renderCam;
+ if(x<-95||x>W+95) return;
+ if(idx===0){
+  if(!gate.done&&world.stops.has('hall')){
+   person('Paul',x+6,FLOOR,1,p.bark>0,p.x<gate.x+6?-1:1);
+   proportional('strawberry_keys',x-8,FLOOR-36,17);
+  }
+ }else if(idx===1&&!gate.done) person('Sandie',x-19,FLOOR,1,p.bark>0,p.x<gate.x-19?-1:1);
+ else if(idx===3) paintRecording(x,'PLAYBACK',world.stopEffect?.id==='bark');
+ else if(idx===4){
+  propAt('set_roadcase',x+4,FLOOR,34);
+  ['def_brick_blue_new','def_brick_red_new','def_brick_yellow_new'].forEach((key,i)=>{
+   if(!clues[i]?.taken) return;
+   const progress=gate.done?clamp((levelTime-(world.bridgeTime??-3))/.62,0,1):0;
+   if(progress<1) proportional(key,x-10+i*10+progress*(110+i*28),FLOOR-16-30*Math.sin(Math.PI*progress),14);
+  });
+ }else if(idx===6&&!gate.done) propAt('def_rhythm_pad',x,FLOOR,36);
+ else if(idx===7&&!gate.done&&world.stops.has('laundry')){
+  person('Mali',x+5,FLOOR,1,p.bark>0,p.x<gate.x+5?-1:1);
+  proportional('def_feather_new',x-9,FLOOR-33,17);
+ }else if(idx===9&&!gate.done&&world.stops.has('scarf')){
+  person('Bob',x+4,FLOOR,1,p.bark>0,p.x<gate.x+4?-1:1);
+  proportional('def_binoculars',x-9,FLOOR-36,24);
+ }
+ if(!gate.done&&gate.kind==='bark'&&!nextStop()&&Math.abs(gate.x-p.x)<110)
+  sceneSign(idx===4?'BARK TO DAVE':idx===3?'PLAY MIX':'BARK',x,FLOOR-65);
+}
+function drawStopFixtures(){
+ const active=nextStop();
+ for(const stop of CHAPTER_STOPS[idx]) paintFixture(stop,stop===active);
+ if(world.trolley?.active){
+  const x=world.trolley.x-renderCam;
+  propAt('set_roadcase',x,FLOOR,36);
+  proportional('def_brick_red_new',x,FLOOR-17,17);
+  const wheel=t*18%3;
+  rect(x-13+wheel,FLOOR-2,3,1,'#d6bd98');rect(x+10-wheel,FLOOR-2,3,1,'#d6bd98');
+ }
+ drawStopPickup();
+ drawGateFixture();
+}
+
+function drawOptionalFixtures(){
+ const [at,height,name]=world.secret;
+ const x=at-renderCam;
+ if(x<-40||x>W+40) return;
+ const found=secrets.has(name),y=FLOOR-height;
+ if(idx===0&&!found) proportional('set_cushion',x+4,y-2,20);
+ if(idx===1&&!found) proportional('strawberry_remote',x-5,FLOOR-24,15);
+ if(idx===2&&!found) proportional('def_cone_new',x,y+5,18);
+ if(idx===3&&gate.done&&!found){
+  line(x-9,FLOOR-29,x-9,FLOOR-3,'#aa97a5',2);
+  proportional('prop_microphone',x-9,FLOOR-22,17);
+ }
+ if(idx===4&&!found){
+  proportional('def_brick_blue_new',x-4,y-1,21);
+  proportional('def_brick_yellow_new',x-12,y-7,11);
+  proportional('def_brick_red_new',x+5,y-4,9);
+ }
+ if(idx===5&&!found){
+  rect(x-25,FLOOR-113,50,44,'#513848');
+  rect(x-22,FLOOR-110,44,38,'#7b7889');
+  rect(x-19,FLOOR-107,38,32,'#a29aa5');
+  line(x-17,FLOOR-83,x+6,FLOOR-105,'#c9c0bc',2);
+  dog(x+1,FLOOR-77,'idle1',-p.face);
+ }
+ if(idx===7&&(!found||t-(world.sockAt??-1)<.6)){
+  const progress=found?clamp((t-world.sockAt)/.6,0,1):0;
+  proportional('strawberry_sock',x+progress*12,FLOOR-Math.sin(progress*Math.PI)*14-2,found?15:9);
+ }
+ if(idx===9&&found&&t-(world.remoteAt??-1)<.62){
+  const rise=Math.sin(Math.PI*clamp((t-world.remoteAt)/.62,0,1));
+  proportional('strawberry_remote',x+rise*8,y-rise*17,24);
+ }
+}

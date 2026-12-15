@@ -3,10 +3,10 @@
 const CHAPTER_STOPS = [
  [
   ['cushion',372,'bounce','Bounce on the loose cushion','def_sofa_new','Paul','Did that just jingle?'],
-  ['toolbox',760,'bark','Bark at Paul’s toolbox','prop_toolbox','Paul','That’s my spare key. Try the cushion by the hall.'],
+  ['toolbox',760,'bark','Ask Paul to check his toolbox','prop_toolbox','Paul','That’s my spare key. Try the cushion by the hall.'],
   ['hall',920,'bark','Check the hall cushion','set_cushion','Sandie','There’s something underneath it!'],
   ['garden',1853,'aerial','Jump the flowerpots to lose the vacuum','set_plant','Emma','It can’t follow you out there. I hope.'],
-  ['transit',2340,'bark','Bark by the Transit to let Paul know you’re ready','def_transit','Paul','Oh. You’re coming as well, are you?'],
+  ['transit',2415,'bark','Bark to Paul to open the Transit','def_transit','Paul','Oh. You’re coming as well, are you?'],
  ],
  [
   ['furniture',712,'route','Try the bookshelf or the floor route','def_katie_books','Adrian','Mind the books. Or at least mind the expensive ones.'],
@@ -27,12 +27,12 @@ const CHAPTER_STOPS = [
   ['bark',867,'bark','Bark into the recording mic','prop_microphone','Brendan','Yeah, that’s going in the track.'],
   ['squeak',1265,'bark','Record the toy squeak at the window','def_feather_new','Brendan','That squeak’s going in there as well.'],
   ['playback',2054,'bounce','Bounce on the playback monitor','def_speaker_single_new','Brendan','Leave that in, actually.'],
-  ['curtainExit',2450,'bark','Bark at the feather by the curtains','def_feather_new','Brendan','Shut the curtains on your way out.'],
+  ['curtainExit',2450,'bark','Call to Brendan at the exit curtains','def_feather_new','Brendan','Shut the curtains on your way out.'],
  ],
  [
   ['lift',603,'land','Ride the moving lift to the blue brick','def_brick_blue_new','Dave','That one IS attached. Probably.'],
   ['switch',781,'switch','Bark at the toy trolley and follow it to the red brick','def_brick_red_new','Dave','Good. That’s the latch open.'],
-  ['loose',1080,'dash','Zoom into the loose yellow brick','def_brick_yellow_new','Dave','Right, we can build with that.'],
+  ['loose',1016,'dash','Zoom into the loose yellow brick','def_brick_yellow_new','Dave','Right, we can build with that.'],
   ['bridge',1722,'aerial','Cross the raised brick bridge','def_brick_blue_new','Dave','Or you can just go across it. That’s fine.'],
   ['camera',2360,'bark','Check Dave’s garden camera','def_binoculars','Dave','He’s over by the gym now!'],
  ],
@@ -95,12 +95,8 @@ function nextStop() {
 
 function stopObjective() {
  const stop=nextStop();
+ if(stop&&world.reveal?.id===stop[0]) return ({hall:'Pick up the van keys',laundry:'Pick up the feather',flag:'Pick up Bob’s flag',scarf:'Pick up Bob’s binoculars'})[stop[0]];
  return stop?.[3];
-}
-
-function chapterLimit() {
- const stop=nextStop();
- return stop ? stop[1]+96 : world.length-15;
 }
 
 function chapterClue(id) {
@@ -116,10 +112,12 @@ function chapterClue(id) {
 }
 
 function finishStop(stop) {
- const [id,x,,label,,speaker,words]=stop;
+ const [id,x,,,,speaker,words]=stop;
  world.stops.add(id);
+ world.stopEffect={id,at:t};
+ openStopRoute(stop);
  const clue=chapterClue(id);
- sfx(clue?(idx===3?(id==='squeak'?'squeak':'remix'):'mechanical'):'click');
+ sfx(STOP_EFFECTS[id]);
  puff(x,p.y-14,clue?'#ffd383':'#e4bf98',9);
  if(id==='furniture'){
   world.furnitureRoute=p.y<FLOOR-22?'bookshelf':'floor';
@@ -128,7 +126,7 @@ function finishStop(stop) {
  if(id==='start'){
   world.raceStart=levelTime;
   raceX=165;
-  sfx('engine');
+  sfx('latch');
  }
  if(id==='camera') {
   openDialogue([['Dave',words],['Katie','Go on, Jake!']],()=>{});
@@ -145,9 +143,8 @@ function finishStop(stop) {
  if(id==='garden'){
   for(const hazard of world.hazards) if(hazard.kind==='vacuum') hazard.stun=Infinity;
  }
- if(id==='transit') sfx('engine');
- if(id==='driveway') sfx('engine');
- if(id==='playback') sfx('remix');
+ if(id==='transit') world.transitAt=t;
+ if(id==='driveway') world.drivewayTrail=t;
  if(id==='bow'){
   framePose='sit';poseTime=.95;
   sfx('crowd');
@@ -167,6 +164,10 @@ function interactStop(kind) {
  if(!stop) return false;
  const [id,x,method]=stop;
  if(Math.abs(p.x-x)>STOP_RANGES[method]) return false;
+ if(method==='bark'&&kind==='bark'&&STOP_PICKUPS[id]){
+  exposeStopPickup(stop);
+  return true;
+ }
  if(method==='switch'&&kind==='bark'){
   if(world.trolley===undefined){
    world.trolley={x:x-21,goal:x+84,active:true};
@@ -195,6 +196,10 @@ function updateStops(dt){
  const stop=nextStop();
  if(!stop) return;
  const [id,x,method]=stop;
+ if(world.reveal?.id===id){
+  updateRevealedPickup(stop);
+  return;
+ }
  if(method==='switch'&&world.trolley?.active){
   const trolley=world.trolley;
   trolley.x=Math.min(trolley.goal,trolley.x+dt*92);
@@ -212,10 +217,11 @@ function updateStops(dt){
  }
  const onRaisedSurface=p.y<FLOOR-14;
  const launch=p.vy<-100&&levelTime-p.bounceAt<.45&&p.bounced===({0:'cushion',3:'speaker',5:'ball'}[idx]);
+ const zoomContact=method==='dash'&&p.dash>0&&(!['loose','foam'].includes(id)||Math.abs(p.x-x)<24);
  if(method==='bounce'&&launch || method==='land'&&p.ground&&onRaisedSurface ||
     method==='aerial'&&onRaisedSurface || method==='jump'&&p.vy<-140 ||
     method==='floor'&&p.ground&&p.y===FLOOR || method==='route' ||
-    method==='dash'&&p.dash>0){
+    zoomContact){
   finishStop(stop);
  }
 }
@@ -275,6 +281,7 @@ function progressStoryObjects(kind) {
   speak('Jake','Bit small.');
  }
  if(idx===9&&!boss.dead&&Math.abs(p.x-520)<56&&p.y<FLOOR-18){
+  if(!secrets.has('Might Come in Handy')) world.remoteAt=t;
   discover('Might Come in Handy');
   speak('Bob','Ah! I wondered where that went.');
  }
@@ -299,30 +306,7 @@ function returnBelonging(){
 }
 
 function drawChapterStops(){
- const stop=nextStop();
- if(stop){
-  const [id,x,method,label,key]=stop;
-  const sx=x-renderCam;
-  if(sx>-30&&sx<W+30){
-   const y=method==='land'||method==='bounce'||method==='aerial'?FLOOR-49:FLOOR-7;
-   if(key) proportional(key,sx,y,method==='bounce'?25:20);
-   text('◆',sx,y-17+Math.sin(t*5)*3,'#ffd996',10,'center');
-  }
- }
- if(world.trolley?.active){
-  const mx=world.trolley.x-renderCam;
-  proportional('set_roadcase',mx,FLOOR,33);
-  proportional('def_brick_red_new',mx,FLOOR-17,16);
-  text('◆',mx,FLOOR-42,'#ffd996',10,'center');
- }
- if(idx===7){
-  const sx=405-renderCam;
-  if(sx>-20&&sx<W+20&&!secrets.has('Lost Property')){
-   line(sx-8,FLOOR-5,sx,FLOOR-5,'#b8d0c8',4);
-   line(sx,FLOOR-4,sx+3,FLOOR-10,'#b8d0c8',4);
-   line(sx+2,FLOOR-8,sx+4,FLOOR-12,'#f0cca5',3);
-  }
- }
+ drawStopFixtures();
  if(boss?.toyTaken){
   for(const item of RETURN_ITEMS){
    const x=item.x-renderCam;
