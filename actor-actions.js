@@ -1,0 +1,117 @@
+/* Authored limb cels at the same 128×128 resolution and (64,118) anchor
+   as the approved actors. The source head, clothing and silhouette stay
+   pixel-aligned. Each tuple is [elbowX, elbowY, wristX, wristY, propPhase]. */
+const ACTOR_ACTIONS={
+ Emma:{shoulder:[75,68],mask:[77,75,10,18],colors:['#2b392b','#51824c','#79a160'],prop:'can',
+  frames:[[79,77,80,88,0],[82,75,85,73,0],[81,68,77,63,1],[80,66,76,61,1],[81,68,77,63,1],[82,75,85,73,0],[79,77,80,88,0]],
+  ticks:[0,0,1,2,3,3,3,4,5,6,6,6]},
+ Grandma:{shoulder:[75,70],mask:[77,76,9,17],colors:['#723747','#ca5378','#ea7892'],prop:'iron',
+  frames:[[79,78,84,84,0],[81,79,91,84,0],[81,79,98,84,0],[80,78,92,84,0],[78,77,85,84,0]],
+  ticks:[0,0,1,2,2,2,3,4,4,4]},
+ Katie:{shoulder:[74,69],mask:[77,77,10,15],colors:['#352a25','#544035','#6f5645'],prop:'book',
+  frames:[[78,79,75,78,0],[79,75,76,73,0],[78,72,73,68,1],[77,75,72,74,2],[78,79,75,78,0]],
+  ticks:[0,0,0,0,1,2,2,3,4,4,4,4]},
+ Sandie:{shoulder:[76,71],mask:[77,77,9,17],colors:['#9c765d','#dbc2a6','#f1dec3'],prop:null,
+  frames:[[80,79,88,82,0],[85,79,96,82,0],[88,82,104,88,0],[85,82,100,93,0],[80,81,91,90,0]],
+  ticks:[0,1,2,2,3,3,4,1,2,3,4,4]},
+ Adrian:{shoulder:[74,65],mask:[77,73,10,15],colors:['#2c2d41','#41445a','#636980'],prop:'calculator',
+  frames:[[77,77,69,82,0],[79,75,71,77,0],[78,74,71,74,1],[78,77,70,79,0]],
+  ticks:[0,0,1,2,3,1,2,3,0,0]},
+ George:{shoulder:[74,65],mask:[76,72,9,16],colors:['#293451','#484b70','#71739b'],prop:null,
+  frames:[[80,65,87,59,0],[83,63,89,51,0],[80,60,80,48,0],[81,68,90,72,0],[78,78,82,88,0]],
+  ticks:[0,1,2,2,1,0,3,4,3,0]},
+ Dev:{shoulder:[78,61],mask:[80,70,16,21],colors:['#81533e','#ce9367','#efbc87'],prop:'sweet',
+  frames:[[84,74,88,82,0],[87,71,80,72,0],[85,65,76,58,1],[84,64,76,57,1],[85,65,76,58,1],[87,72,83,77,0],[84,74,88,82,0]],
+  ticks:[0,0,1,2,3,3,4,5,6,6,6,6]}
+};
+const actionFrames=new Map();
+
+function actionFrame(name){
+ if(name==='Emma'&&(openingBeat()===1||openingBeat()===4)) return sceneTime;
+ if(name==='Grandma'&&(openingBeat()>=0&&openingBeat()<5||dialog?.lines===FINALE&&dialog.i>=14)) return sceneTime*.8;
+ if(name==='Katie'&&(idx===4||idx===6)) return t*.7;
+ if(name==='Sandie'&&openingBeat()===6) return sceneTime*.85;
+ if(name==='Adrian'&&dialog?.lines===FINALE&&dialog.i>=10&&dialog.i<14) return sceneTime;
+ if(name==='George'&&idx===6&&dance&&!dance.done) return dance.elapsed*1.18;
+ if(name==='Dev'&&idx===5&&dialog?.lines===world.intro) return sceneTime*.7;
+ return null;
+}
+
+// A stepped brush keeps sleeve and hand contours on the native pixel grid.
+function pixelStroke(g,a,b,width,color){
+ let [x,y]=a;
+ const [endX,endY]=b,dx=Math.abs(endX-x),dy=Math.abs(endY-y);
+ const sx=Math.sign(endX-x),sy=Math.sign(endY-y);
+ let error=dx-dy;
+ g.fillStyle=color;
+ for(;;){
+  g.fillRect(x-Math.floor(width/2),y-Math.floor(width/2),width,width);
+  if(x===endX&&y===endY) break;
+  const step=2*error;
+  if(step>-dy){error-=dy;x+=sx;}
+  if(step<dx){error+=dx;y+=sy;}
+ }
+}
+
+function drawActionProp(g,type,x,y,phase) {
+ const block=(dx,dy,w,h,color)=>{g.fillStyle=color;g.fillRect(x+dx,y+dy,w,h);};
+ switch(type){
+  case 'can':
+   block(1,-10,8,12,'#542a37');
+   block(2,-9,6,10,'#bd3842');
+   block(3,-8,2,8,'#ed5d58');
+   block(2,-10,6,2,'#d9d8cd');
+   block(3,-5,3,1,'#fff0e0');
+   block(5,-6,2,1,'#fff0e0');
+   block(2,0,6,1,'#e9bba4');
+   break;
+  case 'iron':
+   block(1,1,14,3,'#463f51');
+   block(3,-2,8,4,'#c0c1c5');
+   block(5,-5,6,3,'#704e4b');
+   block(11,0,3,2,'#dfd9d0');
+   break;
+  case 'book':
+   block(-10,-5,20,12,'#603b35');
+   block(-9,-5,18,9,'#f3d8a9');
+   block(-1,-5,2,10,'#b99172');
+   block(-7,-2,5,1,'#c3a78c');
+   block(3,0,5,1,'#b79a81');
+   if(phase===1) block(0,-9,3,10,'#fff0ca');
+   if(phase===2) block(-4,-7,4,8,'#ffebc4');
+   break;
+  case 'calculator':
+   block(-9,-2,13,8,'#343242');
+   block(-8,-1,7,3,phase?'#d8e6b0':'#a4b5a0');
+   block(-8,3,10,1,'#a29fad');
+   break;
+  case 'sweet':
+   block(-3,-4,5,4,phase?'#e98972':'#f4ab7a');
+   block(-2,-4,3,1,'#ffe2a7');
+   break;
+ }
+}
+
+function actorActionCel(name,base,time){
+ const recipe=ACTOR_ACTIONS[name];
+ const index=recipe.ticks[Math.floor(time*9)%recipe.ticks.length];
+ const cacheKey=base+':'+index;
+ if(actionFrames.has(cacheKey)) return actionFrames.get(cacheKey);
+ const image=imgs[base];
+ if(!image?.complete||image.naturalWidth!==128||image.naturalHeight!==128) return null;
+ const {canvas,g}=makePaper(128,128);
+ g.drawImage(image,0,0);
+ g.clearRect(...recipe.mask);
+ const [ex,ey,x,y,phase]=recipe.frames[index], elbow=[ex,ey], wrist=[x,y];
+ const colors=recipe.colors;
+ for(let layer=0;layer<colors.length;layer++){
+  const width=10-layer*3;
+  pixelStroke(g,recipe.shoulder,elbow,width,colors[layer]);
+  pixelStroke(g,elbow,wrist,width,colors[layer]);
+ }
+ drawActionProp(g,recipe.prop,x,y,phase);
+ pixelStroke(g,[x-1,y-1],[x+2,y],5,'#875d46');
+ pixelStroke(g,[x-1,y-2],[x+1,y-2],3,'#f1ba89');
+ actionFrames.set(cacheKey,canvas);
+ return canvas;
+}

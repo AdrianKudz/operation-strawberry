@@ -5,6 +5,7 @@
     let stuck = 0;
     let started = 0, dialoguesSkipped = 0;
     const visited = [];
+    let skippedDanceSecret=false;
 
     // Drive the same actions as a player. All position changes come from the game.
     for (let steps = 0; steps < 18000; steps++) {
@@ -22,7 +23,7 @@
             stuck = 0;
         }
         if (s.state === 'end') {
-            return {passed:true, chapters, stops:visited, dialoguesSkipped, seconds:+s.runSeconds.toFixed(2), damage:s.damage, treats:s.treats};
+            return {passed:true, chapters, stops:visited, dialoguesSkipped, secrets:s.secrets, seconds:+s.runSeconds.toFixed(2), damage:s.damage, treats:s.treats};
         }
         if (s.assist) return {passed:false, reason:'assistance enabled', s, chapters};
 
@@ -33,6 +34,10 @@
             continue;
         }
         if (s.dance != null && !s.gate) {
+            if(!skippedDanceSecret){
+                game.action(s.danceAction==='bark'?'dash':'bark');
+                skippedDanceSecret=true;
+            }
             if (!s.danceCue) game.action(s.danceAction, true);
             game.step();
             continue;
@@ -85,8 +90,10 @@
         stuck = Math.abs(s.x-previousX)<.15 ? stuck+1 : 0;
         previousX = s.x;
         const blocks = level.platforms.some(q=>!q.gone&&!q.floating&&q.x>s.x&&q.x-s.x<41&&s.y>q.y);
+        const gapAhead=level.gaps.some(([a,b])=>
+            s.x>=a-24&&s.x<=b-10);
         const danger = level.hazards.some(h=>h.x>s.x-15&&h.x-s.x<54);
-        if (s.ground && (blocks||danger||stuck>8)&&!(s.nextStop?.[2]==='floor'&&Math.abs(s.x-s.nextStop[1])<148)) game.action('jump', true);
+        if (s.ground && (blocks||gapAhead||danger||stuck>8)&&!(s.nextStop?.[2]==='floor'&&Math.abs(s.x-s.nextStop[1])<148)) game.action('jump', true);
         if (stuck>1300 && !boss?.introduced) return {passed:false, reason:'stalled', s, chapters};
         game.step();
     }

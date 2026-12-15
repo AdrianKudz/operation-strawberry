@@ -21,28 +21,35 @@ const FLOOR_STYLE={
 };
 const floorTiles=new Map();
 
+let renderScaleX=1,renderScaleY=1;
 function resizeSurface() {
- // Keep logical coordinates unchanged. Use an integer backing scale per device
- // pixel density so drawing and sprite sampling stay aligned.
  const cssWidth=c.getBoundingClientRect().width;
- if (!cssWidth) return;
- const scale=clamp(Math.round(cssWidth*(devicePixelRatio||1)/W),1,3);
- if (c.width===W*scale) return;
- c.width=W*scale;c.height=H*scale;
- ctx.setTransform(scale,0,0,scale,0,0);
+ if(!cssWidth) return;
+ const width=clamp(Math.round(cssWidth*(devicePixelRatio||1)),240,W*3);
+ const height=Math.round(width*H/W);
+ if(c.width===width&&c.height===height) return;
+ c.width=width;c.height=height;
+ renderScaleX=width/W;renderScaleY=height/H;
+ ctx.setTransform(renderScaleX,0,0,renderScaleY,0,0);
  ctx.imageSmoothingEnabled=false;
+}
+function paintPixels(image,x,y,w,h,flip=false) {
+ const left=Math.round(x*renderScaleX)/renderScaleX;
+ const top=Math.round(y*renderScaleY)/renderScaleY;
+ const width=Math.max(1,Math.round(w*renderScaleX))/renderScaleX;
+ const height=Math.max(1,Math.round(h*renderScaleY))/renderScaleY;
+ if(flip){
+  ctx.save();
+  ctx.translate(left+width,top);
+  ctx.scale(-1,1);
+  ctx.drawImage(image,0,0,width,height);
+  ctx.restore();
+ }else ctx.drawImage(image,left,top,width,height);
 }
 function paintArt(key,x,y,w,h,flip=false) {
  const image=imgs[key];
- if (!image?.complete||!image.naturalWidth) return false;
- x=Math.round(x);y=Math.round(y);w=Math.round(w);h=Math.round(h);
- if (flip) {
-  ctx.save();
-  ctx.translate(x+w,y);
-  ctx.scale(-1,1);
-  ctx.drawImage(image,0,0,w,h);
-  ctx.restore();
- } else ctx.drawImage(image,x,y,w,h);
+ if(!image?.complete||!image.naturalWidth) return false;
+ paintPixels(image,x,y,w,h,flip);
  return true;
 }
 function proportional(key,x,y,width,{center=.5,flip=false}={}) {

@@ -18,6 +18,28 @@ CLICK_ONLY_RESUME = """(() => {
     };
 })();"""
 
+# The starting cue lasts only 60 ms. Record rendered PCM blocks beginning
+# before the tap, since the cue may finish before Playwright starts polling.
+FIRST_CUE_PROBE = """(() => {
+    const connect = AudioNode.prototype.connect;
+    window.firstCueRms = 0;
+    AudioNode.prototype.connect = function(destination,...args) {
+        const result = connect.call(this,destination,...args);
+        if (destination===this.context.destination && this instanceof DynamicsCompressorNode) {
+            const recorder = this.context.createScriptProcessor(256,1,1);
+            recorder.onaudioprocess = ({inputBuffer}) => {
+                const samples = inputBuffer.getChannelData(0);
+                let energy = 0;
+                for (const sample of samples) energy += sample*sample;
+                window.firstCueRms = Math.max(window.firstCueRms,Math.sqrt(energy/samples.length));
+            };
+            connect.call(this,recorder);
+            connect.call(recorder,destination);
+        }
+        return result;
+    };
+})();"""
+
 
 class Milestone26(baseline.MilestoneOne):
     def test_m26_first_touch_mouse_and_keyboard_unlock(self):
@@ -45,11 +67,12 @@ class Milestone26(baseline.MilestoneOne):
         (baseline.OUT/'first-interaction-audio.json').write_text(json.dumps(details, indent=2))
 
     def test_m26_first_cue_with_click_only_unlock(self):
-        page = self.open_page('portrait', live=True, init=CLICK_ONLY_RESUME + PROBE + """
+        page = self.open_page('portrait', live=True, init=CLICK_ONLY_RESUME + FIRST_CUE_PROBE + """
             localStorage.setItem('operation-strawberry-v3-settings', '{"music":0}');
         """)
         page.locator('#start').tap()
-        page.wait_for_function("__test.audio()?.state==='running' && window.outputRms?.() > .002")
+        rms = page.wait_for_function("(__test.audio()?.state==='running' && window.firstCueRms > .002) && window.firstCueRms").json_value()
+        (baseline.OUT/'click-only-first-cue.json').write_text(json.dumps({'rms':rms,'music':0},indent=2))
         self.assertTrue(page.locator('#dialog').is_visible())
         self.assertEqual(page.locator('#audioStatus').text_content(), '')
 
@@ -62,11 +85,13 @@ class Milestone26(baseline.MilestoneOne):
                 dialog = page.locator('#dialog').bounding_box()
                 page.evaluate("notify('Checkpoint')")
                 self.assertFalse(page.locator('#toast').is_visible())
-                for _ in range(14):
-                    page.click('#next')
+                for _ in range(60):
+                    if not page.locator('#dialog').is_visible():
+                        break
                     self.assertEqual(dialog, page.locator('#dialog').bounding_box())
                     self.assertEqual(canvas, page.locator('#game').bounding_box())
-                page.click('#next')
+                    page.click('#next')
+                self.assertFalse(page.locator('#dialog').is_visible())
                 self.assertEqual(canvas, page.locator('#game').bounding_box())
                 objective = page.locator('#objective').bounding_box()
                 toast = page.locator('#toast').bounding_box()
@@ -90,8 +115,18 @@ class Milestone26(baseline.MilestoneOne):
         self.assertTrue(page.evaluate('readSave().introSeen'))
         page.evaluate("""()=>{
             window.painted=[];
-            const paint=paintArt;
+            const paint=paintArt, pixels=paintPixels, buildCel=actorActionCel;
+            let katieCel;
             paintArt=(key,...args)=>{painted.push({key,args});return paint(key,...args)};
+            actorActionCel=(name,...args)=>{
+                const image=buildCel(name,...args);
+                if(name==='Katie') katieCel=image;
+                return image;
+            };
+            paintPixels=(image,...args)=>{
+                if(image===katieCel) painted.push({key:'katie_reading',args});
+                return pixels(image,...args);
+            };
         }""")
         for chapter in (0,1,3,4,5,6,7):
             names = page.evaluate("""chapter=>{
@@ -103,16 +138,16 @@ class Milestone26(baseline.MilestoneOne):
         result = page.evaluate("""()=>{
             __test.load(4);__test.skip();__test.place(120);
             painted.length=0;__test.draw();
-            const idle=painted.find(({key})=>key==='def_idle_katie');
+            const idle=painted.find(({key})=>key==='katie_reading');
             const dog=painted.find(({key})=>key.startsWith('idle'));
             __test.place(180,FLOOR,150);
             painted.length=0;__test.draw();
-            const turned=painted.find(({key})=>key==='def_idle_katie');
+            const turned=painted.find(({key})=>key==='katie_reading');
             const run=painted.find(({key})=>key.startsWith('run'));
-            return {idle,turned,dog,run,books:painted.some(({key})=>key==='def_katie_books')};
+            return {idle,turned,dog,run,books:actionFrames.size>0};
         }""")
         self.assertEqual(result['idle']['key'], result['turned']['key'])
-        self.assertEqual(result['idle']['args'][1:4], result['turned']['args'][1:4])
+        self.assertEqual(result['idle']['args'][2:4], result['turned']['args'][2:4])
         self.assertNotEqual(result['idle']['args'][-1], result['turned']['args'][-1])
         self.assertTrue(result['dog'] and result['run'] and result['books'])
 

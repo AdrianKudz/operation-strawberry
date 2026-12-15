@@ -102,6 +102,7 @@ class MilestoneOne(unittest.TestCase):
                 result = page.evaluate(route)
                 print(viewport, json.dumps(result), flush=True)
                 self.assertTrue(result['passed'], result)
+                self.assertEqual(result['secrets'], [])
                 self.assertEqual([chapter['chapter'] for chapter in result['chapters']], list(range(1, 11)))
                 self.assertTrue(page.locator('#end').is_visible())
                 page.click('#watchCredits')
@@ -320,7 +321,7 @@ class MilestoneOne(unittest.TestCase):
                 go(chapter);
                 const [x,height]=h.level().secret;
                 h.prepareGate();h.place(x,226-height);
-                if(chapter===2) h.step();else h.action('bark');
+                if(chapter===2){h.action('dash');h.step();}else h.action('bark');
             };
             const exit=()=>{
                 h.prepareExit();h.place(h.level().length-52);h.step();

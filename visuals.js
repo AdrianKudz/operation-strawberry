@@ -84,6 +84,7 @@ function platform(q){
  if(q.behavior==='bridge'&&!gate.done) return;
  if(!q.key) return;
  if(q.behavior==='splash'){
+  if(world.gaps.some(([a,b])=>a<q.x+q.w&&b>q.x)) return;
   proportional(q.key,cx,FLOOR+5,q.visualWidth);
   return;
  }
@@ -168,17 +169,15 @@ function person(name,x,y,s=1,speaking=false,riding=false,face=1,movementTime=nul
  const scale=.64*s;
  if(!imgs[key]?.naturalWidth) return;
  shadow(x,y,actor.height*.28*s,.7);
- paintArt(key,x-64*scale,y-actor.ground*scale,128*scale,128*scale,face<0);
+ const actionTime=movementTime===null?actionFrame(name):null;
+ const cel=actionTime===null?null:actorActionCel(name,base,actionTime);
+ if(cel) paintPixels(cel,x-64*scale,y-actor.ground*scale,128*scale,128*scale,face<0);
+ else paintArt(key,x-64*scale,y-actor.ground*scale,128*scale,128*scale,face<0);
  const hand=x+face*9, waist=y-actor.height*scale*.42;
- if(name==='Katie'&&idx===4) proportional('def_katie_books',hand,waist,17);
- if(name==='Emma'&&(openingBeat()===1||openingBeat()===4)){
-  proportional('def_coke_can',hand,waist-(speaking?Math.min(sceneTime*12,7):0),7);
- }
  if(name==='Paul'&&openingBeat()===3) proportional('def_tape_measure',hand+4,waist+4,13);
- if(name==='Dev'&&idx===5&&dialog) proportional('def_sweets',hand+6,waist+4,21);
  if(name==='Brendan'&&idx===3&&dialog) proportional('def_headphones_new',hand+2,waist,14);
  if(name==='Dave'&&idx===4&&dialog) proportional('def_brick_red_new',hand,waist+2,13);
- if(name==='George'&&idx===6&&dialog) proportional('prop_microphone',hand+3,waist+6,12);
+ if(name==='George'&&idx===6&&dialog&&!cel) proportional('prop_microphone',hand+3,waist+6,12);
  if(speaking&&Math.floor(t*3)%2===1) rect(x+face*21*scale,y-actor.height*scale,2,2,'#f8d894');
 }
 function strawberry(x,y,s=1){
@@ -232,7 +231,7 @@ function jake() {
  if(boss?.toyTaken&&!moving&&p.ground) frame='toy';
  if(framePose) frame=framePose;
  if(state==='ending'||state==='end') frame='sleep';
- shadow(x,p.support?y:FLOOR,27,Math.max(.2,1-(FLOOR-y)/60));
+ if(!gapAt(renderX)||p.support) shadow(x,p.support?y:FLOOR,27,Math.max(.2,1-(FLOOR-y)/60));
  if(p.dash>0) for(let i=3;i>=1;i--){
   dog(x-p.face*i*11,y,frame,p.face,.09*(4-i));
   line(x-p.face*(9+i*9),y-7-i*4,x-p.face*(24+i*8),y-7-i*4,'#f9e2aa8a');
@@ -301,6 +300,11 @@ function castAndScenes() {
   let x=actor.x+(actor.offset??0)-renderCam;
   let movement=actor.moving?levelTime:null;
   if(opening>=0&&actor.name==='Grandma') x=259;
+  if(opening===6&&actor.name==='Sandie') x=61;
+  if(idx===6&&dance&&!dance.done){
+   if(actor.name==='George') x=gate.x-72-renderCam;
+   if(actor.name==='Katie') x=gate.x+68-renderCam;
+  }
   if(opening===5&&actor.name==='Sandie'){
    x=15+32*clamp(sceneTime*2.3,0,1);
    if(sceneTime*2.3<1) movement=sceneTime;
@@ -371,7 +375,7 @@ function castAndScenes() {
   const y=FLOOR-Math.max(0,50-sceneTime*sceneTime*115);
   proportional('def_brick_red_new',177,y,17);
  }
- if(idx===9&&renderX>COAST_START) proportional('def_barrel',2195-renderCam,FLOOR,27);
+ if(idx===9&&renderX>COAST_START) proportional('def_barrel',2144-renderCam,FLOOR,27);
 }
 function feather(x,y) {
  proportional('def_feather_new',x,y+8,19);
@@ -597,6 +601,7 @@ function draw() {
  }
  if(shake>0&&options.screenShake) ctx.translate(Math.round(Math.sin(t*90)*2),0);
  scenery();
+ drawCrossings();
  if(idx===9&&Math.abs(COAST_START-renderCam-W/2)<W/2+40){
   drawOutdoorExit(COAST_START-renderCam,'SEAFRONT');
  }

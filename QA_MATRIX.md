@@ -22,7 +22,7 @@ Use PASS / FAIL / NOT RUN. A test in mobile emulation is not real iPhone verific
 | Real iPhone 16 Pro Max / smaller phone | NOT RUN | User tests through actual Safari URL |
 | Real PC / gamepad hardware / vibration | NOT RUN hardware | PC smoke test; controller optional |
 | PWA install, updates, offline/access policy | Staging only | Test real HTTPS, install, cache update; disable offline for restricted share unless approved |
-| Normal 18–25 min playthrough | NOT RUN | Gamer + non-gamer timing incl dialogue; tune, never add padding |
+| Normal 8–12 min playthrough | M3 OWNER RUN COMPLETE; M4 PENDING | About eight minutes on iPhone in M3. Time M4 with dialogue and optional routes. |
 | User art and narrative approval | Concept approved | User reviews final rendered game and likenesses |
 | Privacy scan | Staging allowlist | Ensure dist only, no source/raw photographs, no actual addresses/plates, restricted access |
 

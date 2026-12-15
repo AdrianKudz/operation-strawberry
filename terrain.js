@@ -1,0 +1,89 @@
+/* Chapter footprints are world coordinates. A gap has no floor collider.
+   Small fixtures and the original collision surfaces lead into each crossing. */
+const CROSSINGS=[
+ {gaps:[[1980,2060,'water']],ledges:[[2020,14,44,'crate','oneway']]},
+ {gaps:[[585,671,'spill']],ledges:[[626,22,51,'box','oneway']]},
+ {gaps:[[2520,2600,'drain']],ledges:[[2559,19,52,'tyre','oneway']]},
+ {gaps:[[2110,2265,'cables']],ledges:[[2140,24,58,'stagebox','oneway'],[2226,29,55,'speaker','oneway']]},
+ {gaps:[[1585,1872,'workbench']],ledges:[[1728,22,26,'brick','oneway']]},
+ {gaps:[[1955,2049,'drain']],ledges:[[2013,19,56,'weight','oneway']]},
+ {gaps:[[1620,1764,'stage']],ledges:[[1674,22,48,'stagebox','oneway']]},
+ {gaps:[[1908,1994,'laundry']],ledges:[[1943,20,48,'laundry','oneway']]},
+ {gaps:[[435,509,'water'],[2361,2445,'water']],ledges:[[471,16,31,'log','oneway'],[2398,18,43,'log','oneway']]},
+ {gaps:[[1743,1818,'workbench'],[2174,2253,'water']],ledges:[[1778,19,48,'crate','oneway'],[2210,19,45,'crate','oneway']]}
+];
+
+function gapAt(x, margin=0){
+ return world.gaps.find(([a,b])=>x>a-margin&&x<b+margin);
+}
+
+function clearGround(x,margin=14){
+ return !gapAt(x,margin)&&!world.platforms.some(q=>!q.floating&&!q.gone&&
+   x>q.baseX-margin&&x<q.baseX+q.w+margin)&&
+   !world.hazards.some(h=>Math.abs(x-h.base)<62);
+}
+
+function recoverFall(gap){
+ const fromRight=p.fallBank===gap[1];
+ const direction=fromRight?1:-1;
+ const edge=fromRight?gap[1]:gap[0];
+ // A miss costs one heart even during a damage flash. One recovery
+ // teleport per fall keeps the player from losing several hearts in water.
+ if(p.health<=1){
+  resetPlayer();
+  return;
+ }
+ let bank=checkpoint;
+ for(let distance=20;distance<=118;distance+=7){
+  const candidate=edge+direction*distance;
+  if(candidate>=14&&candidate<=world.length-15&&clearGround(candidate)){
+   bank=candidate;
+   break;
+  }
+ }
+ clearInput();
+ Object.assign(p,{x:bank,y:FLOOR,vx:0,vy:0,ground:true,coyote:0,inv:1.25,
+  health:p.health-1,dash:0,support:null,fallBank:null,bounceAt:-Infinity});
+ if(ralph){ralph.x=Math.max(0,bank-48);ralph.y=FLOOR;}
+ cam=clamp(bank-156,0,world.length-W);
+ snapRender();
+ sfx(gap[2]==='water'||gap[2]==='spill'?'splash':'hurt');
+ puff(bank,FLOOR-4,'#e5cdb3',7);
+ notify(gap[2]==='water'?'Back on dry ground · Hold Jump to clear the water':'Back on the ledge · Hold Jump to cross');
+ hud();
+}
+
+// The renderer and collision share start, end and surface. Indoor recesses use
+// shadow and exposed edges. Water uses a bright rippled lip and a lower surface.
+function drawCrossings(){
+ for(const [left,right,type] of world.gaps){
+  const x=left-renderCam, width=right-left;
+  if(x>W+4||x+width<-4) continue;
+  const wet=type==='water'||type==='spill';
+  const trim=wet?'#6da3ad':type==='cables'?'#8d7396':'#a17a69';
+  const dark=wet?'#253b51':'#302533';
+  rect(x,FLOOR,width,H-FLOOR,dark);
+  rect(x+3,FLOOR+5,width-6,H-FLOOR-5,wet?'#31536d':'#3e2f3b');
+  rect(x,FLOOR,3,Math.min(21,H-FLOOR),trim);
+  rect(x+width-3,FLOOR,3,Math.min(21,H-FLOOR),trim);
+  rect(x-10,FLOOR-2,10,3,'#e8b370');
+  rect(x+width,FLOOR-2,10,3,'#e8b370');
+  if(wet){
+   const scroll=Math.floor(t*19)%18;
+   for(let dx=7;dx<width-11;dx+=13){
+    const y=FLOOR+8+(dx+scroll)%14;
+    rect(x+dx,y,7,1,trim);
+    rect(x+dx+2,y+11,6,1,'#476d80');
+   }
+  }else if(type==='cables'){
+   line(x+5,FLOOR+17,x+width-8,FLOOR+30,'#695474',2);
+   line(x+6,FLOOR+30,x+width-8,FLOOR+20,'#b1875f',2);
+  }else{
+   line(x+7,FLOOR+26,x+width-9,FLOOR+26,'#684d52');
+  }
+  if(Math.abs(renderX-left)<112&&renderX<left){
+   line(x-22,FLOOR-15,x-13,FLOOR-24,'#ffe7ae',2);
+   line(x-13,FLOOR-24,x-5,FLOOR-15,'#ffe7ae',2);
+  }
+ }
+}

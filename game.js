@@ -173,6 +173,7 @@ function updateGuide() {
 }
 function setControls() {
  const playing = state==='play' && !dialog && !paused;
+ $('stage').toggleAttribute('data-play-dock',(state==='play'&&!paused)||!!dialog&&!paused);
  $('controls').hidden=!playing;
  $('pause').hidden=state!=='play'||paused;
  $('dialog').hidden=!dialog||paused;
@@ -195,12 +196,10 @@ function showLine(){
  const face=approved?.expressions[mood];
  sceneTime=0;framePose=null;poseTime=0;
  $('speaker').textContent=name==='Mum'?'Adrian’s mum':name==='Jake'?'Jake — thoughts':name;
- $('words').textContent=words;
+ dialog.pageStart=0;
  $('portrait').src=face ? ART[face] : portrait(name);
  $('portrait').dataset.mood=face ? mood : 'neutral';
- $('dialogCopy').scrollTop=0;
- $('lineCount').textContent=`${dialog.i+1}/${dialog.lines.length}`;
- $('next').textContent=dialog.i===dialog.lines.length-1?'Continue →':'Next →';
+ renderDialoguePage();
  const lineIndex=dialog.i;
  const currentDialog=dialog;
  const opening=idx===0&&dialog.lines===world.intro;
@@ -222,6 +221,35 @@ function showLine(){
  if(name==='Jake'&&words==='Didn’t count.') framePose='land';
  if(name==='Jake'&&['Finished.','That was the show.'].includes(words)) framePose='sleep';
 }
+// Measure candidate pages outside the live region. A resize reflows from the
+// current page's first character, so rotating keeps the same reading position.
+function renderDialoguePage() {
+ if(!dialog||$('dialog').hidden) return;
+ const text=$('words'), measure=$('dialogMeasure');
+ const remaining=dialog.lines[dialog.i][1].slice(dialog.pageStart);
+ const width=text.clientWidth, height=text.clientHeight;
+ if(!width||!height) return;
+ measure.style.width=width+'px';
+ let low=1, high=remaining.length, fit=1;
+ while(low<=high){
+  const middle=(low+high)>>1;
+  measure.textContent=remaining.slice(0,middle);
+  if(measure.offsetHeight<=height){
+   fit=middle;
+   low=middle+1;
+  } else high=middle-1;
+ }
+ const wordBreak=remaining.lastIndexOf(' ',fit);
+ const end=fit===remaining.length||wordBreak<1?fit:wordBreak;
+ text.textContent=remaining.slice(0,end).trim();
+ const whitespace=remaining.slice(end).match(/^\s*/)[0].length;
+ dialog.pageEnd=dialog.pageStart+end+whitespace;
+ const more=dialog.pageEnd<dialog.lines[dialog.i][1].length;
+ const nextLabel=more?'Next dialogue page':dialog.i+1<dialog.lines.length?'Next line':'Continue';
+ $('next').setAttribute('aria-label',nextLabel);
+ $('lineCount').textContent=`${dialog.i+1}/${dialog.lines.length}`;
+}
+
 function finishDialogue() {
  if (!dialog || paused) return;
  const after=dialog.after;
@@ -234,6 +262,11 @@ function finishDialogue() {
 }
 function nextLine() {
  if (!dialog || paused) return;
+ if(dialog.pageEnd<dialog.lines[dialog.i][1].length){
+  dialog.pageStart=dialog.pageEnd;
+  renderDialoguePage();
+  return;
+ }
  if (dialog.i+1<dialog.lines.length) {
   dialog.i++;
   showLine();
@@ -242,7 +275,7 @@ function nextLine() {
 function loadLevel(n,saved=null,{skipIntro=false}={}) {
  idx=n;
  AUDIO.setLayers(n===3?0:3);
- world={...LEVELS[n],length:CHAPTER_ROUTES[n][0],platforms:[],hazards:[],items:[],props:[],npcs:[]};
+ world={...LEVELS[n],length:CHAPTER_ROUTES[n][0],gaps:CROSSINGS[n].gaps,platforms:[],hazards:[],items:[],props:[],npcs:[]};
  chapterStart=saved?.version===1&&saved.chapterStart&&typeof saved.chapterStart==='object'
   ? totals(saved.chapterStart) : totals({damage,treats,invoice,runSeconds,storySeconds,secrets:[...secrets],achievements:[...achievements]});
  clueCount=0;clues=[];particles=[];state='play';paused=false;finished=false;dialog=null;
@@ -261,7 +294,7 @@ function loadLevel(n,saved=null,{skipIntro=false}={}) {
  for(const [x,name,amt] of world.objects)world.props.push({x,y:FLOOR,name,amt,kind:'breakable',hit:false});
  for(const [x,h] of world.clueLayout)clues.push({x,y:FLOOR-h,taken:false});if(clues.length){gate.need=clues.length;}
  for(let x of [120,world.length-120])world.items.push({x,y:FLOOR-13,taken:false});
- for(const row of CHAPTER_ROUTES[n][1]){
+ for(const row of [...CHAPTER_ROUTES[n][1],...CROSSINGS[n].ledges]){
   const q=arrangedPlatform(row,world.theme), center=q.x+q.w/2;
   world.platforms.push(q);
   world.items.push({x:center,y:topOf(q,center)-13,taken:false});
@@ -429,9 +462,7 @@ function safeCheckpoint(x) {
  const stop=nextStop();
  const target=clamp(x,40,stop?Math.min(limit,stop[1]-80):limit);
  for (let at=target;at>=40;at-=8) {
-  const blocked=world.platforms.some(q=>!q.floating&&at>q.baseX-20&&at<q.baseX+q.w+20);
-  const danger=world.hazards.some(h=>Math.abs(at-h.base)<62);
-  if (!blocked&&!danger) return at;
+  if(clearGround(at,20)) return at;
  }
  return 40;
 }
@@ -447,7 +478,7 @@ function snapRender() {
 function placeAtCheckpoint() {
  clearInput();
  Object.assign(p,{x:checkpoint,y:FLOOR,vx:0,vy:0,ground:true,coyote:0,jumpBuffer:0,
-  dash:0,dashCD:0,bark:0,inv:1.25,health:3,support:null,bounceAt:-Infinity});
+  dash:0,dashCD:0,bark:0,inv:1.25,health:3,support:null,fallBank:null,bounceAt:-Infinity});
  cam=clamp(p.x-156,0,world.length-W);
  if (ralph) {ralph.x=Math.max(0,p.x-48);ralph.y=p.y;}
  landing=0;shake=0;
@@ -494,7 +525,7 @@ function movePlayer(dt,dir) {
  }
  p.jumpBuffer=Math.max(0,p.jumpBuffer-dt);
  const target=p.dash>0?p.face*310:dir*145;
- const accel=p.ground ? (dir ? 1580 : 1750) : (dir ? 1100 : 650);
+ const accel=p.ground ? (dir ? 1740 : 1870) : (dir ? 1150 : 720);
  p.vx+=clamp(target-p.vx,-accel*dt,accel*dt);
  const oldX=p.x, oldY=p.y, half=p.w/2;
  let x=clamp(oldX+p.vx*dt,14,world.length-15);
@@ -506,6 +537,10 @@ function movePlayer(dt,dir) {
  x=Math.min(x,chapterLimit());
  if (!gate.done) x=Math.min(x,gate.x+26);
  if (boss?.introduced&&!boss.dead) x=Math.min(x,boss.x+(boss.hp===1?250:110));
+ const entry=gapAt(x), oldGap=gapAt(oldX);
+ if(entry&&!oldGap) p.fallBank=oldX<entry[0]?entry[0]:entry[1];
+ // Once below the rim Jake cannot walk sideways through the bank.
+ if(oldGap&&oldY>FLOOR+2) x=clamp(x,oldGap[0]+1,oldGap[1]-1);
  p.x=x;
  if (Math.abs(x-oldX-p.vx*dt)>.01) p.vx=0;
  const holdingJump=hasInput('jump')||padJump||testJump;
@@ -513,9 +548,10 @@ function movePlayer(dt,dir) {
  p.y+=p.vy*dt;
  p.ground=false;p.support=null;
  if (p.vy<0) return;
- let floor=FLOOR, landOn=null;
+ const gap=gapAt(p.x);
+ let floor=gap?Infinity:FLOOR, landOn=null;
  for (const q of world.platforms) {
-  if(q.gone||!overlapsPlatform(p.x,q)) continue;
+  if(q.gone||!overlapsPlatform(p.x,q)||gap&&q.behavior==='splash'||!gate.done&&q.behavior==='bridge') continue;
   const surface=topOf(q,p.x);
   const beforeSurface=topOf(q,oldX);
   const onSlope=q.slope&&previousSupport===q&&p.vy>=0;
@@ -523,13 +559,15 @@ function movePlayer(dt,dir) {
    floor=surface;landOn=q;
   }
  }
+ if(gap&&p.y>FLOOR+22){recoverFall(gap);return true;}
  if (p.y<floor&&!(landOn?.slope&&previousSupport===landOn)) return;
  if (!wasGround&&p.vy>100) {
-  landing=.12;
-  puff(p.x,floor,world.theme==='park'?'#bfd9ca':'#d8b99a',5);
+  landing=clamp(.07+p.vy*.00024,.10,.17);
+  puff(p.x,floor,world.theme==='park'?'#bfd9ca':'#d8b99a',p.vy>225?8:4);
   sfx('land');
  }
  p.y=floor;p.vy=0;p.ground=true;p.support=landOn;
+ if(!gap) p.fallBank=null;
  const kind=landOn?.behavior;
  if (kind==='bounce'&&(!landOn.slope||floor<=landOn.y+1)||kind==='beat'&&Math.sin(levelTime*6)>.1) {
   p.bounced=landOn.kind;p.bounceAt=levelTime;
@@ -577,7 +615,7 @@ function update(dt) {
  if (dir&&p.dash<=0) p.face=dir;
  p.dash=Math.max(0,p.dash-dt);p.dashCD=Math.max(0,p.dashCD-dt);
  p.bark=Math.max(0,p.bark-dt);p.inv=Math.max(0,p.inv-dt);
- movePlayer(dt,dir);
+ if(movePlayer(dt,dir)) return;
  updateStops(dt);
  if(dialog) return;
  if (!gate.done&&gate.kind==='dance'&&Math.abs(p.x-gate.x)<70&&!(nextStop()?.[1]<gate.x)) {
@@ -618,7 +656,7 @@ function update(dt) {
   }else sfx('click');
   puff(prop.x,FLOOR-10,'#bd8a68',8);
  }
- let [sx,sy,sname]=world.secret;if(!world.secretFound&&idx===2&&Math.abs(p.x-sx)<25&&Math.abs(p.y-(FLOOR-sy))<38){world.secretFound=true;discover(sname);}if(idx===2&&world.raceStart!==undefined){
+ let [sx,sy,sname]=world.secret;if(!world.secretFound&&idx===2&&p.dash>0&&Math.abs(p.x-sx)<25&&Math.abs(p.y-(FLOOR-sy))<38){world.secretFound=true;discover(sname);}if(idx===2&&world.raceStart!==undefined){
   const wheelie=Math.sin((levelTime-world.raceStart)*2.7)>.68;
   raceX=Math.min(world.length-70,raceX+dt*(wheelie?104:151));
   world.rivalFinished ||= raceX>=world.length-70;
@@ -660,9 +698,10 @@ function update(dt) {
   if (idx!==9&&!nextStop()) {if(idx===2&&!world.rivalFinished) award('Race winner');advance();}
   else if (idx===9&&!endingChoice) {endingChoice=true;notify('Bark by Sandie to show her the strawberry.');}
  }
- const lookAhead=clamp(p.vx*.36,-52,74);
+ const lookAhead=clamp(p.vx*.42,-62,86);
  const cameraTarget=clamp(p.x-W*.44+lookAhead,0,world.length-W);
- cam+=(cameraTarget-cam)*(1-Math.exp(-8*dt));
+ const cameraSpeed=p.ground?8:6.8;
+ cam+=(cameraTarget-cam)*(1-Math.exp(-cameraSpeed*dt));
  hud();
 }
 
@@ -930,6 +969,7 @@ for(const button of controlButtons) {
 $('start').onclick=()=>begin(false);
 $('continue').onclick=()=>begin(true);
 $('next').onclick=nextLine;
+$('dialog').addEventListener('click',event=>{if(!event.target.closest('button')) nextLine();});
 $('skip').onclick=finishDialogue;
 $('pause').onclick=togglePause;
 $('resume').onclick=togglePause;
@@ -975,6 +1015,7 @@ for(const id of ['audioCheck','pauseAudioCheck']){
   } else status.textContent='Audio is unavailable in this browser session.';
  };
 }
+new ResizeObserver(renderDialoguePage).observe($('words'));
 new ResizeObserver(resizeSurface).observe(c);
 resizeSurface();
 loadOptions();
