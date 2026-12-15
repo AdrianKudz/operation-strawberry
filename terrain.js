@@ -28,6 +28,7 @@ function recoverFall(gap){
  const fromRight=p.fallBank===gap[1];
  const direction=fromRight?1:-1;
  const edge=fromRight?gap[1]:gap[0];
+ const fallX=p.x;
  // A miss costs one heart even during a damage flash. One recovery
  // teleport per fall keeps the player from losing several hearts in water.
  if(p.health<=1){
@@ -48,35 +49,43 @@ function recoverFall(gap){
  if(ralph){ralph.x=Math.max(0,bank-48);ralph.y=FLOOR;}
  cam=clamp(bank-156,0,world.length-W);
  snapRender();
- const wet=gap[2]==='water'||gap[2]==='spill';
+ const wet=waterCrossing(gap[2]);
  sfx(wet?'splash':'hurt');
- if(wet) puff((gap[0]+gap[1])/2,FLOOR+8,'#a1ccd4',8);
+ puff(fallX,FLOOR+9,wet?'#a1ccd4':'#c5a38c',8);
  puff(bank,FLOOR-4,'#e5cdb3',5);
  notify(wet?'Back on dry ground · Hold Jump to cross':'Back on the ledge · Hold Jump to cross');
  hud();
 }
 
-// The renderer and collision share start, end and surface. Indoor recesses use
-// shadow and exposed edges. Water uses a bright rippled lip and a lower surface.
+function waterCrossing(type){
+ return type==='water'||type==='spill';
+}
+
+// The cut carries through the visible floor lane. Its banks and the launch
+// marks share the same edges as the collision, including on approach from the right.
 function drawCrossings(){
  for(const [left,right,type] of world.gaps){
   const x=left-renderCam, width=right-left;
   if(x>W+4||x+width<-4) continue;
-  const wet=type==='water'||type==='spill';
-  const trim=wet?'#6da3ad':type==='cables'?'#8d7396':'#a17a69';
+  const wet=waterCrossing(type);
+  const trim=wet?'#719aa4':type==='cables'?'#8d7396':'#a17a69';
   const dark=wet?'#253b51':'#302533';
-  rect(x,FLOOR,width,H-FLOOR,dark);
-  rect(x+3,FLOOR+5,width-6,H-FLOOR-5,wet?'#31536d':'#3e2f3b');
-  rect(x,FLOOR,3,Math.min(21,H-FLOOR),trim);
-  rect(x+width-3,FLOOR,3,Math.min(21,H-FLOOR),trim);
-  rect(x-10,FLOOR-2,10,3,'#e8b370');
-  rect(x+width,FLOOR-2,10,3,'#e8b370');
+  const rim=FLOOR-GROUND_DEPTH+2;
+  rect(x,rim,width,H-rim,dark);
+  rect(x,rim,width,2,wet?'#4a636f':'#604a50');
+  rect(x+3,FLOOR+11,width-6,H-FLOOR-11,wet?'#35586d':'#3e2f3b');
+  rect(x,FLOOR-1,3,23,trim);
+  rect(x+width-3,FLOOR-1,3,23,trim);
+  rect(x+3,FLOOR+2,2,15,'#261f2b8a');
+  rect(x+width-5,FLOOR+2,2,15,'#261f2b8a');
+  rect(x-8,FLOOR-1,8,2,'#e8b370');
+  rect(x+width,FLOOR-1,8,2,'#e8b370');
   if(wet){
    const scroll=Math.floor(t*19)%18;
    for(let dx=7;dx<width-11;dx+=13){
-    const y=FLOOR+8+(dx+scroll)%14;
+    const y=FLOOR+12+(dx+scroll)%14;
     rect(x+dx,y,7,1,trim);
-    rect(x+dx+2,y+11,6,1,'#476d80');
+    rect(x+dx+2,y+8,6,1,'#476d80');
    }
   }else if(type==='cables'){
    line(x+5,FLOOR+17,x+width-8,FLOOR+30,'#695474',2);

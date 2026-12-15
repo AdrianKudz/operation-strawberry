@@ -3,7 +3,7 @@
    pixel-aligned. Each tuple is [elbowX, elbowY, wristX, wristY, propPhase]. */
 const ACTOR_ACTIONS={
  Emma:{shoulder:[75,68],mask:[77,75,10,18],colors:['#2b392b','#51824c','#79a160'],prop:'can',
-  frames:[[79,77,80,88,0],[82,75,85,73,0],[81,68,77,63,1],[80,66,76,61,1],[81,68,77,63,1],[82,75,85,73,0],[79,77,80,88,0]],
+  frames:[[79,77,80,88,0],[84,75,86,74,0],[84,69,82,64,1],[84,66,80,60,2],[83,68,82,63,1],[83,75,85,75,0],[79,77,80,88,0]],
   ticks:[0,0,1,2,3,3,3,4,5,6,6,6]},
  Grandma:{shoulder:[75,70],mask:[77,76,9,17],colors:['#723747','#ca5378','#ea7892'],prop:'iron',
   frames:[[79,78,84,83,0],[81,79,91,83,0],[81,79,98,83,0],[80,78,92,83,0],[78,77,85,83,0]],
@@ -62,13 +62,23 @@ function drawActionProp(g,type,x,y,phase) {
  const block=(dx,dy,w,h,color)=>{g.fillStyle=color;g.fillRect(x+dx,y+dy,w,h);};
  switch(type){
   case 'can':
-   block(1,-10,8,12,'#542a37');
-   block(2,-9,6,10,'#bd3842');
-   block(3,-8,2,8,'#ed5d58');
-   block(2,-10,6,2,'#d9d8cd');
-   block(3,-5,3,1,'#fff0e0');
-   block(5,-6,2,1,'#fff0e0');
-   block(2,0,6,1,'#e9bba4');
+   if(phase===2){
+    pixelStroke(g,[x-5,y-4],[x+5,y+1],7,'#632537');
+    pixelStroke(g,[x-4,y-4],[x+5,y+1],5,'#cc3745');
+    pixelStroke(g,[x-3,y-5],[x+4,y-1],2,'#ef635b');
+    pixelStroke(g,[x-6,y-2],[x-4,y-6],2,'#eee3d3');
+    block(-2,-3,4,1,'#fff0da');block(1,-2,3,1,'#fff0da');
+    block(6,0,1,4,'#bd7e79');
+   }else{
+    const lean=phase?-3:0;
+    pixelStroke(g,[x+4+lean,y-9],[x+4,y],8,'#632537');
+    pixelStroke(g,[x+4+lean,y-8],[x+4,y-1],6,'#cc3745');
+    pixelStroke(g,[x+2+lean,y-8],[x+2,y-2],2,'#ef635b');
+    block(1+lean,-12,6,2,'#f1e2ce');block(3+lean,-12,2,1,'#66545a');
+    block(3+Math.ceil(lean/2),-5,4,1,'#fff0da');
+    block(2+Math.ceil(lean/2),-4,3,1,'#fff0da');
+    block(2,2,5,1,'#bd7e79');
+   }
    break;
   case 'iron':
    block(1,1,14,3,'#463f51');

@@ -166,6 +166,9 @@ canvas:focus-visible{outline-offset:-3px}
 @media (any-pointer:coarse),(hover:none){
  .controls:not([hidden]){position:absolute;inset:auto 0 0;height:var(--dock);align-items:center}
 }
+@media (hover:hover) and (not (any-pointer:coarse)){
+ .stage[data-play-dock]:has(#dialog[hidden]){padding-bottom:0;margin-bottom:var(--dock)}
+}
 @media (orientation:portrait) and (any-pointer:coarse), (orientation:portrait) and (hover:none){
  body:has(.stage[data-play-dock]){
   align-items:end;
@@ -177,7 +180,8 @@ canvas:focus-visible{outline-offset:-3px}
  .controlgroup button{min-height:55px}
 }
 @media (max-width:355px) {
- .dialog{grid-template-columns:29px minmax(0,1fr);gap:5px}
+ .dialog{inset-inline:3px;grid-template-columns:29px minmax(0,1fr);gap:4px;padding-inline:3px}
+ .dialogBody,.footer{gap:2px}
 }
 </style>
 </head>

@@ -562,7 +562,7 @@ function movePlayer(dt,dir) {
  const wasGround=p.ground, previousSupport=p.support;
  for (const q of world.platforms) {
   const oldX=q.x, oldY=q.y;
-  if (q.behavior==='move') q.x=q.baseX+Math.sin(levelTime*1.75+q.baseX)*25;
+  if (q.behavior==='move') q.x=q.baseX+Math.sin(levelTime*1.75+q.baseX)*CARRIAGE_TRAVEL;
   if (q.behavior==='bridge'&&world.bridgeTime!==undefined) q.y=q.baseY+Math.max(0,1-(levelTime-world.bridgeTime)*2)*25;
   if (q.behavior==='crumble'&&q.crumble&&levelTime>q.crumble) {
    q.gone=true;
@@ -676,7 +676,7 @@ function update(dt) {
  if(movePlayer(dt,dir)) return;
  if(p.ground&&Math.abs(p.vx)>50&&p.dash===0&&levelTime>=(p.nextFootstep??0)){
   const material=SCENE_SECTIONS[world.theme].findLast(section=>p.x>=section[0])?.[3];
-  const outdoors=material==='park'||material==='bike'||material==='coast';
+  const outdoors=['park','bike','drive','coast','sand'].includes(material);
   p.nextFootstep=levelTime+.23;
   sfx(outdoors?'step-grit':'step-soft');
  }
@@ -692,11 +692,14 @@ function update(dt) {
   return;
  }
  for (const h of world.hazards) {
+  const previousX=h.x;
   if (h.behavior==='chase') {
    if (gate.done&&p.x>h.base-116&&h.stun<=levelTime) h.x+=clamp(p.x-h.x,-104*dt,104*dt);
   } else {
    h.x=h.base+Math.sin(levelTime*1.8+h.phase)*34;
   }
+  const crossing=gapAt(h.x,11);
+  if(crossing) h.x=previousX<=crossing[0]?crossing[0]-11:crossing[1]+11;
   if (h.stun<=levelTime&&p.inv===0&&Math.abs(p.x-h.x)<16&&p.y>FLOOR-18) {
    if(takeHit(h.x,h.kind==='vacuum'?'Bark to stall the vacuum.':'Jump or bark to get past the hazard.')) return;
   }
@@ -746,8 +749,13 @@ function update(dt) {
   const playing=world.ralphPlayUntil>levelTime||levelTime-world.goalAt<1.4;
   const follow=playing?p.x+22:p.x-48;
   ralph.x+=(follow-ralph.x)*Math.min(1,dt*5);
-  const hop=playing?FLOOR-Math.max(0,Math.sin(levelTime*10))*12:p.y;
+  const crossing=gapAt(ralph.x,6);
+  const hop=playing?FLOOR-Math.max(0,Math.sin(levelTime*10))*12:Math.min(p.y,FLOOR);
   ralph.y+=(hop-ralph.y)*Math.min(1,dt*5);
+  if(crossing){
+   const progress=clamp((ralph.x-crossing[0]+6)/(crossing[1]-crossing[0]+12),0,1);
+   ralph.y=Math.min(ralph.y,FLOOR-24*Math.sin(Math.PI*progress));
+  }
  }
  if (idx===9&&gate.done&&!world.reachedCoast&&p.x>=COAST_START) {
   world.reachedCoast=true;
