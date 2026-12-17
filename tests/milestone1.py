@@ -238,14 +238,16 @@ class MilestoneOne(unittest.TestCase):
         self.assertEqual(self.snap(page)['options']['effects'], 78)
         page.select_option('#screenShake','off')
         page.select_option('#frameRate', '30')
+        page.select_option('#motion', 'reduced')
         page.click('#pauseMute')
         self.assertTrue(page.evaluate('__test.audio().muted'))
         page.click('#home')
         page.reload()
         page.click('#continue')
         self.assertEqual(self.snap(page)['options'], {
-            'muted':True,'music':21,'effects':78,'screenShake':False,'frameRate':'30',
+            'muted':True,'music':21,'effects':78,'screenShake':False,'frameRate':'30','motion':'reduced',
         })
+        self.assertTrue(page.evaluate("document.documentElement.hasAttribute('data-reduce-motion')"))
         page.evaluate("""() => {
             Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});
             document.dispatchEvent(new Event('visibilitychange'));

@@ -1,6 +1,6 @@
-/* Authored limb cels at the same 128×128 resolution and (64,118) anchor
-   as the approved actors. The source head, clothing and silhouette stay
-   pixel-aligned. Each tuple is [elbowX, elbowY, wristX, wristY, propPhase]. */
+/* Body positions use the approved 128-unit pose grid. Action cels are drawn
+   at 256×256 so half-unit details survive alongside the HD base art.
+   Each pose is [elbowX, elbowY, wristX, wristY, propPhase]. */
 const ACTOR_ACTIONS={
  Emma:{shoulder:[75,68],mask:[77,75,10,18],colors:['#2b392b','#51824c','#79a160'],prop:'can',
   frames:[[79,77,80,88,0],[84,75,86,74,0],[84,69,82,64,1],[84,66,80,60,2],[83,68,82,63,1],[83,75,85,75,0],[79,77,80,88,0]],
@@ -29,6 +29,13 @@ const ACTOR_ACTIONS={
   ticks:[0,0,1,2,3,3,4,5,6,6,6,7,8,9,10,10,9,8,7,6]}
 };
 const actionFrames=new Map();
+const ACTION_CACHE_LIMIT=32;
+const ACTOR_HANDS={
+ Emma:['#895a45','#e1a878','#f8cb96'], Grandma:['#9a6756','#e7a884','#ffd1af'],
+ Paul:['#8c5b47','#daa17a','#f1c39b'], Katie:['#8b5948','#e7a981','#f9d1a5'],
+ Sandie:['#8b5846','#e2a176','#f9c79e'], Adrian:['#794d3b','#ba805b','#dfa782'],
+ George:['#8a5647','#d99d75','#f4c296'], Dev:['#8b5740','#cb8b63','#f0b78a']
+};
 
 function actionFrame(name){
  if(name==='Emma'&&(openingBeat()===1||openingBeat()===4)) return sceneTime;
@@ -141,17 +148,59 @@ function drawActionProp(g,type,x,y,phase) {
  }
 }
 
+function paintActionHand(g,name,x,y,phase){
+ const [outline,skin,light]=ACTOR_HANDS[name];
+ const pinching=name==='Emma'&&phase===2;
+ g.fillStyle=outline;
+ g.fillRect(x-3,y-2,6.5,4.5);
+ g.fillRect(x-2.5,y-3,5,6.5);
+ g.fillStyle=skin;
+ g.fillRect(x-2.5,y-1.5,5.5,3.5);
+ g.fillRect(x-1.5,y-2.5,4,4.5);
+ g.fillStyle=light;
+ g.fillRect(x-1.5,y-2.5,3,.5);
+ g.fillRect(x+2,y-1.5,.5,2);
+ g.fillRect(x+3,y+(pinching?-1:0),.5,1.5);
+ g.fillStyle=outline;
+ g.fillRect(x-.5,y+1,1.75,.5);
+}
+
+function paintActionDetails(g,name,x,y,phase){
+ if(name==='Emma'){
+  if(phase===2){
+   g.fillStyle='#f7b5a0';g.fillRect(73.5,56,1.5,.5);
+   g.fillStyle='#aa4849';g.fillRect(74,56.5,1.5,.5);
+   g.fillStyle='#ffc4ae';g.fillRect(x-3.5,y-5,4,.5);
+   g.fillStyle='#79707b';g.fillRect(x-6,y-4.5,1,.5);
+  }else{
+   const lean=phase?-3:0;
+   g.fillStyle='#fff1da';g.fillRect(x+2+lean,y-11.5,4,.5);
+   g.fillStyle='#f69f85';g.fillRect(x+4+lean/2,y-7.5,.5,2);
+   g.fillStyle='#712d41';g.fillRect(x+5,y+.5,3,.5);
+  }
+ }
+ if(name==='Katie'){
+  g.fillStyle='#c59569';
+  for(const side of [-1,1]) for(let row=0;row<3;row++)
+   g.fillRect(x+side*4-2,y-4+row*1.5,3.5-row*.5,.5);
+  g.fillStyle='#edbd82';g.fillRect(x+.5,y+3.5,1.5,.5);
+  g.fillStyle='#b75f55';g.fillRect(x+1,y+4,1,2);
+ }
+}
+
 function actorActionCel(name,base,time){
  const recipe=ACTOR_ACTIONS[name];
  const index=recipe.ticks[Math.floor(time*9)%recipe.ticks.length];
  const cacheKey=base+':'+index;
  if(actionFrames.has(cacheKey)) return actionFrames.get(cacheKey);
- const image=imgs[base];
- if(!image?.complete||image.naturalWidth!==128||image.naturalHeight!==128) return null;
- const {canvas,g}=makePaper(128,128);
- g.drawImage(image,0,0);
- g.clearRect(...recipe.mask);
  const [ex,ey,x,y,phase]=recipe.frames[index], elbow=[ex,ey], wrist=[x,y];
+ const blink=name==='Emma'&&phase===2||name==='Katie'&&phase===1;
+ const image=imgs['hd_'+base+(blink?'_blink':'')];
+ if(!image?.complete||image.naturalWidth!==256||image.naturalHeight!==256) return null;
+ const {canvas,g}=makePaper(256,256);
+ g.drawImage(image,0,0);
+ g.scale(2,2);
+ g.clearRect(...recipe.mask);
  const colors=recipe.colors;
  for(let layer=0;layer<colors.length;layer++){
   const width=10-layer*3;
@@ -159,8 +208,9 @@ function actorActionCel(name,base,time){
   pixelStroke(g,elbow,wrist,width,colors[layer]);
  }
  drawActionProp(g,recipe.prop,x,y,phase);
- pixelStroke(g,[x-1,y-1],[x+2,y],5,'#875d46');
- pixelStroke(g,[x-1,y-2],[x+1,y-2],3,'#f1ba89');
+ paintActionDetails(g,name,x,y,phase);
+ paintActionHand(g,name,x,y,phase);
+ if(actionFrames.size>=ACTION_CACHE_LIMIT) actionFrames.delete(actionFrames.keys().next().value);
  actionFrames.set(cacheKey,canvas);
  return canvas;
 }

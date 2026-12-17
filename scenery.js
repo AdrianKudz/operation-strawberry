@@ -22,26 +22,59 @@ const FLOOR_STYLE={
 };
 const GROUND_DEPTH=7;
 const floorTiles=new Map();
+// The horizontal coordinates refer to windows and fixtures in each plate.
+const SCENE_LIGHTS={
+ house44:[[.255,.39,-32,37,'#f8ca7635']],
+ house44_hallway:[[.80,.43,-22,23,'#f9d6a32c']],
+ flat:[[.88,.39,-55,58,'#fbd59743']],
+ gym:[[.79,.34,-44,56,'#cfe6bb30']],
+ bedroom:[[.72,.37,-28,33,'#fbe1aa35']],
+ dave_workbench:[[.24,.38,33,43,'#f9d29032']],
+ brendan_recording_booth:[[.47,.24,15,35,'#c676d33f'],[.64,.24,-16,42,'#e286b035']],
+ theatre:[[.38,.25,24,35,'#ed9d6e39'],[.58,.24,-10,38,'#fcd08c2b']]
+};
+const lightTextures=new Map();
 
-let renderScaleX=1,renderScaleY=1;
+const MAX_RENDER_SCALE=4, FALLBACK_RENDER_SCALE=2;
+let renderScaleX=1,renderScaleY=1, renderScaleLimit=MAX_RENDER_SCALE;
+let renderLoad=0, renderHeadroom=0,renderSurfaceDirty=false;
+
+function requestedRenderScale(width,density){
+ return clamp(Math.ceil(width*density/W),1,MAX_RENDER_SCALE);
+}
 function resizeSurface() {
+ renderSurfaceDirty=false;
  const cssWidth=c.getBoundingClientRect().width;
  if(!cssWidth) return;
- const density=devicePixelRatio||1;
- // Use a smaller backing buffer in the lower-power mode. The CSS size,
- // logical coordinates, and nearest-neighbour sampling stay the same.
- const renderDensity=frameRate()===30?Math.min(density,1.5):density;
- const width=clamp(Math.round(cssWidth*renderDensity),240,W*3);
- const height=Math.round(width*H/W);
+ const limit=frameRate()===30?FALLBACK_RENDER_SCALE:renderScaleLimit;
+ const scale=Math.min(requestedRenderScale(cssWidth,devicePixelRatio||1),limit);
+ const width=W*scale,height=H*scale;
  if(c.width===width&&c.height===height) return;
  c.width=width;c.height=height;
- renderScaleX=width/W;renderScaleY=height/H;
- ctx.setTransform(renderScaleX,0,0,renderScaleY,0,0);
+ renderScaleX=renderScaleY=scale;
+ ctx.setTransform(scale,0,0,scale,0,0);
  ctx.imageSmoothingEnabled=false;
 }
+// Keep the simulation independent of expensive frames. Reduce the number of
+// pixels before spending consecutive updates in the lower frame-rate mode.
+function sampleRenderBudget(milliseconds){
+ if(state!=='play'||paused||frameRate()===30) return;
+ renderLoad=milliseconds>10?renderLoad+1:Math.max(0,renderLoad-2);
+ renderHeadroom=milliseconds<5.5?renderHeadroom+1:0;
+ if(renderLoad>=22&&renderScaleX>FALLBACK_RENDER_SCALE){
+  renderScaleLimit=renderScaleX-1;renderLoad=renderHeadroom=0;
+  renderSurfaceDirty=true;
+ }else if(renderHeadroom>=480&&renderScaleLimit<MAX_RENDER_SCALE){
+  renderScaleLimit++;renderHeadroom=0;
+  renderSurfaceDirty=true;
+ }
+}
+function snapRenderPixel(value,scale){
+ return Math.round(value*scale)/scale;
+}
 function paintPixels(image,x,y,w,h,flip=false) {
- const left=Math.round(x*renderScaleX)/renderScaleX;
- const top=Math.round(y*renderScaleY)/renderScaleY;
+ const left=snapRenderPixel(x,renderScaleX);
+ const top=snapRenderPixel(y,renderScaleY);
  const width=Math.max(1,Math.round(w*renderScaleX))/renderScaleX;
  const height=Math.max(1,Math.round(h*renderScaleY))/renderScaleY;
  if(flip){
@@ -85,10 +118,12 @@ function speckle(g,x,y,w,h,count,key,colors) {
 function area(g,color,x,y,w,h){
  g.fillStyle=color;g.fillRect(x,y,w,h);
 }
+const FLOOR_TILE_WIDTH=512,FLOOR_TEXTURE_SCALE=2;
 function makeFloor(theme,blend) {
  const [floor,material]=FLOOR_STYLE[theme];
- const {canvas,g}=makePaper(512,H-FLOOR+GROUND_DEPTH);
- const height=canvas.height;
+ const height=H-FLOOR+GROUND_DEPTH;
+ const {canvas,g}=makePaper(FLOOR_TILE_WIDTH*FLOOR_TEXTURE_SCALE,height*FLOOR_TEXTURE_SCALE);
+ g.scale(FLOOR_TEXTURE_SCALE,FLOOR_TEXTURE_SCALE);
  area(g,floor,0,0,512,height);
  const tone=g.createLinearGradient(0,0,0,height);
  tone.addColorStop(0,'#f9cd8c29');tone.addColorStop(.23,'#fdf5eb08');tone.addColorStop(1,'#241c3569');
@@ -124,6 +159,21 @@ function makeFloor(theme,blend) {
   area(g,'#37293673',0,12,512,1);
   area(g,'#efc59655',0,13,512,1);
  }
+ // Keep the seams at world scale and put finer grain on top at native scale.
+ // Generate each material once and reuse it across frames.
+ const fineColors=material==='grass'?['#d8c86a62','#48593478','#a5aa5960']:
+  material==='sand'?['#fff0ba64','#9b584c58','#cfab805a']:
+  material==='wood'?['#f9cb8d38','#522e4249','#d99a6834']:
+  ['#e0c2af38','#2c263239','#ad8e8e46'];
+ g.save();
+ g.setTransform(1,0,0,1,0,0);
+ speckle(g,0,7,canvas.width,canvas.height-7,2800,817+theme.charCodeAt(1),fineColors);
+ g.restore();
+ if(material==='wood') for(let x=11;x<512;x+=39){
+  const y=7+(x*11)%24;
+  area(g,'#4a313644',x,y,11+(x%12),.5);
+  area(g,'#f4c39248',x+3,y+.5,7,.5);
+ }
  // Keep the scenery's detailed baked surface in the foreground and blend in
  // a continuous lane at foot height. The opaque variant fills cropped plates.
  if(blend){
@@ -138,27 +188,63 @@ function makeFloor(theme,blend) {
 function paintFloor(theme,blend){
  const key=theme+(blend?' blend':' base');
  if(!floorTiles.has(key)) floorTiles.set(key,makeFloor(theme,blend));
- const tile=floorTiles.get(key), offset=Math.round(renderCam)%tile.width;
- for(let x=-offset;x<W;x+=tile.width) ctx.drawImage(tile,x,FLOOR-GROUND_DEPTH);
+ const tile=floorTiles.get(key), offset=renderCam%FLOOR_TILE_WIDTH;
+ const height=tile.height/FLOOR_TEXTURE_SCALE;
+ for(let x=-offset;x<W;x+=FLOOR_TILE_WIDTH) paintPixels(tile,x,FLOOR-GROUND_DEPTH,FLOOR_TILE_WIDTH,height);
 }
 // The source floor is aligned to the engine floor with a uniform scale.
 // The camera pans only within the source plate. Art never wraps or mirrors.
-function scenePlate(name,floor,progress=.5,ground=FLOOR) {
+function scenePlate(name,floor,progress=.5,ground=FLOOR,lights=false) {
  const art=imgs['plate_'+name];
  if(!art?.naturalWidth) return;
  const scale=Math.max(W/art.naturalWidth,ground/floor);
  const width=art.naturalWidth*scale;
- const x=Math.max(Math.ceil(W-width),Math.round((W-width)*progress)),y=Math.round(ground-floor*scale);
+ const x=clamp((W-width)*progress,W-width,0),y=ground-floor*scale;
  const height=art.naturalHeight*scale;
- // Only viewport-visible plate pixels go through the Canvas scaler.
- const left=Math.max(0,x), top=Math.max(0,y);
- const right=Math.min(W,x+width), bottom=Math.min(H,y+height);
- const visibleWidth=right-left, visibleHeight=bottom-top;
- if(visibleWidth>0&&visibleHeight>0){
-  ctx.drawImage(art,(left-x)/scale,(top-y)/scale,visibleWidth/scale,visibleHeight/scale,
-                left,top,visibleWidth,visibleHeight);
+ // One source rectangle for the whole shot keeps the sampling grid stable
+ // while the destination moves across the backing surface.
+ paintPixels(art,x,y,width,height);
+ if(lights) paintSceneLights(name,x,y,width,height);
+ return Math.min(H,snapRenderPixel(y,renderScaleY)+snapRenderPixel(height,renderScaleY));
+}
+
+function paintSceneLights(name,plateX,plateY,width,height){
+ const lights=SCENE_LIGHTS[name];
+ if(!lights) return;
+ for(const [at,from,slant,spread,color] of lights){
+  const sourceX=plateX+at*width, sourceY=plateY+from*height;
+  const left=sourceX+Math.min(0,slant)-spread;
+  const beamWidth=spread*2+Math.abs(slant), beamHeight=FLOOR-sourceY;
+  if(left>W||left+beamWidth<0||beamHeight<0) continue;
+  const key=name+at;
+  if(!lightTextures.has(key)){
+   const {canvas,g}=makePaper(beamWidth*2,240);
+   g.scale(2,2);
+   const centre=sourceX-left;
+   const fade=g.createLinearGradient(0,0,0,120);
+   fade.addColorStop(0,color.slice(0,-2)+'00');
+   fade.addColorStop(.29,color);
+   fade.addColorStop(.84,color);
+   fade.addColorStop(1,color.slice(0,-2)+'00');
+   g.fillStyle=fade;
+   g.beginPath();g.moveTo(centre-spread*.31,0);g.lineTo(centre+spread*.29,0);
+   g.lineTo(centre+slant+spread,120);g.lineTo(centre+slant-spread,120);
+   g.closePath();g.fill();
+   g.globalCompositeOperation='destination-in';
+   const edge=g.createLinearGradient(0,0,beamWidth,0);
+   edge.addColorStop(0,'#0000');edge.addColorStop(.37,'#000');
+   edge.addColorStop(.63,'#000');edge.addColorStop(1,'#0000');
+   area(g,edge,0,0,beamWidth,120);
+   lightTextures.set(key,canvas);
+  }
+  paintPixels(lightTextures.get(key),left,sourceY,beamWidth,beamHeight);
+  if(!reducedMotion()) for(let i=0;i<5;i++){
+   const drift=(t*(.025+i*.003)+i*.19)%1;
+   const px=sourceX+drift*slant+Math.sin(t*.9+i*11)*spread*.34;
+   const py=sourceY+beamHeight*(.13+drift*.74);
+   rect(px,py,i%2?.75:1.25,.75,'#ffe7ae74');
+  }
  }
- return bottom;
 }
 
 function drawSceneSection(sections,index) {
@@ -166,7 +252,7 @@ function drawSceneSection(sections,index) {
  const end=sections[index+1]?.[0]??world.length;
  const progress=clamp((renderX-start)/Math.max(1,end-start),0,1);
  if(!imgs['plate_'+name]?.naturalWidth) rect(0,0,W,H,'#382d3c');
- const bottom=scenePlate(name,floor,progress)??0;
+ const bottom=scenePlate(name,floor,progress,FLOOR,true)??0;
  if(bottom<H){
   ctx.save();
   ctx.beginPath();ctx.rect(0,bottom,W,H-bottom);ctx.clip();

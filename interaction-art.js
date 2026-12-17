@@ -12,7 +12,8 @@ const BARRIER_FRAMES=new Map();
 function barrierFrame(kind){
  if(BARRIER_FRAMES.has(kind)) return BARRIER_FRAMES.get(kind);
  const p=BARRIER_PALETTES[kind], [edge,shade,mid,light]=p;
- const {canvas,g}=makePaper(34,106);
+ const {canvas,g}=makePaper(102,318);
+ g.scale(3,3);
  const fill=(x,y,w,h,color)=>area(g,color,x,y,w,h);
  const oak=kind==='oak'||kind==='closet'||kind==='patio';
  const cloth=kind==='curtain'||kind==='velvet';
@@ -25,12 +26,24 @@ function barrierFrame(kind){
   for(let y of [16,46,72]){
    fill(9,y,16,17,shade);fill(10,y+1,14,14,kind==='patio'?'#557480':mid);
    fill(10,y+1,13,1,light);
-   if(kind==='patio') fill(19,y+2,2,12,'#adc6bb');
+   for(let i=0;i<5;i++){
+    const x=10.5+i*2.5,y0=y+2+(i*7)%6;
+    if(kind==='patio'){
+     fill(x,y0,.33,5,'#adc6bb7f');
+     fill(x+.66,y0+1,.66,4,'#e5e6c35e');
+    }else{
+     fill(x,y0,.33,6+i%3,shade+'a0');
+     fill(x+.33,y0+1,.33,4+i%3,light+'86');
+    }
+   }
   }
   fill(22,62,4,3,'#ead297');fill(25,64,2,3,edge);
+  fill(22.33,62.33,2.66,.33,'#fff2b6');
  }else if(cloth){
   for(let x=6;x<29;x+=6){
    fill(x,11,4,87,mid);fill(x+1,12,1,75,light+'90');fill(x+4,9,2,91,edge);
+   fill(x+.66,12,.33,76,light+'6a');fill(x+2.33,13,.66,74,shade+'99');
+   for(let y=20;y<95;y+=11) fill(x+2,y,.66,4,light+'50');
   }
   fill(6,85,23,3,light);fill(6,89,23,2,'#d4aa7060');
  } else if(rails){
@@ -42,12 +55,15 @@ function barrierFrame(kind){
  } else {
   for(let y=12;y<99;y+=9){
    fill(6,y,22,8,mid);fill(6,y+1,21,1,light+'a0');fill(8,y+6,20,2,edge);
+   fill(7,y+2.33,20,.33,light+'60');fill(8,y+4.66,18,.33,shade+'90');
+   fill(8,y+3,1,1,light+'85');fill(25,y+3,1,1,shade+'bf');
   }
  }
  fill(2,5,30,4,light);fill(2,9,2,93,light+'90');
  fill(3,101,28,3,edge);
  fill(5,13,3,3,'#d4bd9c');fill(26,13,3,3,'#d4bd9c');
  fill(5,95,3,3,'#d4bd9c');fill(26,95,3,3,'#d4bd9c');
+ for(const y of [14,96]) for(const x of [6,27]) fill(x,y,1,.33,edge);
  BARRIER_FRAMES.set(kind,canvas);
  return canvas;
 }

@@ -1,9 +1,9 @@
 JAKE THE DOG: OPERATION STRAWBERRY
-Version 1.0
+Version 1.0 — Definitive Edition
 
 PLAY ON WINDOWS OR MAC
 
-1. Download Operation_Strawberry_V1.0.html and put it somewhere you can find
+1. Download Operation_Strawberry_V1.0_Definitive.html and put it somewhere you can find
    it again, such as Documents. You can play without an internet connection.
 2. Double-click the file or use Open With to choose a current desktop browser.
    Chrome, Edge, Firefox and Safari are suitable modern browsers. If you see
@@ -26,7 +26,7 @@ or use the local Wi-Fi method below.
 PLAY OVER YOUR TRUSTED LOCAL WI-FI
 
 1. On a Windows or Mac computer, extract the Complete ZIP into a folder.
-   Keep Operation_Strawberry_V1.0.html with the three phone launcher files.
+   Keep Operation_Strawberry_V1.0_Definitive.html with the three phone launcher files.
 2. On Windows, double-click PLAY_ON_PHONE.cmd. Allow access on private
    networks if Windows Firewall asks. The launcher can run with Python 3 or
    with the supplied PowerShell fallback.
@@ -43,7 +43,7 @@ on the same Wi-Fi and that it allows devices to communicate.
 
 HOST PRIVATELY IN FUTURE
 
-Extract Operation_Strawberry_V1.0_Web.zip. Put its five files together on a
+Extract Operation_Strawberry_V1.0_Definitive_Web.zip. Put its five files together on a
 static web host that restricts access to the people you choose. Open that
 folder's index page through the host's private HTTPS address. The files work
 in a subfolder as well as at the top level. The manifest and icons support
@@ -61,15 +61,18 @@ From the title screen, open Save backup and choose Download backup. Keep
 Operation_Strawberry_Save.json somewhere you control. To transfer or recover
 progress, open Save backup in the new installation, choose Select a backup file, pick
 that JSON file, then choose Restore backup. Choose Continue after restoring.
+The Definitive Edition accepts Version 1.0 backups.
 Download a backup before moving the HTML, clearing browser data or changing
 hosts. Your browser's sound and display options are stored separately.
 
 KEEP THESE FILES
 
-Operation_Strawberry_V1.0.html is the entire desktop game. Keep the Web ZIP
+Operation_Strawberry_V1.0_Definitive.html is the entire desktop game. Keep the Web ZIP
 if you may host it privately later. Keep the Source ZIP so you can rebuild it.
-The Complete ZIP collects those files, this guide, the launchers and the final
-review. SHA256SUMS.txt lists fingerprints you can use to check your downloads.
+The Complete ZIP collects those files, this guide, the launchers, the gallery,
+the comparisons and the final report. Open the Gallery and Comparison HTML
+files in a desktop browser to browse the artwork and recordings offline.
+SHA256SUMS.txt lists fingerprints you can use to check your downloads.
 
 REBUILD IN FUTURE
 
@@ -80,6 +83,8 @@ Run build_web.py the same way to create the static website in the dist folder.
 The build uses Python's standard library and can run offline. It uses the
 included prepared artwork, game code and original audio score. The separate
 soundtrack.mp3 is a listening copy. Regenerating it requires NumPy and FFmpeg.
+The provided native-resolution sprite files are ready to build. The optional
+art authoring scripts use Pillow to regenerate their sprite cels.
 
 Developers can install the optional test dependencies with
 "python -m pip install -r requirements-test.txt" and install a test browser
@@ -92,5 +97,5 @@ archives, run "python package_release.py releases". From a Git checkout, add
 The Source ZIP works independently of the Cloud workspace. The private
 GitHub repository AdrianKudz/operation-strawberry is another source backup
 for signed-in collaborators. Download the development branch
-codex/milestone-1-foundation from the repository's Code menu, or keep the
-precise version recorded in the Final Review.
+codex/definitive-1-0 from the repository's Code menu, or keep the precise
+version recorded in the Definitive Edition Report.

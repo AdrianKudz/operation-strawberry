@@ -79,6 +79,29 @@ function waterCrossing(type){
  return type==='water'||type==='spill';
 }
 
+function leavePawprint(material){
+ if(p.support||gapAt(p.x,10)||reducedMotion()) return;
+ const tracks=world.tracks??=[];
+ while(tracks.length&&(tracks[0].until<t||tracks.length>=12)) tracks.shift();
+ tracks.push({x:p.x-p.face*9,face:p.face,back:tracks.length%2,
+  until:t+1.55,shade:material==='sand'?'#875b47':'#52553c'});
+}
+
+function drawPawprints(){
+ if(reducedMotion()) return;
+ for(const track of world.tracks??[]){
+  const x=track.x-renderCam;
+  if(track.until<=t||x<-6||x>W+6) continue;
+  const y=FLOOR+(track.back?1.5:3.5), s=track.face;
+  ctx.globalAlpha=Math.min(.42,(track.until-t)*.5);
+  rect(x-1,y,2,1.5,track.shade);
+  rect(x+s*1.5,y-.5,.75,.75,track.shade);
+  rect(x+s*2,y+.5,.75,.75,track.shade);
+  rect(x+s*1.5,y+1.5,.75,.75,track.shade);
+ }
+ ctx.globalAlpha=1;
+}
+
 // The cut carries through the visible floor lane. Its banks and the launch
 // marks share the same edges as the collision, including on approach from the right.
 function drawCrossings(){
