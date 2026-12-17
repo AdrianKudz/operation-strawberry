@@ -1182,7 +1182,7 @@ const LEVELS=[
     570,
     26,
     65,
-    "laundry"
+    "footstool"
    ],
    [
     760,

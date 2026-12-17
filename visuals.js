@@ -48,7 +48,7 @@ function arrangedPlatform(layout,theme) {
   profile=SURFACES[kind];
  }
  if(kind==='bench'&&theme==='gym') profile=['set_gym_bench',96,44/104,.15,.07];
- if(kind==='bed') profile=['bedroom_daybed',112,120/257,.16,.04];
+ if(kind==='bed') profile=['bedroom_daybed',128,128/257,.21,.12];
  if(kind==='splash') profile=['set_pool',80,24/100,.90,.03];
  if(kind==='brick'){
   const key=['def_brick_blue_new','def_brick_red_new','def_brick_yellow_new'][Math.floor(x/200)%3];
@@ -504,7 +504,7 @@ function castAndScenes() {
   person(actor.name,x,FLOOR,1,actor.name===speaker,actor.moving?Math.sign(actor.offset):faceTarget<x+renderCam?-1:1,movement,stagedPose);
  }
  if(idx===0){
-  if(opening>=0&&opening<7) proportional('def_coke_can',332,FLOOR-82,8);
+  if(opening>=0&&opening<7) proportional('def_coke_can',332,FLOOR-94,8);
   if(renderX>1735) paintBoardingVan();
  }
  if(idx===1){
