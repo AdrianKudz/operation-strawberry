@@ -1,11 +1,13 @@
 /* Shared boss geometry drives both the attack hit boxes and the rendered telegraphs. */
 const BOSS_NOTICE = [
  'Watch the ground. Jump over his swoop.',
- 'Keep moving. Dodge the falling sweets.',
+ 'Dodge the falling sweets. Zoomies beat the wind.',
  'He’s getting away! Use Zoomies, then bark.'
 ];
 const SWEET_LANES=[-157,-65,27,-110,-11];
 const NO_FALLING_SWEETS=Object.freeze([]);
+const BOSS_PHASE_TIMES=[null,[1.5,2.8,2.5],[1.35,4.25,2.8],[1.25,2.24,2.55]];
+const BOSS_ASSIST_TIMES=[null,[1.5,2.8,4.5],[1.35,4.25,4.5],[1.25,2.24,4.2]];
 
 function takeHit(from, message) {
  if(p.inv>0||state!=='play'||dialog) return false;
@@ -31,8 +33,7 @@ function takeHit(from, message) {
 }
 
 function bossDurations() {
- return boss.hp===3?[1.25,2.24,assist?4.2:2.55]:
-  boss.hp===2?[1.35,4.25,assist?4.5:2.8]:[1.5,2.8,assist?4.5:2.5];
+ return (assist?BOSS_ASSIST_TIMES:BOSS_PHASE_TIMES)[boss.hp];
 }
 
 function kingPosition() {
@@ -53,13 +54,23 @@ function kingPosition() {
 function fallingSweets() {
  if(boss.hp!==2||boss.phase===2) return NO_FALLING_SWEETS;
  boss.sweets??=SWEET_LANES.map(offset=>({x:boss.x+offset,y:42,active:false,warning:false}));
- boss.sweets.forEach((sweet,i)=>{
-  const elapsed=boss.phase===1?boss.time-i*.59:-1;
+ const sinceAttack=boss.phase===1?boss.time:boss.time-bossDurations()[0];
+ for(let i=0;i<boss.sweets.length;i++){
+  const sweet=boss.sweets[i], elapsed=sinceAttack-i*.59;
   sweet.y=42+elapsed*175;
-  sweet.active=elapsed>=0&&elapsed<1.05;
+  sweet.active=boss.phase===1&&elapsed>=0&&elapsed<1.05;
   sweet.warning=elapsed>=-.64&&elapsed<0;
- });
+ }
  return boss.sweets;
+}
+
+// A warning precedes each crosswind. It only moves Jake on dry arena sand.
+function kingGust() {
+ if(!boss?.introduced||boss.dead||boss.hp!==2||boss.phase!==1) return 0;
+ const beat=boss.time%1.85;
+ if(beat<.51) return -1;
+ if(beat>=1.16) return 0;
+ return Math.sin((beat-.51)*Math.PI/.65);
 }
 
 function updateEncounter(dt) {
@@ -71,7 +82,13 @@ function updateEncounter(dt) {
   }
   if(!boss.toyTaken){
    const toy=fallenToy();
-   if(Math.abs(p.x-toy.x)<30 && Math.abs(p.y-12-toy.y)<30) recoverStrawberry();
+   const distance=Math.abs(p.x-toy.x);
+   if(distance<30 && Math.abs(p.y-12-toy.y)<30) recoverStrawberry();
+   else if(distance<55&&p.ground&&toy.y>FLOOR-24&&p.dash<=0&&!boss.sniffedToy){
+    boss.sniffedToy=true;
+    framePose='sniff';poseTime=.26;
+    sfx('sniff');
+   }
   }
   return false;
  }
@@ -83,6 +100,8 @@ function updateEncounter(dt) {
   $('toast').classList.remove('show');
   setCheckpoint(boss.x-238);
   saveProgress();
+  sfx('gull');
+  sfx('squeak');
   openDialogue(BOSS_INTRO,()=>{
    speak('Sandie','Mind yourself, Jake!');
    saveProgress();
@@ -90,6 +109,7 @@ function updateEncounter(dt) {
   return true;
  }
  const durations=bossDurations();
+ const previousGust=kingGust();
  boss.time+=dt;
  if(boss.time>=durations[boss.phase]){
   boss.phase=(boss.phase+1)%3;
@@ -97,6 +117,12 @@ function updateEncounter(dt) {
   boss.hit=false;
   if(boss.phase===1) sfx('boss');
   if(boss.hp===2&&boss.phase===2) sfx('treat');
+ }
+ const gust=kingGust();
+ if(gust>0){
+  if(previousGust<=0) sfx('wing-gust');
+  if(!p.inv&&p.dash<=0&&p.x>boss.x-213)
+   p.x=Math.max(boss.x-213,p.x-gust*(p.ground?27:38)*dt);
  }
  const king=kingPosition();
  if(boss.hp===3&&boss.phase===1&&boss.time>=1.12&&!boss.returnPass){
@@ -126,7 +152,7 @@ function barkAtKing() {
  Object.assign(boss,{phase:0,time:0,hit:false});
  p.inv=Math.max(p.inv,.7);
  puff(king.x,king.y-21,'#ffde8a',15);
- sfx('gate');
+ sfx('king-hit');
  if(!boss.hp){
   boss.dead=true;
   boss.defeatedAt=levelTime;
@@ -135,6 +161,7 @@ function barkAtKing() {
   award('Public Enemy Number One');
   notify('Catch the strawberry!');
  } else {
+  boss.struckAt=levelTime;
   if(boss.hp===2) speak('Jake','Found that.');
   else speak('Sandie','He’s getting away!');
   notify(BOSS_NOTICE[3-boss.hp]);
@@ -155,7 +182,7 @@ function recoverStrawberry(){
  if(boss.toyTaken) return;
  boss.toyTaken=true;
  boss.caughtAt=levelTime;
- framePose='toy';poseTime=.75;
+ framePose='toy';poseTime=.95;
  sfx('squeak');
  speak('Jake','Mine.');
  puff(p.x,p.y-17,'#f9d791',17);
