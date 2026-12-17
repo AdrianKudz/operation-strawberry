@@ -41,7 +41,7 @@ function actionFrame(name){
  if(name==='Emma'&&(openingBeat()===1||openingBeat()===4)) return sceneTime;
  if(name==='Grandma'&&(openingBeat()>=0&&openingBeat()<5||dialog?.lines===FINALE&&dialog.i>=14)) return sceneTime*.8;
  if(name==='Paul'&&[3,12,13].includes(openingBeat())) return sceneTime;
- if(name==='Katie'&&(idx===4||idx===6)) return t*.7;
+ if(name==='Katie'&&idx===6) return t*.7;
  if(name==='Sandie'&&(openingBeat()===6||dialog?.lines===FINALE&&dialog.i===8)) return sceneTime*.85;
  if(name==='Adrian'&&dialog?.lines===FINALE&&dialog.i>=10&&dialog.i<14) return sceneTime;
  if(name==='George'&&idx===6&&dance&&!dance.done) return dance.elapsed*1.18;

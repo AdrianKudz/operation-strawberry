@@ -70,10 +70,23 @@ function renderParticles(){
  }
  ctx.globalAlpha=1;
 }
-function award(n){if(!achievements.has(n)){achievements.add(n);notify(n+" unlocked!");sfx("checkpoint");}}
 function speak(name,line){dialogueBubble={name,line,until:t+3.5};}
-function discover(n){if(!secrets.has(n)){secrets.add(n);award(n);puff(p.x,p.y-18,"#f6cf72",18);}}
-function addDamage(amt,name){damage+=amt;name=name||invoiceNames[world.theme];invoice[name]=(invoice[name]||0)+amt;sfx('break');notify('Damage invoice +£'+amt);if(damage>=500)award("Financial Liability");if(options.screenShake)shake=.14;}
+function discover(name){
+ if(world.secret[2]!==name||secrets.has(name)) return;
+ secrets.add(name);
+ recordTrophyToken('secrets',SECRET_IDS[idx]);
+ if(idx===7) earnTrophy('sock-thief');
+ notify('Secret found · '+name);
+ sfx('checkpoint');
+ puff(p.x,p.y-18,'#f6cf72',18);
+ saveProgress();
+}
+function addDamage(amt,name){
+ damage+=amt;name=name||invoiceNames[world.theme];invoice[name]=(invoice[name]||0)+amt;
+ sfx('break');notify('Damage invoice +£'+amt);
+ if(damage>=500) earnTrophy('financial-liability');
+ if(options.screenShake) shake=.14;
+}
 
 function readLocal(key) {
  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
@@ -102,7 +115,7 @@ function restoreTotals(data) {
  achievements=names(data?.achievements);
 }
 function validSave(saved) {
- return saved && Number.isInteger(saved.idx) && !!LEVELS[saved.idx] &&
+ return saved && typeof saved==='object' && !Array.isArray(saved) && Number.isInteger(saved.idx) && !!LEVELS[saved.idx] &&
   (saved.version===undefined||saved.version===1);
 }
 function readSave() {
@@ -111,13 +124,13 @@ function readSave() {
 }
 function storeSave(saved) {
  memorySave=writeLocal(STORAGE,saved)?null:saved;
- $('storageStatus').hidden=memorySave===null;
+ $('storageStatus').hidden=memorySave===null&&trophyStorageAvailable;
 }
 function saveProgress({finale=false, completed=false, force=false}={}) {
  if ((!force && (state!=='play'||dialog)) || !world) return;
- const saved = {version:1, idx, ...totals({damage,treats,invoice,runSeconds,storySeconds,secrets:[...secrets],achievements:[...achievements]}),
-  chapterStart, introSeen, checkpoint, finale, completed, gateDone:gate.done, bossHp:boss?.hp,
-  bossIntroduced:!!boss?.introduced, toyTaken:boss?.toyTaken, assist, stops:[...world.stops], returned:[...world.returned], raceStarted:world.raceStart!==undefined, rivalFinished:!!world.rivalFinished, lastEvent:world.lastEvent, reactionCount:world.reactionCount,
+ const saved = {version:1, trophyEdition:1, idx, ...totals({damage,treats,invoice,runSeconds,storySeconds,secrets:[...secrets],achievements:[...achievements]}),
+  chapterStart, introSeen, checkpoint, finale, completed, gateDone:gate.done&&world.brickBridgeReady!==false, bossHp:boss?.hp,
+  bossIntroduced:!!boss?.introduced, bossClean:boss?.cleanAttempt===true, toyTaken:boss?.toyTaken, assist, stops:[...world.stops], returned:[...world.returned], raceStarted:world.raceStart!==undefined, rivalFinished:!!world.rivalFinished, lastEvent:world.lastEvent, reactionCount:world.reactionCount,
   bonusBarks, goalBarks, raceX, ballX:ball?.x, ballSkilled:ball?.skilled, failed,
   items:world.items.map(item=>item.taken), props:world.props.map(prop=>prop.hit), clues:clues.map(clue=>clue.taken)};
  storeSave(saved);
@@ -266,6 +279,8 @@ function showLine(){
  const currentDialog=dialog;
  const opening=idx===0&&dialog.lines===world.intro;
  const lenses=idx===9&&dialog.lines===gate.speech&&lineIndex>0;
+ if(lenses) earnTrophy('eagle-eyes');
+ if(idx===4) noteIanJokeLine(dialog.lines,lineIndex);
  $('dialog').toggleAttribute('data-cinematic',opening||lenses||dialog.lines===BOSS_INTRO||dialog.lines===FINALE);
  const playCue=()=>{
   if(dialog!==currentDialog||dialog.i!==lineIndex||paused||document.hidden) return;
@@ -379,7 +394,11 @@ function loadLevel(n,saved=null,{skipIntro=false}={}) {
   focusGame();
  } else {
   saveProgress();
-  openDialogue(world.intro,()=>{introSeen=true;});
+  openDialogue(world.intro,()=>{
+   introSeen=true;
+   if(n===0) earnTrophy('adventure-begins');
+   if(n===4) earnTrophy('meet-master-builder');
+  });
  }
 }
 // Keep the legacy ordering of item flags while anchoring them to their support.
@@ -430,6 +449,7 @@ function restoreCheckpoint(saved) {
   boss.introduced=saved.bossIntroduced===true;
   if (Number.isInteger(saved.bossHp) && boss.introduced) boss.hp=clamp(saved.bossHp,0,3);
   boss.dead=boss.hp===0;
+  boss.cleanAttempt=saved.bossClean===true;
   boss.toyTaken=boss.dead&&saved.toyTaken!==false;
  }
  checkpoint=safeCheckpoint(natural(saved.checkpoint));
@@ -443,6 +463,7 @@ function begin(cont=false) {
  $('credits').hidden=true;
  const saved=cont ? readSave() : null;
  if(cont&&!saved){refreshContinue();return;}
+ if(cont) importTrophyHistory(saved);
  restoreTotals(saved||{});
  loadLevel(saved?.idx??0,saved);
 }
@@ -458,8 +479,8 @@ function requestNewGame() {
 }
 function downloadSaveBackup() {
  const save=readSave();
- if(!save) return;
- const file=new Blob([JSON.stringify({game:'operation-strawberry',format:1,save},null,2)+'\n'],
+ if(!save&&!hasTrophyBackup()) return;
+ const file=new Blob([JSON.stringify({game:'operation-strawberry',format:2,save,trophies:trophyProfile},null,2)+'\n'],
   {type:'application/json'});
  const link=document.createElement('a');
  const url=URL.createObjectURL(file);
@@ -470,13 +491,16 @@ function downloadSaveBackup() {
  link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
+function hasTrophyBackup(){
+ return Object.keys(trophyProfile.earned).length>0||Object.keys(PROFILE_TOKENS).some(key=>trophyProfile[key].length>0);
+}
 let pendingRestore=null;
 function openSaveBackup() {
  pendingRestore=null;
  $('backupFile').value='';
  $('backupStatus').hidden=true;
  $('restoreBackup').disabled=true;
- $('downloadBackup').disabled=!readSave();
+ $('downloadBackup').disabled=!readSave()&&!hasTrophyBackup();
  $('backupDialog').showModal();
 }
 async function selectSaveBackup() {
@@ -492,24 +516,48 @@ async function selectSaveBackup() {
  } catch {}
  if(!$('backupDialog').open||$('backupFile').files[0]!==file) return;
  status.hidden=false;
- if(data?.game!=='operation-strawberry'||data.format!==1||!validSave(data.save)){
+ const legacy=data?.format===1&&validSave(data.save);
+ const collection=data?.trophies;
+ const current=data?.format===2&&(data.save===null||validSave(data.save))&&
+  collection?.version===1&&typeof collection.earned==='object'&&collection.earned!==null&&!Array.isArray(collection.earned)&&
+  Object.keys(PROFILE_TOKENS).every(key=>Array.isArray(collection[key]));
+ if(data?.game!=='operation-strawberry'||!legacy&&!current){
   status.textContent='Choose a valid Operation Strawberry save backup.';
   return;
  }
- pendingRestore=data.save;
- status.textContent=data.save.completed===true?'Completed adventure ready to restore.'
+ pendingRestore={save:data.save,collection:current?collection:null};
+ status.textContent=!data.save?'Trophy collection ready to combine with yours.'
+  :data.save.completed===true?'Completed adventure ready to restore.'
   :`Chapter ${data.save.idx+1} · ${LEVELS[data.save.idx].name}.`;
  $('restoreBackup').disabled=false;
 }
 function restoreSaveBackup() {
  if(!pendingRestore) return;
- storeSave(pendingRestore);
+ const {save,collection}=pendingRestore;
+ importTrophyHistory(save,collection);
+ if(save) storeSave(save);
  pendingRestore=null;
  refreshContinue();
  $('backupDialog').close();
- $('continue').focus({preventScroll:true});
+ ($('continue').hidden?$('saveBackup'):$('continue')).focus({preventScroll:true});
 }
-function advance(){if(finished)return;finished=true;let lines=world.outro;if(idx===1){if(damage>chapterStart.damage)lines=[['Adrian','I’ll send you the invoice, Jake.','unimpressed'],['Sandie','Adrian, he’s only little.','gentle'],['Adrian','The repair bill isn’t.','concerned'],['Sandie','Look at him. He’s had a horrible morning.','gentle'],['Adrian','Fine. I’ll write it off.','happy']];else{lines=[['Adrian','Nothing broken? That’s a first.','surprised']];award('Model Citizen')}}openDialogue(lines,()=>{if(idx<LEVELS.length-1)loadLevel(idx+1);else ending()})}
+function advance(){
+ if(finished) return;
+ finished=true;
+ let lines=world.outro;
+ if(idx===1){
+  if(damage>chapterStart.damage) lines=[['Adrian','I’ll send you the invoice, Jake.','unimpressed'],['Sandie','Adrian, he’s only little.','gentle'],['Adrian','The repair bill isn’t.','concerned'],['Sandie','Look at him. He’s had a horrible morning.','gentle'],['Adrian','Fine. I’ll write it off.','happy']];
+  else {
+   lines=[['Adrian','Nothing broken? That’s a first.','surprised']];
+   earnTrophy('model-citizen');
+  }
+ }
+ if(idx===2&&world.raceStart!==undefined){
+  earnTrophy('two-wheels-good');
+  if(!world.rivalFinished) earnTrophy('born-to-be-wild');
+ }
+ openDialogue(lines,()=>{if(idx<LEVELS.length-1)loadLevel(idx+1);else ending();});
+}
 function formatTime(seconds){return Math.floor(seconds/60)+'m '+Math.floor(seconds%60)+'s';}
 function renderInvoice(){
  const rows=$('invoiceRows');
@@ -524,10 +572,10 @@ function renderInvoice(){
 }
 function ending(){
  state='ending';
- award('A Very Good Boy');
  saveProgress({finale:true,force:true});
  $('controls').hidden=true;$('hud').hidden=true;$('pause').hidden=true;
  openDialogue(FINALE,()=>{
+  earnTrophy('very-good-boy');
   showResults();
   saveProgress({finale:true,completed:true,force:true});
   sfx('squeak');
@@ -544,7 +592,6 @@ function showResults() {
  $('adventureTime').textContent=formatTime(runSeconds+storySeconds);
  renderInvoice();
  $('secretTotal').textContent=secrets.size+'/10';
- $('achList').textContent=[...achievements].join(' · ');
  $('bonusEnd').hidden=secrets.size<10;
  $('watchCredits').focus({preventScroll:true});
 }
@@ -559,16 +606,38 @@ function completeGate(){if(gate.done)return;
   sfx('crowd');
   for(const color of ['#fee6a1','#7c9fca','#f5b77d','#eee5cc']) puff(ball.goal,FLOOR-50,color,13);
  }
- if(idx===4){sfx('mechanical');world.bridgeTime=levelTime;}
+ if(idx===4) beginBrickAssembly();
  if(idx===3){sfx('remix');AUDIO.setLayers(3);}
  setCheckpoint(Math.max(checkpoint,gate.x+45));
  sfx(gate.kind==='football'?'goal':gate.kind==='dash'?'cardboard':'latch');
  puff(gate.x+26,FLOOR-20,'#ffe298',10);
  saveProgress();
- openDialogue(gate.speech,()=>{});
+ openDialogue(gate.speech,()=>{
+  if(idx===4) finishBrickAssembly();
+  if(idx===9) earnTrophy('eagle-eyes');
+ });
  hud();
 }
-function danceStep(key){if(!dance||dance.done||dance.cue>0)return;const wanted=dance.sequence[dance.i];if(key===wanted){framePose=key==='jump'?'jump1':key==='bark'?'bark':'run2';poseTime=.45;p.bark=key==='bark'?.3:0;landing=.15;puff(p.x,p.y-12,'#f9d88b',10);dance.i++;tone(440+dance.i*55,.12,.035);if(dance.i>=dance.sequence.length){dance.done=true;$('dance').hidden=true;completeGate()}else{dance.cue=dance.elapsed+(dance.i%4===0?1.32:.79);renderDance();}}else{dance.mistakes=(dance.mistakes||0)+1;tone(190,.07,.025);notify('George: Almost! Give that another go.')}}
+function danceStep(key){
+ if(!dance||dance.done||dance.cue>0) return;
+ if(key!==dance.sequence[dance.i]){
+  dance.mistakes=(dance.mistakes||0)+1;tone(190,.07,.025);
+  notify('George: Almost! Give that another go.');
+  return;
+ }
+ framePose=key==='jump'?'jump1':key==='bark'?'bark':'run2';poseTime=.45;
+ p.bark=key==='bark'?.3:0;landing=.15;puff(p.x,p.y-12,'#f9d88b',10);
+ dance.i++;tone(440+dance.i*55,.12,.035);
+ if(dance.i===dance.sequence.length){
+  dance.done=true;$('dance').hidden=true;
+  earnTrophy('paws-and-applause');
+  if(!dance.mistakes) earnTrophy('strictly-come-barking');
+  completeGate();
+ }else{
+  dance.cue=dance.elapsed+(dance.i%4===0?1.32:.79);
+  renderDance();
+ }
+}
 function renderDance(){$('dance').hidden=false;$('dancePrompt').textContent=dance.cue>0?'GOOD!':dance.sequence[dance.i]==='jump'?'JUMP':dance.sequence[dance.i]==='bark'?'BARK':'ZOOMIES';$('danceProgress').textContent=`${dance.i+1} / ${dance.sequence.length}`}
 function action(kind) {
  if(paused||state==='menu'||state==='end') return;
@@ -594,7 +663,7 @@ function barkAction(){
  sfx('bark');
  puff(p.x+p.face*18,p.y-17,'#fff0bc',4);
  progressStoryObjects('bark');
- if(returnBelonging()||interactStop('bark')) return;
+ if(returnBelonging()||interactStop('bark')||startIanJoke()||startRalphGreeting()) return;
  for(const prop of world.props){
   if(prop.hit||prop.amt!==0||prop.name==='Paul’s toolbox'||Math.abs(p.x-prop.x)>=45) continue;
   prop.hit=true;
@@ -607,7 +676,10 @@ function barkAction(){
   sfx('dash');notify('Fan boost!');
  }
  if(idx===3&&gate.done&&Math.abs(p.x-gate.x)<110&&++bonusBarks>=3) discover('Platinum Recording Artist');
- if(idx===7&&Math.abs(p.x-90)<110&&++bonusBarks===3) award('Literally Nobody Asked');
+ if(idx===7&&Math.abs(p.x-126)<=69&&p.y>FLOOR-30&&bonusBarks<3){
+  if(++bonusBarks===3) earnTrophy('literally-nobody-asked');
+  saveProgress();
+ }
  if(idx===1&&Math.abs(p.x-1190)<110&&++bonusBarks>=3){
   discover('TV Time');world.basketballUntil=levelTime+6;
   speak('Adrian','Can you at least leave it on the basketball?');
@@ -678,7 +750,10 @@ function resetPlayer() {
   if (assist) h.stun=levelTime+8;
  }
  world.cardio=null;
- if (boss&&!boss.dead) Object.assign(boss,{phase:0,time:0,hit:false});
+ if (boss&&!boss.dead){
+  Object.assign(boss,{phase:0,time:0,hit:false});
+  if(boss.hp===3&&boss.introduced) boss.cleanAttempt=true;
+ }
  sfx('hurt');
  notify(failed>=3&&!assist?'Three hearts restored. Optional help is in Pause.':'Three hearts restored. Try again!');
  hud();
@@ -765,12 +840,14 @@ function movePlayer(dt,dir) {
  if (kind==='splash'&&!wasGround) {puff(p.x,p.y,'#8ac7d5',12);sfx('splash');}
 }
 function update(dt) {
+ tickTrophyToast(dt);
  if (paused) return;
  t+=dt;sceneTime+=dt;
  if(dialog){
   dialog.elapsed+=dt;
   if(state==='play'||state==='ending') storySeconds+=dt;
  }
+ if(idx===4&&world?.brickBridgeReady===false) updateBrickAssembly();
  poseTime=Math.max(0,poseTime-dt);
  if (!poseTime&&!dialog) framePose=null;
  if (creditsVisible) {creditsTime+=dt;renderCredit();}
@@ -878,6 +955,7 @@ function update(dt) {
    const progress=clamp((ralph.x-crossing[0]+6)/(crossing[1]-crossing[0]+12),0,1);
    ralph.y=Math.min(ralph.y,FLOOR-24*Math.sin(Math.PI*progress));
   }
+  finishRalphGreeting();
  }
  if (idx===9&&gate.done&&!world.reachedCoast&&p.x>=COAST_START) {
   world.reachedCoast=true;
@@ -887,10 +965,11 @@ function update(dt) {
    saveProgress();
   }
  }
+ if(idx===9&&gate.done&&p.x>=BEACH_ARENA) earnTrophy('beach-day');
  if(updateEncounter(dt)) return;
  if(idx===1&&p.x>DRIVE_START+74&&world.lexusGullAt===undefined){world.lexusGullAt=levelTime;sfx('squeak');}
  if (p.x>world.length-70&&gate.done&&(!boss||boss.dead&&boss.toyTaken)&&!finished) {
-  if (idx>0&&idx!==9&&!nextStop()) {if(idx===2&&!world.rivalFinished) award('Race winner');advance();}
+  if (idx>0&&idx!==9&&!nextStop()) advance();
   else if (idx===9&&!endingChoice) {endingChoice=true;notify('Bark by Sandie to show her the strawberry.');}
  }
  const lookAhead=clamp(p.vx*.42,-62,86);
@@ -900,7 +979,7 @@ function update(dt) {
  hud();
 }
 
-const CREDIT_SCENES=[['Jake','Starring as himself, strawberry recovered.'],['Sandie','Taking another photo of Jake.'],['Adrian','Updating the spreadsheet.'],['Josh','One more wheelie.'],['Brendan','Uploading Jake’s new track.'],['Dave','Building a brick strawberry.'],['Dev','Lifting weights. Eating sweets.'],['George','Teaching Ralph to dance.'],['Mali','Definitely not looking at Jake photos.'],['Paul','Looking for his keys. Again.'],['Emma','Finally having a Coke.'],['Grandma','Still ironing.'],['Bob','Bringing the abandoned collection home.'],['Katie','Reading one more chapter.'],['Mum','Enjoying the peace and quiet.'],['Adam','Packing his Pompey shirt.'],['Franklin','Scoring into a suitcase.'],['Louisa','Out for another walk.'],['Amaya','Waving goodbye.'],['Ralph','Chasing his tail.']];
+const CREDIT_SCENES=[['Jake','Starring as himself, strawberry recovered.'],['Sandie','Taking another photo of Jake.'],['Adrian','Updating the spreadsheet.'],['Josh','One more wheelie.'],['Brendan','Uploading Jake’s new track.'],['Dave','Building a brick strawberry.'],['Ian','Head of Construction and Unlicensed Dad Jokes.'],['Dev','Lifting weights. Eating sweets.'],['George','Teaching Ralph to dance.'],['Mali','Definitely not looking at Jake photos.'],['Paul','Looking for his keys. Again.'],['Emma','Finally having a Coke.'],['Grandma','Still ironing.'],['Bob','Bringing the abandoned collection home.'],['Katie','Reading one more chapter.'],['Mum','Enjoying the peace and quiet.'],['Adam','Packing his Pompey shirt.'],['Franklin','Scoring into a suitcase.'],['Louisa','Out for another walk.'],['Amaya','Waving goodbye.'],['Ralph','Chasing his tail.']];
 const CREDIT_SECONDS=4.5;
 function renderCredit(){
  const i=Math.floor(creditsTime/CREDIT_SECONDS);
@@ -1079,6 +1158,7 @@ function inputKey(event){
 }
 window.addEventListener('keydown',event=>{
  if(event.ctrlKey||event.metaKey||event.altKey||event.isComposing) return;
+ if($('trophyCabinet').open||$('platinumModal').open) return;
  const value=inputKey(event),kind=keymap[value];
  if(!kind) return;
  if(event.isTrusted&&!event.repeat) unlockFromGesture();
@@ -1240,6 +1320,8 @@ new ResizeObserver(resizeSurface).observe(c);
 for(const icon of document.querySelectorAll('[data-icon]')) icon.src=ART[icon.dataset.icon];
 systemMotion.addEventListener('change',applyMotionPreference);
 loadOptions();
+bindTrophyPresentation();
+importTrophyHistory(readSave());
 resizeSurface();
 refreshContinue();
 $('endJake').src=ART.toy;

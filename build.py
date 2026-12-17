@@ -12,6 +12,7 @@ VISUAL_MODULES = (
 )
 RUNTIME_FILES = (
     'index.template.html', 'game.js', 'levels.js', 'dialogue-art.js',
+    'trophies.js', 'trophy-cabinet.js', 'trophy-cabinet.css',
     'audio_score.json', 'audio.js', *VISUAL_MODULES,
 )
 CAST_MANIFEST = ROOT / 'assets' / 'approved_cast' / 'runtime.json'
@@ -55,6 +56,9 @@ def build(output, *, test=False):
         'AUDIO': 'const SCORE=' + (ROOT / 'audio_score.json').read_text(encoding='utf-8')
         + ';\n' + (ROOT / 'audio.js').read_text(encoding='utf-8'),
         'VISUALS': '\n'.join((ROOT / name).read_text(encoding='utf-8') for name in VISUAL_MODULES),
+        'TROPHIES': '\n'.join((ROOT / name).read_text(encoding='utf-8')
+                              for name in ('trophies.js', 'trophy-cabinet.js')),
+        'TROPHY_STYLE': (ROOT / 'trophy-cabinet.css').read_text(encoding='utf-8'),
         'GAME': game.replace('/*__TEST__*/', hook),
     }
     html = (ROOT / 'index.template.html').read_text(encoding='utf-8')

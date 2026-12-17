@@ -652,13 +652,13 @@ const LEVELS=[
   "tip": "Collect three samples, then bark"
  },
  {
-  "name": "Dave’s Brick Kingdom",
+  "name": "Dave and Ian’s Brick Kingdom",
   "place": "DAVE’S GAMING ROOM",
   "theme": "brick",
   "length": 2200,
   "cast": [
    "Dave",
-   "Katie"
+   "Ian"
   ],
   "gates": [
    {
@@ -666,64 +666,26 @@ const LEVELS=[
     "kind": "bark",
     "label": "Collect three building bricks",
     "speech": [
-     [
-      "Dave",
-      "Look, it folds away as well—"
-     ],
-     [
-      "Dave",
-      "Or you can just go across it. That’s fine."
-     ]
+     ["Dave", "Blue first. Dad, press that red one down.", "calm"],
+     ["Ian", "I used to build bridges. Couldn’t get over it.", "laughing"],
+     ["Dave", "There. That should hold.", "happy"],
+     ["Ian", "Look at that, Dave. You’ve made it work. Nice one, son.", "proud"]
     ]
    }
   ],
   "intro": [
-   [
-    "Dave",
-    "Careful. That’s not attached yet."
-   ],
-   [
-    "Dave",
-    "Yeah. That bit."
-   ],
-   [
-    "Katie",
-    "Is that Jake? I’ll just mark my page."
-   ],
-   [
-    "Dave",
-    "He’s already broken something."
-   ],
-   [
-    "Dave",
-    "Look at this. I can see the garden from here."
-   ],
-   [
-    "Dave",
-    "Is that what you’re after?"
-   ],
-   [
-    "Dave",
-    "Right. I’ve got an idea."
-   ],
-   [
-    "Dave",
-    "I need three more pieces. They’re around here somewhere."
-   ]
+   ["Ian", "This wheel won’t go on. I’m following the instructions and everything.", "puzzled"],
+   ["Dave", "Dad. They’re upside down.", "concerned"],
+   ["Ian", "So’s the car. I planned that.", "cheeky"],
+   ["Ian", "Oh! All right, Jake? Where’s your strawberry?", "surprised"],
+   ["Jake", "A seagull nicked it.", "concerned"],
+   ["Ian", "Hang on, Dave. What about your garden camera?", "friendly"],
+   ["Dave", "It might’ve caught him. It’s on the other side of the bridge.", "calm"],
+   ["Dave", "Find three bricks and we’ll finish it. Blue one’s on the lift.", "happy"]
   ],
   "outro": [
-   [
-    "Dave",
-    "He’s over by the gym now!"
-   ],
-   [
-    "Katie",
-    "Go on, Jake!"
-   ],
-   [
-    "Dave",
-    "You’re welcome."
-   ]
+   ["Dave", "Think he liked the bridge, Dad?", "happy"],
+   ["Ian", "Well, he crossed it. That’s a glowing review from Jake.", "cheeky"]
   ],
   "layout": [
    [
@@ -1543,4 +1505,17 @@ const LEVELS=[
   "tip": "Find Bob’s binoculars"
  }
 ];
-const FINALE=[["Paul", "There it is! I’ve bought another one now."], ["Bob", "I’ll have that one, then."], ["Dev", "He’s eaten all the good ones."], ["Brendan", "That’s a decent sound, actually."], ["George", "Still got it!"], ["Dave", "Look. I made you."], ["Jake", "Bit small."], ["Franklin", "Come on, Jake!"], ["Mali", "You’re actually quite cute when you’re quiet."], ["Mali", "Never mind."], ["Adrian", "Right. I’ve finished the calculations."], ["Adrian", "That does not include my time."], ["Sandie", "Adrian."], ["Adrian", "I’ll put it through as a loss."], ["Grandma", "Emma."], ["Grandma", "He’s on my ironing again."]];
+const BEACH_DIALOGUE=[
+ ['Paul','There it is! I’ve bought another one now.','happy'],['Bob','I’ll have that one, then.','amused'],
+ ['Dev','He’s eaten all the good ones.','surprised'],['Brendan','That’s a decent sound, actually.','happy'],
+ ['George','Still got it!','happy'],['Ian','That routine was brilliant, George. I’d have put my back out.','proud'],
+ ['Dave','Look. I made you.','happy'],['Jake','Bit small.'],
+ ['Ian','Well, Jake. That was a fruitful adventure.','cheeky'],['Katie','Ian.','concerned'],
+ ['Franklin','Come on, Jake!','excited'],['Mali','You’re actually quite cute when you’re quiet.','amused'],
+ ['Mali','Never mind.','unimpressed']
+];
+const INVOICE_DIALOGUE=[
+ ['Adrian','Right. I’ve finished the calculations.','unimpressed'],['Adrian','That does not include my time.','unimpressed'],
+ ['Sandie','Adrian.','gentle'],['Adrian','I’ll put it through as a loss.','happy']
+];
+const FINALE=[...BEACH_DIALOGUE,...INVOICE_DIALOGUE,['Grandma','Emma.','concerned'],['Grandma','He’s on my ironing again.','laughing']];

@@ -145,6 +145,28 @@
     "ground": 118,
     "height": 84
   },
+  "ian": {
+    "portrait": "full_ian_friendly",
+    "expressions": {
+      "friendly": "full_ian_friendly",
+      "cheeky": "full_ian_cheeky",
+      "laughing": "full_ian_laughing",
+      "surprised": "full_ian_surprised",
+      "proud": "full_ian_proud",
+      "puzzled": "full_ian_puzzled"
+    },
+    "poses": {
+      "idle": "def_idle_ian"
+    },
+    "movement": [
+      "ian_walk_0",
+      "ian_walk_1",
+      "ian_walk_2",
+      "ian_walk_3"
+    ],
+    "ground": 118,
+    "height": 101
+  },
   "katie": {
     "portrait": "cast_katie",
     "expressions": {
@@ -331,7 +353,10 @@
       "idle": "def_ralph_idle",
       "bark": "def_ralph_bark"
     },
-    "movement": ["def_ralph_walk", "def_ralph_run"],
+    "movement": [
+      "def_ralph_walk",
+      "def_ralph_run"
+    ],
     "ground": 118,
     "height": 46
   }

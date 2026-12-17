@@ -81,6 +81,7 @@ function boardTransit(dt){
  cam+=(clamp(TRANSIT_DOOR-200,0,world.length-W)-cam)*Math.min(1,dt*7);
  if(progress===1){
   sfx('engine');
+  earnTrophy('all-aboard');
   advance();
  }
  return true;
@@ -156,6 +157,7 @@ function updateFootball(dt){
  ball.x=ball.goal;
  world.goalAt=levelTime;
  world.netAt=levelTime;
+ earnTrophy('play-up-pompey');
  completeGate();
  return true;
 }

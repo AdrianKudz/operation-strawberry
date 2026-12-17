@@ -31,8 +31,8 @@ const CHAPTER_STOPS = [
  ],
  [
   ['lift',603,'land','Ride the moving lift to the blue brick','def_brick_blue_new','Dave','That one IS attached. Probably.'],
-  ['switch',781,'switch','Bark at the toy trolley and follow it to the red brick','def_brick_red_new','Dave','Good. That’s the latch open.'],
-  ['loose',1016,'dash','Zoom into the loose yellow brick','def_brick_yellow_new','Dave','Right, we can build with that.'],
+  ['switch',781,'switch','Bark at the toy trolley and follow it to the red brick','def_brick_red_new','Ian','Now it’s all clicking into place.'],
+  ['loose',1016,'dash','Zoom into the loose yellow brick','def_brick_yellow_new','Dave','That’s all three. Dad, meet me at the bridge.'],
   ['bridge',1722,'aerial','Cross the raised brick bridge','def_brick_blue_new','Dave','Even Jake-tested. That’s a first.'],
   ['camera',2360,'bark','Check Dave’s garden camera','def_binoculars','Dave','He’s over by the gym now!'],
  ],
@@ -86,6 +86,93 @@ const CHAPTER_ROUTES = [
 const STOP_RANGES={cardio:72,switch:68,bounce:64,land:65,aerial:58,jump:55,route:67,floor:39,dash:61,bark:65,barkTwice:65,touch:25,approach:39};
 const RECORDING_TYPES=['bass','bark','squeak'];
 const BRICK_TYPES=['lift','switch','loose'];
+const WORKSHOP_START={dave:103,ian:184};
+const PAW_GREETING_X=2512;
+const IAN_JOKES=[
+ [['Ian','What do you call a dog that builds things?','cheeky'],['Jake','Do I get a biscuit if I guess?','calm'],['Ian','A labra-contractor.','laughing'],['Dave','I’m so sorry, Jake.','concerned']],
+ [['Ian','I told Dave I’d made a brick wall with no gaps.','cheeky'],['Jake','Sounds impressive.','calm'],['Ian','He saw right through it.','laughing']],
+ [['Ian','I lost the pause button on my controller.','puzzled'],['Jake','Is he waiting for me to ask?','calm'],['Ian','I haven’t had a break since.','laughing'],['Dave','Try putting it down, Dad.','laughing']],
+ [['Ian','What did the floppy-eared builder put on his head?','cheeky'],['Jake','I’m not wearing a hat.','calm'],['Ian','A hard bark helmet.','laughing']]
+];
+
+function startIanJoke(){
+ if(idx!==4||!introSeen||Math.abs(p.x-WORKSHOP_START.ian)>62||p.y<FLOOR-29||
+    levelTime<(world.ianNextJokeAt??0)) return false;
+ const unread=IAN_JOKE_IDS.findIndex(id=>!trophyProfile.jokes.includes(id));
+ const choice=unread<0?(world.ianEncore??0)%IAN_JOKES.length:unread;
+ openDialogue(IAN_JOKES[choice],()=>{
+  world.ianNextJokeAt=levelTime+2.7;
+  world.ianEncore=choice+1;
+  framePose='jake_listen';poseTime=.46;
+ });
+ return true;
+}
+
+function noteIanJokeLine(lines,index){
+ if(index!==2) return;
+ const joke=IAN_JOKES.indexOf(lines);
+ if(joke!==-1) recordTrophyToken('jokes',IAN_JOKE_IDS[joke]);
+}
+
+function beginBrickAssembly(){
+ world.brickBridgeReady=false;
+ world.brickClick=0;
+ sfx('mechanical');
+}
+
+function updateBrickAssembly(){
+ if(!dialog){
+  if(world.bridgeTime!==undefined&&levelTime-world.bridgeTime>=.5) lockBrickBridge();
+  return;
+ }
+ if(dialog.lines!==gate.speech) return;
+ const built=[.18,.46,.74].filter(time=>dialog.elapsed>=time).length;
+ if(built<=world.brickClick) return;
+ world.brickClick=built;
+ sfx('brick');
+ puff(gate.x+24+built*11,FLOOR-44,'#ffe4a3',4);
+}
+
+function finishBrickAssembly(){
+ if(world.brickClick===3) lockBrickBridge();
+ else world.bridgeTime=levelTime;
+}
+
+function lockBrickBridge(){
+ world.brickBridgeReady=true;
+ world.bridgeTime=undefined;
+ for(const platform of world.platforms) if(platform.behavior==='bridge') platform.y=platform.baseY;
+ sfx('brick');sfx('latch');
+ earnTrophy('brick-by-brick');
+ saveProgress();
+}
+
+function canGreetRalph(){
+ return idx===8&&gate.done&&ralph&&!world.ralphGreetingDone&&Math.abs(p.x-PAW_GREETING_X)<54&&
+  p.ground&&Math.abs(ralph.y-p.y)<24&&Math.abs(p.x-ralph.x)<65;
+}
+
+function startRalphGreeting(){
+ if(!canGreetRalph()) return false;
+ if(world.ralphGreetingAt===undefined){
+  world.ralphGreetingAt=levelTime;
+  world.ralphPlayUntil=levelTime+1.45;
+  framePose='sniff';poseTime=.65;
+  sfx('sniff');
+ }
+ return true;
+}
+
+function finishRalphGreeting(){
+ if(world.ralphGreetingAt===undefined||levelTime-world.ralphGreetingAt<.26) return;
+ world.ralphGreetingAt=undefined;
+ if(!canGreetRalph()||Math.abs(p.x-ralph.x)>34) return;
+ world.ralphGreetingDone=true;
+ speak('Jake','Good game, mate. Same time next walk?');
+ puff((p.x+ralph.x)/2,p.y-14,'#eacc91',6);
+ sfx('bark');
+ earnTrophy('mans-best-friend');
+}
 
 function nextStop() {
  if(!world||!gate) return null;
@@ -117,6 +204,9 @@ function finishStop(stop) {
  world.stopEffect={id,at:t};
  openStopRoute(stop);
  const clue=chapterClue(id);
+ if(clue&&idx===3) recordTrophyToken('recordings',id);
+ if(id==='hall') earnTrophy('key-investigator');
+ if(id==='cardio') earnTrophy('no-pain-no-treats');
  sfx(STOP_EFFECTS[id]);
  puff(x,p.y-14,clue?'#ffd383':'#e4bf98',9);
  if(id==='furniture'){
@@ -149,7 +239,8 @@ function finishStop(stop) {
  setCheckpoint(x-83);
  saveProgress();
  if(id==='camera') {
-  openDialogue([['Dave',words],['Katie','Go on, Jake!']],()=>{});
+  world.cameraScene=[['Dave',words],['Ian','Go on, Jake. Give him a run for his money.','cheeky']];
+  openDialogue(world.cameraScene,()=>{});
  }else speak(speaker,words);
  hud();
 }

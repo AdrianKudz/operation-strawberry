@@ -42,6 +42,7 @@ function updateHazard(h,dt){
 }
 
 function recoverFall(gap){
+ markBossDamage();
  const fromRight=p.fallBank===gap[1];
  const direction=fromRight?1:-1;
  const edge=fromRight?gap[1]:gap[0];
