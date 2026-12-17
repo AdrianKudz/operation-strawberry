@@ -142,19 +142,56 @@ class Milestone26(baseline.MilestoneOne):
             const standing=painted.find(({key})=>key==='jake_stand');
             __test.place(145,FLOOR,45);
             painted.length=0;__test.draw();
-            const walk=painted.find(({key})=>/^jake_step[0-3]$/.test(key));
+            const walk=painted.find(({key})=>/^jake_step[0-7]$/.test(key));
             __test.place(180,FLOOR,150);
             painted.length=0;__test.draw();
             const turned=painted.find(({key})=>key==='katie_reading');
-            const run=painted.find(({key})=>/^run[0-3]$/.test(key));
-            const newCels=[standing,walk].filter(Boolean).map(({key})=>[imgs[key].naturalWidth,imgs[key].naturalHeight]);
+            const run=painted.find(({key})=>/^run[0-7]$/.test(key));
+            const newCels=[standing,walk,run].filter(Boolean).map(({key})=>[imgs[key].naturalWidth,imgs[key].naturalHeight]);
             return {idle,turned,standing,walk,run,newCels,books:actionFrames.size>0};
         }""")
         self.assertEqual(result['idle']['key'], result['turned']['key'])
         self.assertEqual(result['idle']['args'][2:4], result['turned']['args'][2:4])
         self.assertNotEqual(result['idle']['args'][-1], result['turned']['args'][-1])
         self.assertTrue(result['standing'] and result['walk'] and result['run'] and result['books'])
-        self.assertEqual(result['newCels'], [[42, 30], [42, 30]])
+        self.assertEqual(result['newCels'], [[224, 168]] * 3)
+
+    def test_m26_definitive_dog_motion_and_jake_context_poses(self):
+        page = self.open_page()
+        self.start(page)
+        self.settle_art(page)
+        result = page.evaluate("""()=>{
+            const families=['jake_step','run','jake_carry','def_ralph_walk','def_ralph_run'];
+            const cels=families.map(prefix=>Array.from({length:8},(_,n)=>
+                prefix.startsWith('def_ralph')?(n?`${prefix}_${n}`:prefix):prefix+n));
+            const unique=cels.map(keys=>new Set(keys.map(key=>ART[key])).size);
+            const dimensions=cels.map(keys=>Array.from(new Set(keys.map(key=>
+                `${imgs[key].naturalWidth}×${imgs[key].naturalHeight}`))));
+            __test.load(9,null,{skipIntro:true});__test.prepareExit();gate.done=true;
+            world.reachedCoast=true;
+            const original=dog;
+            let captured;
+            dog=(x,y,key,...rest)=>{captured=key;return original(x,y,key,...rest);};
+            const sample=(change={})=>{
+                t=0;landing=0;framePose=null;
+                __test.place(1760);
+                Object.assign(p,change);
+                snapRender();
+                jake();
+                return captured;
+            };
+            const poses=[sample(),sample({ground:false,vy:-175}),
+                sample({ground:false,vy:0}),sample({ground:false,vy:130}),
+                sample({bark:.24}),sample({bark:.15}),sample({bark:.045})];
+            Object.assign(boss,{dead:true,toyTaken:true});
+            const carry=sample({vx:142});
+            return {unique,dimensions,poses,carry};
+        }""")
+        self.assertEqual(result['unique'], [8] * 5)
+        self.assertEqual(result['dimensions'], [['224×168']] * 3 + [['208×194']] * 2)
+        self.assertEqual(result['poses'], ['jake_stand', 'jump1', 'jump0', 'jump2',
+                                           'jake_bark_ready', 'bark', 'jake_bark_close'])
+        self.assertRegex(result['carry'], r'^jake_carry[0-7]$')
 
 
 def load_tests(loader, tests, pattern):
