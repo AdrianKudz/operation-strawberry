@@ -32,7 +32,7 @@ class DefinitiveRendering(baseline.MilestoneOne):
                     const before=bounds(), auto=[c.width,c.height];
                     const physics=[W,H,FLOOR,p.x,p.y];
                     changeOption('frameRate','30');__test.draw();
-                    return {auto,before,after:bounds(),fallback:[c.width,c.height],
+                    return {auto,before,after:bounds(),fallback:[c.width,c.height],fit:getComputedStyle(c).objectFit,
                         physics,same:JSON.stringify(physics)===JSON.stringify([W,H,FLOOR,p.x,p.y]),
                         transform:ctx.getTransform().a,nearest:!ctx.imageSmoothingEnabled};
                 }''')
@@ -42,7 +42,10 @@ class DefinitiveRendering(baseline.MilestoneOne):
                 self.assertTrue(result['same'])
                 self.assertTrue(result['nearest'])
                 self.assertEqual(result['before'], result['after'])
-                self.assertAlmostEqual(result['before'][0] / result['before'][1], 16 / 9, delta=.01)
+                expected_aperture = 3 / 2 if density > 1 else 16 / 9
+                self.assertAlmostEqual(result['before'][0] / result['before'][1], expected_aperture, delta=.01)
+                if density > 1:
+                    self.assertEqual(result['fit'], 'cover')
                 self.assertEqual(result['transform'], 2)
 
     def test_definitive_art_samples_survive_composition_and_flip(self):
