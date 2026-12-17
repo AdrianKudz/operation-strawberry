@@ -32,7 +32,7 @@ SOURCE_DOCUMENTS = (
     'HANDOFF_STATUS.md', 'QA_MATRIX.md',
     'requirements-test.txt',
 )
-ART_AUTHORS = ('author_hd_cast.py', 'redraw_dogs.py')
+ART_AUTHORS = ('author_hd_cast.py', 'author_hd_props.py', 'redraw_dogs.py')
 MEDIA = {
     '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
     '.webp': 'image/webp', '.gif': 'image/gif', '.mp4': 'video/mp4', '.webm': 'video/webm',

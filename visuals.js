@@ -71,6 +71,11 @@ function ramp(q,x) {
   const top=topOf(q,q.x+dx);
   rect(x+dx,top+2,5,FLOOR-top-3,'#9b6546');
   rect(x+dx+4,top+3,2,FLOOR-top-4,'#663f3d');
+  if(FLOOR-top>12){
+   rect(x+dx+.5,top+4.5,.5,FLOOR-top-10,'#c08a596d');
+   rect(x+dx+2,top+5,1,1,'#503b3d');
+   rect(x+dx+2,FLOOR-7,1,1,'#d9a66f');
+  }
  }
  line(x,FLOOR,x+w*.73,y,'#ddaa6b',2);
  line(x+w*.73,y,x+w-1,y,'#eec285',2);
@@ -84,6 +89,11 @@ function supportFoot(x,top,base,metal){
  rect(x-4,top,8,base-top,metal?'#443c48':'#5a3d37');
  rect(x-3,top,2,base-top,metal?'#a18e8a':'#af7d54');
  rect(x-7,base-3,14,3,metal?'#685964':'#885e47');
+ rect(x-6,base-3,12,.5,metal?'#c5ad9d':'#c69666');
+ if(base-top>9){
+  rect(x+.5,top+4,.5,base-top-8,metal?'#776875':'#8e6244');
+  rect(x-1,top+3,1.5,1.5,metal?'#ceb6a0':'#543b38');
+ }
 }
 function supportBase(x){
  return gapAt(x+renderCam)?H-7:FLOOR;
@@ -213,10 +223,15 @@ function person(name,x,y,s=1,speaking=false,face=1,movementTime=null) {
  const moving=movementTime!==null&&actor.movement?.length;
  const studioHeadphones=name==='Brendan'&&idx===3;
  const binoculars=name==='Bob'&&idx===9&&dialog?.lines===gate.speech;
- const key=moving ? actor.movement[Math.floor(movementTime*10)%actor.movement.length]
+ const pose=moving ? actor.movement[Math.floor(movementTime*10)%actor.movement.length]
    : name==='Franklin'&&ball?.v>60 ? actor.poses.kick
    : studioHeadphones ? 'brendan_headphones'
    : binoculars ? sceneTime<.18?'bob_binoculars_chest':'bob_binoculars_eyes' : base;
+ const hd='hd_'+pose;
+ const blink=(t+actor.height*.37+x*.007)%5.15>5.01;
+ const mouth=speaking&&(t*3.8+actor.height*.23)%1<.52;
+ const expression=pose===base&&(blink?'_blink':mouth?'_speak':'');
+ const key=expression&&imgs[hd+expression]?.naturalWidth?hd+expression:imgs[hd]?.naturalWidth?hd:pose;
  const scale=.64*s;
  if(!imgs[key]?.naturalWidth) return;
  shadow(x,y,actor.height*.28*s,.7);
@@ -228,44 +243,57 @@ function person(name,x,y,s=1,speaking=false,face=1,movementTime=null) {
  if(name==='Paul'&&openingBeat()===3&&!cel) proportional('def_tape_measure',hand+4,waist+4,13);
  if(name==='Dave'&&idx===4&&dialog) proportional('def_brick_red_new',hand,waist+2,13);
  if(name==='George'&&idx===6&&dialog&&!cel) proportional('prop_microphone',hand+3,waist+6,12);
- if(speaking&&Math.floor(t*3)%2===1) rect(x+face*21*scale,y-actor.height*scale,2,2,'#f8d894');
 }
 function strawberry(x,y,s=1){
  proportional('def_plush',x,y+8*s,18*s);
 }
 // Beak anchors in the trimmed sprites, measured in normalized image coordinates.
 const KING_BEAK={
- idle:[.91,.32],taunt:[.72,.27],hover:[.70,.25],glide:[.88,.42],
- dive:[.81,.86],stunned:[.80,.86],hit:[.60,.31]
+ idle:[.913,.32],taunt:[.88,.59],hover:[.82,.33],glide:[.81,.48],glide_down:[.935,.43],
+ dive:[.945,.77],stunned:[.937,.886],hit:[.732,.406]
 };
-function gull(x,y,pose,carry=false,king=false,width=null,face=king?-1:1){
- const key=king?'def_king_'+pose:'def_scout_'+pose;
+const KING_WIDTH={idle:64,taunt:75,hover:71,glide:97,glide_down:82,dive:74,stunned:83,hit:76,defeated:89};
+const SCOUT_BEAK={idle:[.909,.275],fly:[.905,.731],dive:[.902,.73]};
+function gull(x,y,pose,carry=false,king=false,width=null,face=king?-1:1,clock=null){
+ const prefix=king?'def_king_':'def_scout_';
+ const key=prefix+pose;
  const img=imgs[key];
  if(!img?.naturalWidth) return;
- const size=width??(king?img.naturalWidth*.25:pose==='idle'?29:36);
+ const size=width??(king?KING_WIDTH[pose]:pose==='idle'?29:36);
  const height=size*img.naturalHeight/img.naturalWidth;
- const [u,v]=king?(KING_BEAK[pose]??KING_BEAK.idle):pose==='idle'?[.95,.39]:[.94,.68];
- const beakX=x+face*(u-.5)*size;
- proportional(key,x,y,size,{flip:face<0});
- if(carry) strawberry(beakX,y-(1-v)*height+4,king?.8:.53);
+ const anchors=king?KING_BEAK:SCOUT_BEAK;
+ const [u,v]=anchors[pose]??anchors.idle;
+ const beakX=x+face*(u-.5)*size, beakY=y-(1-v)*height;
+ const downstroke=king&&pose==='glide'&&clock!==null&&clock%.41>=.23;
+ if(downstroke&&imgs.def_king_glide_down?.naturalWidth){
+  // Match the beak between wing cels so the strawberry stays in the same grip.
+  const next=imgs.def_king_glide_down;
+  const alternativeSize=size*KING_WIDTH.glide_down/KING_WIDTH.glide;
+  const alternativeHeight=alternativeSize*next.naturalHeight/next.naturalWidth;
+  const [nextU,nextV]=KING_BEAK.glide_down;
+  proportional('def_king_glide_down',beakX-face*(nextU-.5)*alternativeSize,
+               beakY+(1-nextV)*alternativeHeight,alternativeSize,{flip:face<0});
+ }else proportional(key,x,y,size,{flip:face<0});
+ if(carry) strawberry(beakX,beakY+4,king?.8:.53);
 }
 function dog(x,y,frame,face=1,alpha=1){
  const key=imgs[frame]?.naturalWidth?frame:'idle0';
- const image=imgs[key];
- if(!image?.naturalWidth) return;
  ctx.globalAlpha=alpha;
- proportional(key,x,y,image.naturalWidth*1.26,{flip:face<0});
+ // The 224×168 cels share a planted paw line 166 pixels from the top.
+ paintArt(key,x-28,y-41.5,56,42,face<0);
  ctx.globalAlpha=1;
 }
 function drawRalph(x,y,pose,face=1,ground=y){
- const actor=APPROVED_CAST.ralph, scale=.83;
  if(ground!==null) shadow(x,ground,28,.65);
- paintArt(pose,x-64*scale,y-actor.ground*scale,128*scale,128*scale,face<0);
+ paintArt(pose,x-20.8,y-38.2,41.6,38.8,face<0);
 }
 function jakeIdleFrame(attentive){
  const breath=t%2.25;
- if(attentive) return breath<.38?'sniff':'jake_attentive';
+ if(attentive) return breath<.38?'sniff':breath<.74?'jake_listen':'jake_attentive';
  if(t%4.8>4.66) return 'jake_blink';
+ const idle=t%11;
+ if(idle>9.60&&idle<10.24) return 'jake_stretch';
+ if(idle>5.34&&idle<5.86) return Math.floor(t*9)%2?'jake_wag':'jake_stand';
  return breath>1.20&&breath<2.05?'jake_breathe':'jake_stand';
 }
 function jake() {
@@ -283,24 +311,24 @@ function jake() {
  const toyInSight=boss?.dead&&!boss.toyTaken&&Math.abs(fallenToy().x-p.x)<115;
  const attentive=!dialog&&(toyInSight||!gate.done&&Math.abs(gate.x-p.x)<78||
    stop&&Math.abs(stop[1]-p.x)<56&&['bark','barkTwice','touch','approach','switch'].includes(stop[2]));
+ const stride=p.dash>0?7.5:speed>=88?5.4:3.4;
+ const step=Math.floor(Math.max(0,renderX)/stride)%8;
  let frame=jakeIdleFrame(attentive);
- if(moving){
-  const stride=p.dash>0?15:speed>=88?10.8:6.8;
-  const step=Math.floor(renderX/stride)%4;
-  frame=(speed>=88?'run':'jake_step')+step;
- }
+ if(moving) frame=(speed>=88?'run':'jake_step')+step;
  const skidding=p.ground&&moving&&p.vx*p.face<0;
  if(skidding) frame='jake_skid';
  if(world.cardio?.height>1) frame='jump1';
  if(!p.ground) frame=p.vy<-294?'land':p.vy<-110?'jump1':p.vy<25?'jump0':'jump2';
- if(landing>.06&&p.ground) frame='land';
- if(p.bark>0) frame='bark';
+ if(landing>.06&&p.ground) frame=landing>.13?'jake_land_hard':'land';
+ if(p.bark>0) frame=p.bark>.22?'jake_bark_ready':p.bark<.065?'jake_bark_close':'bark';
  if(opening>=0&&opening<5) frame='sleep';
  if(greeting) frame=sceneTime<.3?'jump0':sceneTime%1.7<.76?'jake_attentive':'jake_breathe';
- if(boss?.toyTaken&&!moving&&p.ground) frame='toy';
- if(framePose) frame=framePose;
+ if(boss?.toyTaken&&p.ground&&!skidding&&landing<=.06&&p.bark<=0){
+  frame=moving?'jake_carry'+step:Math.floor(t*6)%2?'jake_toy_wag':'toy';
+ }
+ if(framePose) frame=framePose==='land'&&p.inv>0?'jake_hurt':framePose;
  if(state==='ending'||state==='end') frame='sleep';
- if(celebration) frame='toy';
+ if(celebration) frame='jake_toy_wag';
  if(ironing) foldedIroning(x,FLOOR);
  else if(!gapAt(renderX)||p.support) shadow(x,p.support?groundY:FLOOR,27,Math.max(.2,1-(FLOOR-y)/60));
  const crossing=y>FLOOR&&gapAt(renderX);
@@ -321,9 +349,10 @@ function jake() {
  }
  const board=world.boardAt===undefined?0:clamp((t-world.boardAt)/.69,0,1);
  dog(x,y,frame,greeting?-1:p.face,(p.inv>0&&Math.floor(t*12)%2?.65:1)*(1-board**3));
- if(boss?.toyTaken&&frame!=='toy'&&frame!=='bark'&&frame!=='sleep'){
-  const muzzle=frame==='jump1'?21:22;
-  proportional('def_plush',x+p.face*muzzle,y-(frame==='land'?6:12),11,{flip:p.face<0});
+ const holding=frame==='toy'||frame.startsWith('jake_toy')||frame.startsWith('jake_carry');
+ if(boss?.toyTaken&&!holding&&!frame.includes('bark')&&frame!=='sleep'){
+  const grip=frame==='jump1'?30:frame==='land'||frame==='jake_land_hard'?15:22;
+  proportional('def_plush',x+p.face*23,y-grip+7,11,{flip:p.face<0});
  }
  if(p.bark>0){
   const bx=x+p.face*24;
@@ -397,7 +426,8 @@ function motorcycle() {
  const gripX=33.7,gripY=-19.8;
  ctx.translate(gripX,gripY);
  ctx.rotate(pitch*.28);
- paintArt('def_josh_rider',12.7-23*scale-gripX,-14.3-47*scale-gripY,64*scale,70*scale);
+ const rider=imgs.hd_def_josh_rider?.naturalWidth?'hd_def_josh_rider':'def_josh_rider';
+ paintArt(rider,12.7-23*scale-gripX,-14.3-47*scale-gripY,64*scale,70*scale);
  ctx.restore();
  if(active){
   for(let i=0;i<3;i++){
@@ -586,6 +616,14 @@ function reunionSurf(time) {
   ctx.globalAlpha=.26*Math.sin(ripple*Math.PI);
   rect(x,y,5+i%6,1,i%4===0?'#ffe8ad':'#f8edeb');
  }
+ for(let i=0;i<10;i++){
+  const foam=(time*.31+i*.109)%1;
+  const x=18+i*47+(foam-.5)*15;
+  const y=143+(i%4)*4+foam*8;
+  ctx.globalAlpha=.23*Math.sin(foam*Math.PI);
+  rect(x,y,11+(i*5)%21,1,'#ffe8d5');
+  rect(x+3,y-1,5+(i*3)%7,1,'#ffd0af');
+ }
  ctx.globalAlpha=1;
 }
 function drawFinaleScene() {
@@ -602,8 +640,11 @@ function drawFinaleScene() {
    person(name,x,y,scale,name===speaker,x<attention?1:-1);
   }
   shadow(219,ground,29,.8);
-  dog(219,ground,beat===9&&sceneTime<.32?'bark':'toy');
-  const ralphPose=beat===7&&sceneTime<.55?APPROVED_CAST.ralph.poses.bark:APPROVED_CAST.ralph.poses.idle;
+  const jakeBarks=beat===9&&sceneTime<.32;
+  if(jakeBarks) strawberry(236,ground-9,.7);
+  dog(219,ground,jakeBarks?'bark':Math.floor(dialog.elapsed*5)%2?'jake_toy_wag':'toy');
+  const ralphPose=beat===7&&sceneTime<.55?APPROVED_CAST.ralph.poses.bark:
+   beat===6&&sceneTime<.65&&imgs.def_ralph_sniff?.naturalWidth?'def_ralph_sniff':APPROVED_CAST.ralph.poses.idle;
   drawRalph(263,ground,ralphPose,-1);
  } else {
   scenePlate('house44',210,.49,ground);
@@ -669,10 +710,14 @@ function drawGullGag(){
 
 function drawKingReveal() {
  rect(0,0,W,H,'#382632');
- scenePlate('beach_arena',374,.58,208);
  const approach=clamp(dialog.elapsed/.66,0,1);
- gull(332-36*approach,170+23*approach,approach<1?'glide':'idle',true,true,101);
- dog(121,199,'idle1');
+ const landing=1-(1-approach)**2;
+ scenePlate('beach_arena',374,.53+.05*landing,208);
+ const x=357-61*landing, y=137+67*landing;
+ shadow(x,208,44+13*landing,.24+.48*landing);
+ gull(x,y,approach<1?'glide':'idle',true,true,101,-1,dialog.elapsed);
+ shadow(121,208,24,.65);
+ dog(121,208,'idle1');
 }
 
 function drawBinocularView() {
@@ -733,10 +778,10 @@ function drawFootball(){
  const roll=Math.round((ball.roll??0)*8/Math.PI);
  const frame=(roll%16+16)%16;
  if(!footballFrames.has(frame)){
-  const {canvas,g}=makePaper(20,20);
-  g.translate(10,10);
+  const {canvas,g}=makePaper(80,80);
+  g.translate(40,40);
   g.rotate(frame*Math.PI/8);
-  g.drawImage(sprite,-7.5,-7.5,15,15);
+  g.drawImage(sprite,-30,-30,60,60);
   footballFrames.set(frame,canvas);
  }
  paintPixels(footballFrames.get(frame),x-10,FLOOR-ball.loft-17,20,20);
@@ -752,7 +797,7 @@ function bossScene(){
    gull(x,FLOOR-Math.max(0,.35-defeatTime)*28,'defeated',false,true);
   } else if(sinceCatch!==null&&sinceCatch<1.68){
    const flight=(sinceCatch-.48)/1.2;
-   gull(x+310*flight,FLOOR-152*flight,'glide',false,true,null,1);
+   gull(x+310*flight,FLOOR-152*flight,'glide',false,true,null,1,sinceCatch-.48);
   }
   if(!boss.toyTaken){
    const toy=fallenToy();
@@ -766,9 +811,15 @@ function bossScene(){
   return;
  }
  const visible=x>=-110&&x<=W+110;
+ const gust=kingGust();
+ drawKingWind(gust);
  if(visible){
-  shadow(x,FLOOR,43,.55);
-  gull(x,king.y,boss.introduced?king.pose:'idle',true,true,null,boss.hp===1&&boss.phase===1?1:-1);
+  const airborne=Math.max(0,FLOOR-king.y);
+  shadow(x,FLOOR,43+airborne*.08,Math.max(.14,.65-airborne/220));
+  const rightward=boss.phase===1&&(boss.hp===1||boss.hp===3&&boss.time>=1.12);
+  const struck=levelTime-(boss.struckAt??-1)<.18;
+  const pose=struck?'hit':!boss.introduced?'idle':gust<0?'taunt':king.pose;
+  gull(x,king.y,pose,true,true,null,rightward?1:-1,boss.time);
  }
  if(!boss.introduced) return;
  if(boss.hp===3&&boss.phase===0){
@@ -800,8 +851,32 @@ function bossScene(){
   text(x>W-26?'BARK →':x<26?'← BARK':'BARK NOW!',clamp(x,26,W-26),king.y-68,'#fff3bd',10,'center');
  }
  else if(boss.hp===1&&boss.phase===1) text('ZOOMIES →',clamp(x,32,W-32),king.y-48,'#fff3bd',9,'center');
- rect(178,53,124,12,'#332b3beb');
- for(let i=0;i<boss.hp;i++) rect(184+i*39,57,34,4,'#e6a087');
+ rect(179,53,122,12,'#4a3039');
+ rect(180,54,120,10,'#2e2638');
+ for(let i=0;i<3;i++){
+  const segment=184+i*39, filled=i<boss.hp;
+  rect(segment,56,34,6,filled?'#954c52':'#523744');
+  if(filled) rect(segment,56,34,2,'#edaa82');
+ }
+}
+function drawKingWind(gust){
+ if(!gust) return;
+ const right=boss.x-renderCam+96;
+ // Saffron flecks gather before the bright low streaks move across the sand.
+ const warning=gust<0;
+ const speed=warning?28:145;
+ for(let i=0;i<12;i++){
+  const drift=(boss.time*speed+i*37)%306;
+  const at=right-drift;
+  const y=FLOOR-11-(i*13)%64;
+  if(at<-25||at>W+25) continue;
+  if(warning) rect(at,y,2,1,'#edb879b8');
+  else {
+   const length=6+Math.round(gust*(9+i%3*4));
+   line(at,y,at-length,y+1,'#f9e5bdba',1);
+   rect(at-length-6,y+2,3,1,'#f4c38b80');
+  }
+ }
 }
 function drawOutdoorExit(x,label){
  shadow(x+3,FLOOR,27);
@@ -812,6 +887,7 @@ function drawOutdoorExit(x,label){
  line(x+11,FLOOR+7,x+17,FLOOR+3,'#ecd1a4',2);
 }
 function drawLocationAtmosphere(){
+ if(reducedMotion()) return;
  if(idx===9&&renderX>=COAST_START){
   // Short offshore highlights move with the water plane behind the course.
   for(let i=0;i<13;i++){
@@ -837,13 +913,36 @@ function drawLocationAtmosphere(){
   }
  }
 }
+function drawTitleGarden(){
+ const ground=227;
+ rect(0,0,W,H,'#382e35');
+ scenePlate('house44_garden',383,.54,ground);
+ const animate=!reducedMotion();
+ const beat=animate?t%7.2:1;
+ const leaping=beat>2.45&&beat<3.16;
+ const carrying=beat>=3.16&&beat<5.22;
+ const leap=leaping?(beat-2.45)/.71:0;
+ const arc=Math.sin(leap*Math.PI);
+ const returning=beat>=5.22&&beat<6.28;
+ const retreat=returning?(beat-5.22)/1.06:0;
+ const x=350+17*(carrying?1:leaping?leap:returning?1-retreat:0);
+ const frame=carrying?(beat%1<.49?'jake_toy_wag':'toy'):leaping?'jump1'
+  :returning?'jake_step'+Math.floor(retreat*12)%8:beat<2.1?'jake_attentive':'jake_breathe';
+ shadow(x,ground,52,.72-.34*arc);
+ if(!carrying){
+  shadow(393,ground,21,.82-.3*arc);
+  proportional('def_plush',393,ground-arc*13,24);
+ }
+ proportional(frame,x,ground-arc*16,72,{flip:returning});
+ if(animate) for(let i=0;i<7;i++){
+  const drift=(i*67+t*(5+i%3))%W;
+  const y=77+i*18+Math.round(Math.sin(t*1.25+i)*6);
+  rect(drift,y,2+(i%2),1,i%2?'#f2ca816b':'#a9be6796');
+ }
+}
 function draw() {
  if(state==='menu'){
-  const art=imgs.title_scene;
-  if(art?.naturalWidth){
-   const width=Math.round(art.naturalHeight*W/H);
-   ctx.drawImage(art,Math.round((art.naturalWidth-width)/2),0,width,art.naturalHeight,0,0,W,H);
-  } else rect(0,0,W,H,'#3b2938');
+  drawTitleGarden();
   return;
  }
  if(!world) return;
@@ -886,9 +985,10 @@ function draw() {
   ctx.restore();
   return;
  }
- if(shake>0&&options.screenShake) ctx.translate(Math.round(Math.sin(t*90)*2),0);
+ if(shake>0&&options.screenShake&&!reducedMotion()) ctx.translate(Math.round(Math.sin(t*90)*2),0);
  scenery();
  drawLocationAtmosphere();
+ drawPawprints();
  drawCrossings();
  if(idx===9&&Math.abs(COAST_START-renderCam-W/2)<W/2+40){
   drawOutdoorExit(COAST_START-renderCam,'SEAFRONT');
@@ -925,9 +1025,12 @@ function draw() {
   const lead=(playing?p.x+22:p.x-48)-ralph.x;
   const pace=Math.abs(ralph.vx??lead*5);
   const greetingBark=playing&&Math.abs(lead)<42&&Math.sin(levelTime*10)>.22;
+  const gait=pace>=75||celebrating?'run':'walk';
+  const step=Math.floor(Math.max(0,ralph.x)/(gait==='run'?4.5:3.2))%8;
+  const idle=t%8.4;
   const frame=greetingBark||celebrating&&Math.sin(levelTime*10)>.35?actor.poses.bark
-   :pace>18||Math.abs(p.vx)>15||celebrating?actor.movement[Math.floor(t*9)%actor.movement.length]
-   :actor.poses.idle;
+   :pace>18||celebrating?`def_ralph_${gait}${step?'_'+step:''}`
+   :idle>7.29?'def_ralph_sit':idle>4.9&&idle<5.6?'def_ralph_sniff':idle%2.1>1.15?'def_ralph_breathe':actor.poses.idle;
   const direction=ralph.vx??lead;
   const face=Math.abs(direction)>6?Math.sign(direction):p.face;
   drawRalph(rx,ralph.y,frame,face,gapAt(ralph.x)?null:FLOOR);

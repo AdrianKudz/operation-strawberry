@@ -1,9 +1,25 @@
 /* Operation Strawberry: standalone Canvas preview. All original game code. */
 'use strict';
 const $=id=>document.getElementById(id), c=$('game'), ctx=c.getContext('2d', {alpha:false});
-const W=480,H=270,FLOOR=226; c.width=W;c.height=H;ctx.imageSmoothingEnabled=false;
-const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)); const rect=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))};
-const line=(x,y,x2,y2,col,w=1)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(Math.round(x)+.5,Math.round(y)+.5);ctx.lineTo(Math.round(x2)+.5,Math.round(y2)+.5);ctx.stroke()};
+// World units stay fixed. scenery.js chooses the independent display backing.
+const W=480,H=270,FLOOR=226;
+c.width=W;c.height=H;ctx.imageSmoothingEnabled=false;
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;
+ ctx.fillRect(snapRenderPixel(x,renderScaleX),snapRenderPixel(y,renderScaleY),
+              Math.ceil(w*renderScaleX)/renderScaleX,Math.ceil(h*renderScaleY)/renderScaleY);
+}
+function line(x,y,x2,y2,color,width=1){
+ const pixels=Math.max(1,Math.round(width*renderScaleX));
+ const offset=(pixels%2)/2;
+ ctx.strokeStyle=color;
+ ctx.lineWidth=pixels/renderScaleX;
+ ctx.beginPath();
+ ctx.moveTo((Math.round(x*renderScaleX)+offset)/renderScaleX,(Math.round(y*renderScaleY)+offset)/renderScaleY);
+ ctx.lineTo((Math.round(x2*renderScaleX)+offset)/renderScaleX,(Math.round(y2*renderScaleY)+offset)/renderScaleY);
+ ctx.stroke();
+}
 const text=(s,x,y,col='#fff2d6',size=9,align='left')=>{ctx.fillStyle=col;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.fillText(s,Math.round(x),Math.round(y));ctx.textAlign='left'};
 const imgs={};
 for(const [name,uri] of Object.entries(ART)){
@@ -25,9 +41,11 @@ let particles=[], clueCount=0, clues=[], invoice={}, runSeconds=0, storySeconds=
 let lastTime=null, accumulator=0, nextDraw=null, slowFor=0, fastFor=0, automaticRate=60;
 let prevX=0, prevY=0, prevCam=0, renderCam=0, renderX=0, renderY=0;
 const controlButtons = [...document.querySelectorAll('[data-control]')];
-const hudNodes = ['chapter','treats','bill','objective'].map($);
+const heartIcons = [...document.querySelectorAll('.heart')];
+const hudNodes = ['chapter','treats','bill','objectiveText'].map($);
 const hudValues = [];
-const options = {muted:false, music:57, effects:85, screenShake:false, frameRate:'auto'};
+const options = {muted:false, music:57, effects:85, screenShake:false, frameRate:'auto', motion:'system'};
+const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const clueTypes={house:'missing tools',lounge:'red fluff',bike:'race flags',studio:'music samples',brick:'building bricks',gym:'training tokens',stage:'stage stars',teen:'feathers',park:'dog treats',beach:'lost treasures'};
 const invoiceNames={house:'House 44 repairs',lounge:'Living-room repair',bike:'Stunt course equipment',studio:'Studio supplies',brick:'LEGO repairs',gym:'Gym equipment',stage:'Stage props',teen:'Bedroom belongings',park:'Park equipment',beach:'Miscellaneous property'};
 function puff(x,y,color,count=7){for(let i=0;i<count&&particles.length<100;i++)particles.push({x,y,vx:(Math.random()-.5)*80,vy:-20-Math.random()*55,life:.35+Math.random()*.35,color});}
@@ -115,7 +133,15 @@ function applyOptions() {
  $('musicVolume').value=options.music;
  $('effectsVolume').value=options.effects;
  $('screenShake').value=options.screenShake?'on':'off';
+ $('motion').value=options.motion;
  $('frameRate').value=options.frameRate;
+ applyMotionPreference();
+}
+function reducedMotion() {
+ return options.motion==='reduced'||options.motion==='system'&&systemMotion.matches;
+}
+function applyMotionPreference() {
+ document.documentElement.toggleAttribute('data-reduce-motion',reducedMotion());
 }
 function loadOptions() {
  const saved=readLocal(SETTINGS);
@@ -126,6 +152,7 @@ function loadOptions() {
   if (typeof saved.screenShake==='boolean') options.screenShake=saved.screenShake;
   else if (typeof saved.reduceMotion==='boolean') options.screenShake=!saved.reduceMotion;
   if (saved.frameRate==='30') options.frameRate='30';
+  if(saved.motion==='reduced'||saved.motion==='full') options.motion=saved.motion;
  }
  applyOptions();
 }
@@ -154,7 +181,8 @@ function notify(s){$('toast').textContent=s;$('toast').classList.add('show');toa
 function hud() {
  if(hudValues[5]!==p.health){
   hudValues[5]=p.health;
-  $('health').textContent='♥'.repeat(p.health)+'♡'.repeat(3-p.health);
+  $('healthText').textContent='♥'.repeat(p.health)+'♡'.repeat(3-p.health);
+  heartIcons.forEach((icon,index)=>{icon.src=ART[index<p.health?'ui_heart':'ui_heart_empty'];});
   $('health').setAttribute('aria-label',`Jake has ${p.health} of 3 hearts`);
  }
  const objective=boss?.dead&&!boss.toyTaken?'Catch or pick up the squeaky strawberry'
@@ -419,7 +447,10 @@ function begin(cont=false) {
  loadLevel(saved?.idx??0,saved);
 }
 function refreshContinue() {
- $('continue').hidden=!readSave();
+ const save=readSave();
+ $('continue').hidden=!save;
+ $('continue').classList.toggle('primary',!!save);
+ $('start').classList.toggle('primary',!save);
 }
 function requestNewGame() {
  if(readSave()) $('newGameConfirm').showModal();
@@ -781,6 +812,7 @@ function update(dt) {
   p.nextFootstep=levelTime+.23;
   sfx(outdoors?'step-grit':'step-soft');
   if(outdoors) puff(p.x-p.face*7,p.y-1,material==='park'?'#a5ac73':'#dcc2a1',2);
+  if(material==='park'||material==='sand') leavePawprint(material);
  }
  updateStops(dt);
  if(dialog) return;
@@ -944,7 +976,8 @@ function frameRate() {
  return options.frameRate==='30' ? 30 : automaticRate;
 }
 function renderFrame(alpha) {
- renderCam=prevCam+(cam-prevCam)*alpha;
+ if(renderSurfaceDirty) resizeSurface();
+ renderCam=snapRenderPixel(prevCam+(cam-prevCam)*alpha,renderScaleX);
  renderX=prevX+((p?.x??prevX)-prevX)*alpha;
  renderY=prevY+((p?.y??prevY)-prevY)*alpha;
  draw();
@@ -969,10 +1002,10 @@ function tickFrame(now) {
   fastFor=elapsed<19 ? fastFor+elapsed : Math.max(0,fastFor-elapsed*3);
   if (automaticRate===60&&slowFor>=900) {
    automaticRate=30;nextDraw=null;fastFor=0;
-   resizeSurface();
+   renderSurfaceDirty=true;
   } else if (automaticRate===30&&fastFor>=3500) {
    automaticRate=60;nextDraw=null;slowFor=0;
-   resizeSurface();
+   renderSurfaceDirty=true;
   }
  }
  pollPad();
@@ -988,7 +1021,9 @@ function tickFrame(now) {
  const deadline=nextDraw??now;
  nextDraw=deadline+interval;
  if (nextDraw<=now) nextDraw+=interval*Math.ceil((now-nextDraw+1)/interval);
+ const renderStart=performance.now();
  renderFrame(clamp(accumulator/STEP,0,1));
+ sampleRenderBudget(performance.now()-renderStart);
  return true;
 }
 function loop(now) {
@@ -1171,6 +1206,7 @@ function muteToggle() {
 $('mute').onclick=muteToggle;
 $('pauseMute').onclick=muteToggle;
 $('screenShake').onchange=event=>changeOption('screenShake',event.target.value==='on');
+$('motion').onchange=event=>changeOption('motion',event.target.value);
 $('musicVolume').oninput=event=>changeOption('music',+event.target.value);
 $('effectsVolume').oninput=event=>changeOption('effects',+event.target.value);
 $('frameRate').onchange=event=>changeOption('frameRate',event.target.value);
@@ -1201,6 +1237,8 @@ for(const id of ['audioCheck','pauseAudioCheck']){
 }
 new ResizeObserver(renderDialoguePage).observe($('words'));
 new ResizeObserver(resizeSurface).observe(c);
+for(const icon of document.querySelectorAll('[data-icon]')) icon.src=ART[icon.dataset.icon];
+systemMotion.addEventListener('change',applyMotionPreference);
 loadOptions();
 resizeSurface();
 refreshContinue();

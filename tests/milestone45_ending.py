@@ -131,20 +131,26 @@ class EndingPolish(baseline.MilestoneOne):
             const josh=sample();
             __test.skip();__test.place(1410);raceX=p.x+42;world.raceStart=0;levelTime=.6;
             const rider=sample();
-            __test.load(8);__test.skip();__test.place(290);ralph.x=240;
+            __test.load(8);__test.skip();__test.place(290);ralph.x=240;t=0;
             const idle=sample();
-            p.vx=145;t=0;
+            ralph.vx=32;
             const walk=sample();
-            t=.13;
+            ralph.vx=142;ralph.x=252;
             const run=sample();
-            return {josh,rider,idle,walk,run,legacy:('npc_josh' in imgs || 'ralph_idle0' in imgs)};
+            ralph.x+=4.5;
+            const runNext=sample();
+            const dimensions=[imgs.def_ralph_run.naturalWidth,imgs.def_ralph_run.naturalHeight];
+            return {josh,rider,idle,walk,run,runNext,dimensions,
+                    legacy:('npc_josh' in imgs || 'ralph_idle0' in imgs)};
         }""")
-        self.assertIn('def_idle_josh', painted['josh'])
-        self.assertIn('def_josh_rider', painted['rider'])
+        self.assertTrue(any(key.startswith('hd_def_idle_josh') for key in painted['josh']))
+        self.assertIn('hd_def_josh_rider', painted['rider'])
         self.assertIn('def_yamaha', painted['rider'])
         self.assertIn('def_ralph_idle', painted['idle'])
-        self.assertIn('def_ralph_walk', painted['walk'])
+        self.assertIn('def_ralph_walk_3', painted['walk'])
         self.assertIn('def_ralph_run', painted['run'])
+        self.assertIn('def_ralph_run_1', painted['runNext'])
+        self.assertEqual(painted['dimensions'], [208, 194])
         self.assertFalse(painted['legacy'])
 
 
