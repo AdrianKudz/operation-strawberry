@@ -41,6 +41,16 @@ function routeObstruction(stop=nextStop()){
  }
  return null;
 }
+function hintAtBarrier(barrier,blocked){
+ if(!blocked||!barrier||barrier.id.startsWith('beach-')){
+  world.pressingBarrier=null;
+  return;
+ }
+ if(world.pressingBarrier?.id!==barrier.id) world.pressingBarrier={id:barrier.id,at:levelTime};
+ if(levelTime-world.pressingBarrier.at<.72||world.hintedBarrier===barrier.id) return;
+ world.hintedBarrier=barrier.id;
+ notify(stopObjective()||gate.label);
+}
 function openRoute(barrier){
  if(barrier) world.openingRoute={...barrier,at:t};
 }
@@ -111,6 +121,43 @@ function updateRevealedPickup(stop){
   sfx(reveal.id==='hall'?'keys':'treat');
   finishStop(stop);
  }
+}
+
+function updateFootball(dt){
+ const direction=Math.sign(p.vx);
+ const distance=(ball.x-p.x)*direction;
+ if(direction&&distance>-8&&distance<24&&p.y>FLOOR-24&&ball.loft<24){
+  ball.v=direction*Math.max(ball.v*direction,Math.abs(p.vx)+35);
+ }
+ const lastX=ball.x;
+ ball.x=Math.max(gate.x-560,ball.x+ball.v*dt);
+ ball.roll=((ball.roll??0)+(ball.x-lastX)/8)%(2*Math.PI);
+ ball.v*=Math.pow(ball.loft>0?.39:.12,dt);
+ if(ball.rise||ball.loft){
+  ball.rise-=405*dt;
+  ball.loft=Math.max(0,ball.loft+ball.rise*dt);
+  if(ball.loft===0){
+   if(ball.rise<-110){
+    ball.loft=.1;
+    ball.rise=-ball.rise*.22;
+    puff(ball.x,FLOOR-2,'#d8c895',3);
+    sfx('land');
+   }else ball.rise=0;
+  }
+ }
+ if(ball.x<ball.goal) return false;
+ if(ball.loft>52){
+  ball.x=ball.goal-9;
+  ball.v=-150;
+  world.netAt=levelTime;
+  sfx('bounce');
+  return false;
+ }
+ ball.x=ball.goal;
+ world.goalAt=levelTime;
+ world.netAt=levelTime;
+ completeGate();
+ return true;
 }
 
 // Small, scene-local physical cues. Equipment used as a platform is drawn

@@ -4,6 +4,8 @@ const BOSS_NOTICE = [
  'Keep moving. Dodge the falling sweets.',
  'He’s getting away! Use Zoomies, then bark.'
 ];
+const SWEET_LANES=[-157,-65,27,-110,-11];
+const NO_FALLING_SWEETS=Object.freeze([]);
 
 function takeHit(from, message) {
  if(p.inv>0||state!=='play'||dialog) return false;
@@ -49,11 +51,15 @@ function kingPosition() {
 }
 
 function fallingSweets() {
- if(boss.hp!==2||boss.phase===2) return [];
- return [boss.x-157,boss.x-65,boss.x+27,boss.x-110,boss.x-11].map((x,i)=>{
+ if(boss.hp!==2||boss.phase===2) return NO_FALLING_SWEETS;
+ boss.sweets??=SWEET_LANES.map(offset=>({x:boss.x+offset,y:42,active:false,warning:false}));
+ boss.sweets.forEach((sweet,i)=>{
   const elapsed=boss.phase===1?boss.time-i*.59:-1;
-  return {x,y:42+elapsed*175,active:elapsed>=0&&elapsed<1.05};
+  sweet.y=42+elapsed*175;
+  sweet.active=elapsed>=0&&elapsed<1.05;
+  sweet.warning=elapsed>=-.64&&elapsed<0;
  });
+ return boss.sweets;
 }
 
 function updateEncounter(dt) {
@@ -76,6 +82,7 @@ function updateEncounter(dt) {
   toastTimer=0;
   $('toast').classList.remove('show');
   setCheckpoint(boss.x-238);
+  saveProgress();
   openDialogue(BOSS_INTRO,()=>{
    speak('Sandie','Mind yourself, Jake!');
    saveProgress();

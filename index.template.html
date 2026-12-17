@@ -127,6 +127,15 @@ canvas:focus-visible{outline-offset:-3px}
 .menuPanel .small{margin:5px 0 0}
 .menuPanel .actions{justify-content:center}
 .menuPanel .tagline{text-align:center;margin:0 0 7px;color:#ffeac6;font-family:Georgia,serif;font-size:clamp(13px,1.55vw,19px)}
+.saveModal{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;color:var(--cream);margin:auto}
+.saveModal::backdrop{background:#211923b8}
+.saveModal p{line-height:1.4}
+#start,#again,#saveBackup,.saveModal button,.backupPicker input{-webkit-tap-highlight-color:transparent}
+.backupPicker{display:grid;gap:7px;margin-block:14px}
+.backupPicker input{width:100%;min-width:0;font-size:.9em}
+.backupPicker input::file-selector-button{min-height:44px;border:1px solid #ca9f6e;border-radius:7px;color:var(--cream);background:#574153;padding:5px 9px;margin-right:7px}
+.saveModal button:disabled{opacity:.55;cursor:default}
+.endPanel .actions{justify-content:center}
 .visuallyHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .keysHelp{margin:5px 0 0;text-align:center;color:#f3dcc3;font-size:clamp(11px,1.22vw,14px);line-height:1.45}
 .keysHelp kbd{color:#ffdfa8;font:inherit;font-weight:700}
@@ -198,11 +207,12 @@ canvas:focus-visible{outline-offset:-3px}
      <button id="continue" hidden>Continue</button>
      <button id="mute">Sound on</button>
      <button id="audioCheck">Test sound</button>
+     <button id="saveBackup">Save backup</button>
     </div>
     <p class="keysHelp"><kbd>A / ←</kbd> and <kbd>D / →</kbd> Move · <kbd>W / ↑ / Space</kbd> Jump · <kbd>E</kbd> Bark · <kbd>Shift</kbd> Zoomies · <kbd>Esc</kbd> Pause · <kbd>Enter</kbd> Dialogue</p>
     <p class="small landscapeHint">Landscape gives you a larger view.</p>
     <p class="audioStatus" id="audioStatus" role="status"></p>
-    <p class="small" id="storageStatus" role="status" hidden>Browser storage is unavailable. Continue works until you close this page.</p>
+    <p class="small" id="storageStatus" role="status" hidden>Browser storage is unavailable. Download a backup to keep your progress after closing this page.</p>
    </div>
   </div>
   <div id="hud" class="hud" hidden>
@@ -250,7 +260,9 @@ canvas:focus-visible{outline-offset:-3px}
     <p class="small" id="achList"></p>
     <p class="small" id="bonusEnd" hidden>Head of Loss Prevention — Jake falls asleep on his employment contract.</p>
     <p class="small">Payment terms: unlimited puppy eyes.</p>
-    <button id="watchCredits">Credits</button><button id="again" class="primary">Play again</button>
+    <div class="actions">
+     <button id="watchCredits">Credits</button><button id="finishHome">Main menu</button><button id="again" class="primary">Play again</button>
+    </div>
    </div>
   </div>
   <div id="credits" class="layer" hidden>
@@ -280,6 +292,26 @@ canvas:focus-visible{outline-offset:-3px}
    <p id="dialogMeasure" aria-hidden="true"></p>
   </div>
  </div>
+ <dialog id="newGameConfirm" class="panel saveModal" aria-labelledby="newGameTitle" aria-describedby="newGameNotice">
+  <h2 id="newGameTitle">Start a new game?</h2>
+  <p id="newGameNotice">Starting a new adventure replaces your saved game in this browser.</p>
+  <div class="actions">
+   <button id="cancelNewGame" autofocus>Keep my save</button>
+   <button id="backupBeforeNewGame">Download backup</button>
+   <button id="confirmNewGame" class="primary">Start new game</button>
+  </div>
+ </dialog>
+ <dialog id="backupDialog" class="panel saveModal" aria-labelledby="backupTitle" aria-describedby="backupDescription">
+  <h2 id="backupTitle">Save backup</h2>
+  <p id="backupDescription">Keep a copy of your progress or restore it from a previous backup. Restoring replaces the save in this browser.</p>
+  <button id="downloadBackup">Download backup</button>
+  <label class="backupPicker">Select a backup file <input id="backupFile" type="file" accept=".json,application/json"></label>
+  <p class="small" id="backupStatus" role="status" hidden></p>
+  <div class="actions">
+   <button id="closeBackup" autofocus>Close</button>
+   <button id="restoreBackup" class="primary" disabled>Restore backup</button>
+  </div>
+ </dialog>
 </main>
 <script>/*__ART__*/</script>
 <script>/*__LEVELS__*/</script>

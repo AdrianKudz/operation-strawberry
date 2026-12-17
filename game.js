@@ -62,8 +62,7 @@ function readLocal(key) {
 }
 function writeLocal(key, data) {
  try {
-  if (data === null) localStorage.removeItem(key);
-  else localStorage.setItem(key, JSON.stringify(data));
+  localStorage.setItem(key, JSON.stringify(data));
   return true;
  } catch { return false; }
 }
@@ -84,26 +83,26 @@ function restoreTotals(data) {
  secrets=names(data?.secrets);
  achievements=names(data?.achievements);
 }
-function readSave() {
- const saved = readLocal(STORAGE);
- if (memorySave !== null) return memorySave;
- return saved && Number.isInteger(saved.idx) && LEVELS[saved.idx] ? saved : null;
+function validSave(saved) {
+ return saved && Number.isInteger(saved.idx) && !!LEVELS[saved.idx] &&
+  (saved.version===undefined||saved.version===1);
 }
-function saveProgress({finale=false, force=false}={}) {
- if ((!force && (state!=='play' || dialog)) || !world) return;
+function readSave() {
+ const saved=memorySave??readLocal(STORAGE);
+ return validSave(saved)?saved:null;
+}
+function storeSave(saved) {
+ memorySave=writeLocal(STORAGE,saved)?null:saved;
+ $('storageStatus').hidden=memorySave===null;
+}
+function saveProgress({finale=false, completed=false, force=false}={}) {
+ if ((!force && (state!=='play'||dialog)) || !world) return;
  const saved = {version:1, idx, ...totals({damage,treats,invoice,runSeconds,storySeconds,secrets:[...secrets],achievements:[...achievements]}),
-  chapterStart, introSeen, checkpoint, finale, gateDone:gate.done, bossHp:boss?.hp,
+  chapterStart, introSeen, checkpoint, finale, completed, gateDone:gate.done, bossHp:boss?.hp,
   bossIntroduced:!!boss?.introduced, toyTaken:boss?.toyTaken, assist, stops:[...world.stops], returned:[...world.returned], raceStarted:world.raceStart!==undefined, rivalFinished:!!world.rivalFinished, lastEvent:world.lastEvent, reactionCount:world.reactionCount,
   bonusBarks, goalBarks, raceX, ballX:ball?.x, ballSkilled:ball?.skilled, failed,
   items:world.items.map(item=>item.taken), props:world.props.map(prop=>prop.hit), clues:clues.map(clue=>clue.taken)};
- if (writeLocal(STORAGE,saved)) memorySave=null;
- else {
-  memorySave=saved;
-  $('storageStatus').hidden=false;
- }
-}
-function clearSave() {
- memorySave=writeLocal(STORAGE,null) ? null : false;
+ storeSave(saved);
 }
 function applyOptions() {
  AUDIO.setMuted(options.muted);
@@ -142,7 +141,15 @@ function changeOption(key,value) {
 function audio(){ac=AUDIO.init();}
 function tone(hz,dur,vol){AUDIO.note(hz,dur,vol)}
 function sfx(kind){AUDIO.effect(kind)}
-function music(){if(idx===0&&dialog&&dialog.lines===world?.intro&&[7,8].includes(dialog.i)){AUDIO.stopScore();return;}let song=state==='menu'?'menu':state==='end'||state==='ending'?'ending':boss&&!boss.dead&&p&&p.x>boss.x-420?'boss':world?.theme||'house';AUDIO.tick(song,!paused&&!document.hidden&&!(boss?.dead&&!boss.toyTaken)&&!(boss?.caughtAt!==undefined&&levelTime-boss.caughtAt<.9))}
+function music(){
+ const opening=openingBeat();
+ const toyBeat=opening===7||opening===8||boss?.dead&&!boss.toyTaken
+  ||boss?.caughtAt!==undefined&&levelTime-boss.caughtAt<.9;
+ const song=state==='menu'?'menu'
+  :state==='end'||state==='ending'||boss?.toyTaken?'ending'
+  :boss?.introduced&&!boss.dead?'boss':world?.theme||'house';
+ AUDIO.tick(song,!paused&&!document.hidden&&!toyBeat);
+}
 function notify(s){$('toast').textContent=s;$('toast').classList.add('show');toastTimer=2.5}
 function hud() {
  if(hudValues[5]!==p.health){
@@ -230,16 +237,15 @@ function showLine(){
  const lineIndex=dialog.i;
  const currentDialog=dialog;
  const opening=idx===0&&dialog.lines===world.intro;
- $('dialog').toggleAttribute('data-cinematic',opening||dialog.lines===BOSS_INTRO||dialog.lines===FINALE);
+ const lenses=idx===9&&dialog.lines===gate.speech&&lineIndex>0;
+ $('dialog').toggleAttribute('data-cinematic',opening||lenses||dialog.lines===BOSS_INTRO||dialog.lines===FINALE);
  const playCue=()=>{
   if(dialog!==currentDialog||dialog.i!==lineIndex||paused||document.hidden) return;
   tone(name==='Jake'?520:260+(name.charCodeAt(0)%12)*22,.045,.018);
   if(opening&&lineIndex===0) sfx('iron-start');
   if(opening&&[7,8].includes(lineIndex)) sfx('squeak');
-  if(opening&&lineIndex===9) sfx('boss');
+  if(opening&&lineIndex===9) sfx('title');
   if(name==='Sandie'&&words.includes('baby')) sfx('checkpoint');
-  if(words.includes('Shotgun')) sfx('engine');
-  if(words.includes('that’s going in the track')) sfx('click');
   if(words.includes('That was a full bag!')) sfx('squeak');
   if(name==='Adrian'&&words.includes('calculations')) sfx('cash');
  };
@@ -338,7 +344,8 @@ function loadLevel(n,saved=null,{skipIntro=false}={}) {
  $('toast').classList.remove('show');
  if (world.tip.replace(/[.!]$/,'')!==gate.label) notify(world.tip);
  if (saved?.version===1 && saved.finale===true && boss?.dead) {
-  ending();
+  if(saved.completed===true&&boss.toyTaken) showResults();
+  else ending();
  } else if (introSeen) {
   saveProgress();
   focusGame();
@@ -407,9 +414,69 @@ function begin(cont=false) {
  creditsTime=0;
  $('credits').hidden=true;
  const saved=cont ? readSave() : null;
- if (!saved) clearSave();
+ if(cont&&!saved){refreshContinue();return;}
  restoreTotals(saved||{});
  loadLevel(saved?.idx??0,saved);
+}
+function refreshContinue() {
+ $('continue').hidden=!readSave();
+}
+function requestNewGame() {
+ if(readSave()) $('newGameConfirm').showModal();
+ else begin();
+}
+function downloadSaveBackup() {
+ const save=readSave();
+ if(!save) return;
+ const file=new Blob([JSON.stringify({game:'operation-strawberry',format:1,save},null,2)+'\n'],
+  {type:'application/json'});
+ const link=document.createElement('a');
+ const url=URL.createObjectURL(file);
+ link.href=url;
+ link.download='Operation_Strawberry_Save.json';
+ document.body.append(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+let pendingRestore=null;
+function openSaveBackup() {
+ pendingRestore=null;
+ $('backupFile').value='';
+ $('backupStatus').hidden=true;
+ $('restoreBackup').disabled=true;
+ $('downloadBackup').disabled=!readSave();
+ $('backupDialog').showModal();
+}
+async function selectSaveBackup() {
+ const file=$('backupFile').files[0];
+ const status=$('backupStatus');
+ pendingRestore=null;
+ $('restoreBackup').disabled=true;
+ status.hidden=true;
+ if(!file) return;
+ let data=null;
+ try {
+  if(file.size<=262144) data=JSON.parse(await file.text());
+ } catch {}
+ if(!$('backupDialog').open||$('backupFile').files[0]!==file) return;
+ status.hidden=false;
+ if(data?.game!=='operation-strawberry'||data.format!==1||!validSave(data.save)){
+  status.textContent='Choose a valid Operation Strawberry save backup.';
+  return;
+ }
+ pendingRestore=data.save;
+ status.textContent=data.save.completed===true?'Completed adventure ready to restore.'
+  :`Chapter ${data.save.idx+1} · ${LEVELS[data.save.idx].name}.`;
+ $('restoreBackup').disabled=false;
+}
+function restoreSaveBackup() {
+ if(!pendingRestore) return;
+ storeSave(pendingRestore);
+ pendingRestore=null;
+ refreshContinue();
+ $('backupDialog').close();
+ $('continue').focus({preventScroll:true});
 }
 function advance(){if(finished)return;finished=true;let lines=world.outro;if(idx===1){if(damage>chapterStart.damage)lines=[['Adrian','I’ll send you the invoice, Jake.','unimpressed'],['Sandie','Adrian, he’s only little.','gentle'],['Adrian','The repair bill isn’t.','concerned'],['Sandie','Look at him. He’s had a horrible morning.','gentle'],['Adrian','Fine. I’ll write it off.','happy']];else{lines=[['Adrian','Nothing broken? That’s a first.','surprised']];award('Model Citizen')}}openDialogue(lines,()=>{if(idx<LEVELS.length-1)loadLevel(idx+1);else ending()})}
 function formatTime(seconds){return Math.floor(seconds/60)+'m '+Math.floor(seconds%60)+'s';}
@@ -430,20 +497,25 @@ function ending(){
  saveProgress({finale:true,force:true});
  $('controls').hidden=true;$('hud').hidden=true;$('pause').hidden=true;
  openDialogue(FINALE,()=>{
-  state='end';
-  clearSave();
-  $('end').hidden=false;
-  $('finalBill').textContent='£'+damage.toFixed(0);
-  $('finalTreats').textContent=treats;
-  $('finalTime').textContent=formatTime(runSeconds);
-  $('adventureTime').textContent=formatTime(runSeconds+storySeconds);
-  renderInvoice();
-  $('continue').hidden=true;
-  $('secretTotal').textContent=secrets.size+'/10';
-  $('achList').textContent=[...achievements].join(' · ');
-  $('bonusEnd').hidden=secrets.size<10;
+  showResults();
+  saveProgress({finale:true,completed:true,force:true});
   sfx('squeak');
  });
+}
+function showResults() {
+ state='end';
+ $('hud').hidden=true;
+ setControls();
+ $('end').hidden=false;
+ $('finalBill').textContent='£'+damage.toFixed(0);
+ $('finalTreats').textContent=treats;
+ $('finalTime').textContent=formatTime(runSeconds);
+ $('adventureTime').textContent=formatTime(runSeconds+storySeconds);
+ renderInvoice();
+ $('secretTotal').textContent=secrets.size+'/10';
+ $('achList').textContent=[...achievements].join(' · ');
+ $('bonusEnd').hidden=secrets.size<10;
+ $('watchCredits').focus({preventScroll:true});
 }
 function completeGate(){if(gate.done)return;
  if(nextStop()?.[1]<gate.x){notify(stopObjective());return;}
@@ -461,8 +533,9 @@ function completeGate(){if(gate.done)return;
  setCheckpoint(Math.max(checkpoint,gate.x+45));
  sfx(gate.kind==='football'?'goal':gate.kind==='dash'?'cardboard':'latch');
  puff(gate.x+26,FLOOR-20,'#ffe298',10);
+ saveProgress();
  openDialogue(gate.speech,()=>{});
- saveProgress();hud();
+ hud();
 }
 function danceStep(key){if(!dance||dance.done||dance.cue>0)return;const wanted=dance.sequence[dance.i];if(key===wanted){framePose=key==='jump'?'jump1':key==='bark'?'bark':'run2';poseTime=.45;p.bark=key==='bark'?.3:0;landing=.15;puff(p.x,p.y-12,'#f9d88b',10);dance.i++;tone(440+dance.i*55,.12,.035);if(dance.i>=dance.sequence.length){dance.done=true;$('dance').hidden=true;completeGate()}else{dance.cue=dance.elapsed+(dance.i%4===0?1.32:.79);renderDance();}}else{dance.mistakes=(dance.mistakes||0)+1;tone(190,.07,.025);notify('George: Almost! Give that another go.')}}
 function renderDance(){$('dance').hidden=false;$('dancePrompt').textContent=dance.cue>0?'GOOD!':dance.sequence[dance.i]==='jump'?'JUMP':dance.sequence[dance.i]==='bark'?'BARK':'ZOOMIES';$('danceProgress').textContent=`${dance.i+1} / ${dance.sequence.length}`}
@@ -519,7 +592,9 @@ function barkAction(){
   endingChoice=false;advance();return;
  }
  for(const hazard of world.hazards){
-  if(Math.abs(p.x-hazard.x)<70&&Math.abs(p.y-FLOOR)<35) hazard.stun=levelTime+2.4;
+  if(Math.abs(p.x-hazard.x)>=70||Math.abs(p.y-FLOOR)>=35) continue;
+  if(hazard.stun<=levelTime) puff(hazard.x,FLOOR-21,'#f9dd9a',4);
+  hazard.stun=levelTime+2.4;
  }
  if(!gate.done&&Math.abs(p.x-gate.x)<100&&gate.kind==='bark'){
   completeGate();return;
@@ -568,7 +643,7 @@ function resetPlayer() {
  placeAtCheckpoint();
  dialogueBubble=null;
  for (const h of world.hazards) {
-  if (h.behavior==='chase') h.x=h.base;
+  if (h.behavior==='chase') {h.x=h.base;h.alertAt=undefined;}
   if (assist) h.stun=levelTime+8;
  }
  world.cardio=null;
@@ -614,6 +689,7 @@ function movePlayer(dt,dir) {
   if (p.vx<0&&oldX-half>=q.x+q.w-.01&&x-half<q.x+q.w) x=q.x+q.w+half;
  }
  const obstruction=routeObstruction();
+ hintAtBarrier(obstruction,dir>0&&obstruction&&oldX<=obstruction.limit&&x>=obstruction.limit);
  if(obstruction) x=Math.min(x,obstruction.limit);
  const entry=gapAt(x), oldGap=gapAt(oldX);
  if(entry&&!oldGap) p.fallBank=oldX<entry[0]?entry[0]:entry[1];
@@ -704,6 +780,7 @@ function update(dt) {
   const outdoors=['park','bike','drive','coast','sand'].includes(material);
   p.nextFootstep=levelTime+.23;
   sfx(outdoors?'step-grit':'step-soft');
+  if(outdoors) puff(p.x-p.face*7,p.y-1,material==='park'?'#a5ac73':'#dcc2a1',2);
  }
  updateStops(dt);
  if(dialog) return;
@@ -717,14 +794,7 @@ function update(dt) {
   return;
  }
  for (const h of world.hazards) {
-  const previousX=h.x;
-  if (h.behavior==='chase') {
-   if (gate.done&&p.x>h.base-116&&h.stun<=levelTime) h.x+=clamp(p.x-h.x,-104*dt,104*dt);
-  } else {
-   h.x=h.base+Math.sin(levelTime*1.8+h.phase)*34;
-  }
-  const crossing=gapAt(h.x,11);
-  if(crossing) h.x=previousX<=crossing[0]?crossing[0]-11:crossing[1]+11;
+  updateHazard(h,dt);
   if (h.stun<=levelTime&&p.inv===0&&Math.abs(p.x-h.x)<16&&p.y>FLOOR-18) {
    if(takeHit(h.x,h.kind==='vacuum'?'Bark to stall the vacuum.':'Jump or bark to get past the hazard.')) return;
   }
@@ -764,20 +834,7 @@ function update(dt) {
     &&(!boss||p.x<boss.x-260)&&setCheckpoint(p.x)) {
   sfx('checkpoint');notify('Checkpoint');saveProgress();
  }
- if(ball&&!gate.done){
-  if(p.x<ball.x+8&&p.x>ball.x-24&&p.y>FLOOR-24&&p.vx>0&&ball.loft<24) ball.v=Math.max(ball.v,p.vx+35);
-  ball.x=Math.max(gate.x-560,ball.x+ball.v*dt);
-  ball.v*=Math.pow(ball.loft>0?.39:.12,dt);
-  if(ball.rise||ball.loft){
-   ball.rise-=405*dt;
-   ball.loft=Math.max(0,ball.loft+ball.rise*dt);
-   if(ball.loft===0) ball.rise=0;
-  }
-  if(ball.x>=ball.goal){
-   if(ball.loft>52){ball.x=ball.goal-9;ball.v=-150;sfx('bounce');}
-   else {ball.x=ball.goal;world.goalAt=levelTime;completeGate();return;}
-  }
- }
+ if(ball&&!gate.done&&updateFootball(dt)) return;
  if(ralph){
   const playing=world.ralphPlayUntil>levelTime||levelTime-world.goalAt<1.4;
   const follow=playing?p.x+22:p.x-48;
@@ -965,9 +1022,10 @@ function mainMenu() {
  state='menu'; paused=false;dialog=null;dance=null;
  clearInput();resetClock();
  $('paused').hidden=true;
+ $('end').hidden=true;
  $('menu').hidden=false;
  $('hud').hidden=true;
- $('continue').hidden=!readSave();
+ refreshContinue();
  setControls();
  ($('continue').hidden ? $('start') : $('continue')).focus({preventScroll:true});
 }
@@ -1086,8 +1144,16 @@ for(const button of controlButtons) {
   if(event.detail===0&&kind!=='left'&&kind!=='right') action(kind);
  });
 }
-$('start').onclick=()=>begin(false);
+$('start').onclick=requestNewGame;
 $('continue').onclick=()=>begin(true);
+$('cancelNewGame').onclick=()=>$('newGameConfirm').close();
+$('confirmNewGame').onclick=()=>{$('newGameConfirm').close();begin();};
+$('backupBeforeNewGame').onclick=downloadSaveBackup;
+$('saveBackup').onclick=openSaveBackup;
+$('closeBackup').onclick=()=>$('backupDialog').close();
+$('downloadBackup').onclick=downloadSaveBackup;
+$('backupFile').onchange=selectSaveBackup;
+$('restoreBackup').onclick=restoreSaveBackup;
 $('next').onclick=nextLine;
 $('dialog').addEventListener('click',event=>{if(!event.target.closest('button')) nextLine();});
 $('skip').onclick=finishDialogue;
@@ -1096,7 +1162,8 @@ $('resume').onclick=togglePause;
 $('assist').onclick=()=>{assist=true;saveProgress();togglePause();notify('Help on · Higher jumps and longer recovery windows');};
 $('restart').onclick=restartChapter;
 $('home').onclick=mainMenu;
-$('again').onclick=()=>begin(false);
+$('finishHome').onclick=mainMenu;
+$('again').onclick=requestNewGame;
 function muteToggle() {
  changeOption('muted',!options.muted);
  if (!options.muted) audio();
@@ -1136,7 +1203,7 @@ new ResizeObserver(renderDialoguePage).observe($('words'));
 new ResizeObserver(resizeSurface).observe(c);
 loadOptions();
 resizeSurface();
-$('continue').hidden=!readSave();
+refreshContinue();
 $('endJake').src=ART.toy;
 /*__TEST__*/
 requestAnimationFrame(loop);

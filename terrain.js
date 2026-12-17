@@ -5,7 +5,7 @@ const CROSSINGS=[
  {gaps:[[585,671,'spill']],ledges:[[626,22,51,'box','oneway']]},
  {gaps:[[2520,2600,'drain']],ledges:[[2559,19,52,'tyre','oneway']]},
  {gaps:[[2110,2265,'cables']],ledges:[[2140,24,58,'stagebox','oneway'],[2226,29,55,'speaker','oneway']]},
- {gaps:[[1585,1872,'workbench']],ledges:[[1728,22,26,'brick','oneway']]},
+ {gaps:[[1585,1872,'workbench']],ledges:[[1728,22,26,'brick','bridge']]},
  {gaps:[[1955,2049,'drain']],ledges:[[2013,19,56,'weight','oneway']]},
  {gaps:[[1620,1764,'stage']],ledges:[[1674,22,48,'stagebox','oneway']]},
  {gaps:[[1908,1994,'laundry']],ledges:[[1943,20,48,'laundry','oneway']]},
@@ -24,15 +24,34 @@ function clearGround(x,margin=14){
      h.stun<=levelTime&&Math.abs(x-h.x)<36);
 }
 
+function updateHazard(h,dt){
+ if(h.stun>levelTime) return;
+ const previousX=h.x;
+ if(h.behavior==='chase'){
+  if(!gate.done||p.x<=h.base-116||world.stops.has('garden')) return;
+  h.alertAt??=levelTime;
+  if(levelTime-h.alertAt<.32&&Math.abs(p.x-h.x)>22) return;
+  h.x+=clamp(p.x-h.x,-104*dt,104*dt);
+ }else{
+  h.patrolAt=(h.patrolAt??levelTime)+dt;
+  h.x=h.base+Math.sin(h.patrolAt*1.8+h.phase)*34;
+ }
+ const crossing=gapAt(h.x,11);
+ if(crossing) h.x=previousX<=crossing[0]?crossing[0]-11:crossing[1]+11;
+ if(Math.abs(h.x-previousX)>.015) h.face=Math.sign(h.x-previousX);
+}
+
 function recoverFall(gap){
  const fromRight=p.fallBank===gap[1];
  const direction=fromRight?1:-1;
  const edge=fromRight?gap[1]:gap[0];
  const fallX=p.x;
+ const wet=waterCrossing(gap[2]);
  // A miss costs one heart even during a damage flash. One recovery
  // teleport per fall keeps the player from losing several hearts in water.
  if(p.health<=1){
   resetPlayer();
+  if(wet) sfx('splash');
   return;
  }
  let bank=checkpoint;
@@ -49,7 +68,6 @@ function recoverFall(gap){
  if(ralph){ralph.x=Math.max(0,bank-48);ralph.y=FLOOR;}
  cam=clamp(bank-156,0,world.length-W);
  snapRender();
- const wet=waterCrossing(gap[2]);
  sfx(wet?'splash':'hurt');
  puff(fallX,FLOOR+9,wet?'#a1ccd4':'#c5a38c',8);
  puff(bank,FLOOR-4,'#e5cdb3',5);

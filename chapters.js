@@ -6,34 +6,34 @@ const CHAPTER_STOPS = [
   ['toolbox',760,'bark','Ask Paul to check his toolbox','prop_toolbox','Paul','That’s my spare key. Try the cushion by the hall.'],
   ['hall',920,'bark','Check the hall cushion','set_cushion','Sandie','There’s something underneath it!'],
   ['garden',1853,'aerial','Jump the flowerpots to lose the vacuum','set_plant','Emma','It can’t follow you out there. I hope.'],
-  ['transit',2415,'bark','Bark to Paul to open the Transit','def_transit','Paul','Oh. You’re coming as well, are you?'],
+  ['transit',2415,'bark','Bark to Paul to open the Transit','def_transit','Paul','Side door’s open, Jake. Mind the step.'],
  ],
  [
   ['furniture',712,'route','Try the bookshelf or the floor route','def_katie_books','Adrian','Mind the books. Or at least mind the expensive ones.'],
   ['patio',1200,'bark','Follow the squeak to the patio','def_feather_new','Sandie','That’s his squeaky strawberry. I’d know that noise anywhere.'],
   ['windowsill',1590,'aerial','Look outside from the patio ledge','def_feather_new','Sandie','There he is. By the car.'],
-  ['driveway',2490,'bark','Check the feather at the end of the driveway','def_feather_new','Jake','Need to be faster.'],
+  ['driveway',2490,'touch','Follow the feather at the end of the driveway','def_feather_new','Jake','Need to be faster.'],
  ],
  [
   ['start',165,'bark','Bark to start Josh’s race','def_cone_new','Josh','On your bark, then.'],
   ['ramp',590,'aerial','Jump off the stunt ramp','def_tyre_stack_new','Jake','Didn’t count.'],
   ['boost',976,'dash','Use Zoomies on the boost lane','def_cone_new','Josh','Bloody hell!'],
-  ['tabletop',2210,'aerial','Clear the tabletop ramp','def_cone_new','Josh','Not bad for an old boy.'],
-  ['sprint',3210,'dash','Sprint through the finish approach','def_cone_new','Jake','Could’ve gone faster.'],
+  ['tabletop',2210,'aerial','Clear the tabletop ramp','def_cone_new','Josh','That’s it. Look where you’re landing.'],
+  ['sprint',3210,'dash','Sprint through the finish approach','def_cone_new','Jake','Still got another gear.'],
  ],
  [
   ['curtains',176,'barkTwice','Bark twice to get Brendan’s attention','def_headphones_new','Brendan','Oh, it’s you. Hang on. I haven’t opened that since Tuesday.'],
   ['bass',281,'bounce','Bounce on the speaker to record bass','def_speaker_single_new','Brendan','Leave that in, actually.'],
   ['bark',867,'bark','Bark into the recording mic','prop_microphone','Brendan','Yeah, that’s going in the track.'],
   ['squeak',1265,'bark','Record the toy squeak at the window','def_feather_new','Brendan','That squeak’s going in there as well.'],
-  ['playback',2054,'bounce','Bounce on the playback monitor','def_speaker_single_new','Brendan','Leave that in, actually.'],
-  ['curtainExit',2450,'bark','Call to Brendan at the exit curtains','def_feather_new','Brendan','Shut the curtains on your way out.'],
+  ['playback',2054,'bounce','Bounce on the playback monitor','def_speaker_single_new','Brendan','That’s your squeaker on the offbeat.'],
+  ['curtainExit',2450,'bark','Call to Brendan at the exit curtains','def_feather_new','Brendan','All right, I’ll get the door.'],
  ],
  [
   ['lift',603,'land','Ride the moving lift to the blue brick','def_brick_blue_new','Dave','That one IS attached. Probably.'],
   ['switch',781,'switch','Bark at the toy trolley and follow it to the red brick','def_brick_red_new','Dave','Good. That’s the latch open.'],
   ['loose',1016,'dash','Zoom into the loose yellow brick','def_brick_yellow_new','Dave','Right, we can build with that.'],
-  ['bridge',1722,'aerial','Cross the raised brick bridge','def_brick_blue_new','Dave','Or you can just go across it. That’s fine.'],
+  ['bridge',1722,'aerial','Cross the raised brick bridge','def_brick_blue_new','Dave','Even Jake-tested. That’s a first.'],
   ['camera',2360,'bark','Check Dave’s garden camera','def_binoculars','Dave','He’s over by the gym now!'],
  ],
  [
@@ -41,24 +41,24 @@ const CHAPTER_STOPS = [
   ['ball',397,'bounce','Bounce off the exercise ball','prop_exercise_ball','Dev','You’ve got more spring than I have.'],
   ['foam',1165,'dash','Zoom through the foam weights','def_foam_stack_new','Dev','Those are foam, mate. Go for it.'],
   ['cardio',1788,'cardio','Get onto the treadmill and jump the rolling foam','def_treadmill_new','Dev','Come on, let’s see your cardio.'],
-  ['packet',2290,'bark','See where the gull took Dev’s sweets','def_sweets','Jake','He’s got the squeaker AND the snacks.'],
+  ['packet',2290,'bark','Check on Dev’s sweets','def_sweets','Jake','I heard a squeak by the snacks.'],
  ],
  [
   ['rehearsal',526,'jump','Jump on the lit rehearsal mark','def_rhythm_pad','George','There you go! Now try it with the music.'],
-  ['rig',1380,'bark','Check the feather by the stage lights','def_feather_new','Katie','He’s better than I thought he’d be.'],
-  ['bow',2070,'jump','Take a bow in the spotlight','def_rhythm_pad','George','Cheers for that, then!'],
+  ['rig',1380,'touch','Follow the feather by the stage lights','def_feather_new','Katie','He’s better than I thought he’d be.'],
+  ['bow',2070,'jump','Take a bow in the spotlight','def_rhythm_pad','George','And that’s your bow. Lovely, mate.'],
  ],
  [
-  ['phone',208,'bark','Ask Mali about the squeak','def_feather_new','Mali','Don’t touch my stuff.'],
-  ['underbed',411,'floor','Walk under the bed to follow the trail',null,'Mali','They’re clean. Were clean.'],
+  ['phone',208,'bark','Ask Mali about the squeak','def_feather_new','Mali','Check under the bed, if you must.'],
+  ['underbed',411,'floor','Walk under the bed to follow the trail',null,'Mali','Were clean.'],
   ['laundry',749,'bark','Sniff the laundry for the feather','prop_laundry','Mali','Oh. I was looking for that.'],
-  ['door',1895,'bark','Give Mali one last look by the door','def_feather_new','Jake','Just checking.'],
+  ['door',1895,'approach','Head for the landing door','def_feather_new','Jake','Just checking.'],
  ],
  [
-  ['ralph',285,'bark','Greet Ralph at the log','def_football_new','Louisa','Oh, hello, Jake!'],
-  ['practice',725,'dash','Sprint with Ralph across the practice lane','def_cone_new','Jake','Bit busy, mate.'],
-  ['flag',2040,'bark','Bring Bob the flag from his roof','def_feather_new','Adam','We’ll have to get another game in before Australia.'],
-  ['goodbye',2650,'bark','Say goodbye to Ralph by the bench','def_football_new','Louisa','Come on, Ralph. Leave Jake to it.'],
+  ['ralph',285,'bark','Greet Ralph at the log','def_football_new','Louisa','Someone wants a word.'],
+  ['practice',725,'dash','Sprint with Ralph across the practice lane','def_cone_new','Jake','All right. One lap.'],
+  ['flag',2040,'bark','Find the flag from Bob’s roof','def_feather_new','Bob','That’s off my roof! I’ve got a few.'],
+  ['goodbye',2650,'approach','Meet Ralph and Louisa by the bench','def_football_new','Louisa','Come on, Ralph. Leave Jake to it.'],
  ],
  [
   ['remote',493,'bark','Check the box by the old television','set_roadcase','Bob','Nothing wrong with the remote, though.'],
@@ -83,7 +83,7 @@ const CHAPTER_ROUTES = [
  [3100,[]]
 ];
 
-const STOP_RANGES={cardio:72,switch:68,bounce:64,land:65,aerial:58,jump:55,route:67,floor:39,dash:61,bark:65,barkTwice:65};
+const STOP_RANGES={cardio:72,switch:68,bounce:64,land:65,aerial:58,jump:55,route:67,floor:39,dash:61,bark:65,barkTwice:65,touch:25,approach:39};
 const RECORDING_TYPES=['bass','bark','squeak'];
 const BRICK_TYPES=['lift','switch','loose'];
 
@@ -128,14 +128,6 @@ function finishStop(stop) {
   raceX=165;
   sfx('latch');
  }
- if(id==='camera') {
-  openDialogue([['Dave',words],['Katie','Go on, Jake!']],()=>{});
- } else {
-  speak(speaker,words);
- }
- if(id==='flag') {
-  openDialogue([['Adam',words],['Franklin','With Jake as well!'],['Louisa','Come on, Ralph. Leave Jake to it.']],()=>{});
- }
  if(id==='hall') notify('Keys found · Bark by Paul');
  if(id==='packet'){
   framePose='sit';poseTime=.55;sfx('squeak');
@@ -156,6 +148,9 @@ function finishStop(stop) {
  if(id==='ralph'&&ralph){ralph.x=p.x+20;ralph.y=p.y;world.ralphPlayUntil=levelTime+2;sfx('bark');}
  setCheckpoint(x-83);
  saveProgress();
+ if(id==='camera') {
+  openDialogue([['Dave',words],['Katie','Go on, Jake!']],()=>{});
+ }else speak(speaker,words);
  hud();
 }
 
@@ -218,10 +213,13 @@ function updateStops(dt){
  const onRaisedSurface=p.y<FLOOR-14;
  const launch=p.vy<-100&&levelTime-p.bounceAt<.45&&p.bounced===({0:'cushion',3:'speaker',5:'ball'}[idx]);
  const zoomContact=method==='dash'&&p.dash>0&&(!['loose','foam'].includes(id)||Math.abs(p.x-x)<24);
+ const featherContact=method==='touch'&&Math.abs(p.y-interactionSurface(x))<23;
+ const reachedActor=method==='approach'&&p.y>FLOOR-40;
  if(method==='bounce'&&launch || method==='land'&&p.ground&&onRaisedSurface ||
     method==='aerial'&&onRaisedSurface || method==='jump'&&p.vy<-140 ||
     method==='floor'&&p.ground&&p.y===FLOOR || method==='route' ||
-    zoomContact){
+    zoomContact||featherContact||reachedActor){
+  if(featherContact) sfx('feather');
   finishStop(stop);
  }
 }

@@ -266,13 +266,23 @@ function paintFixture(stop,active){
    if(active||thisEffect<1) person('Paul',x+32,FLOOR,1,thisEffect<1,p.x<at+32?-1:1);
    if(completed&&thisEffect<1) proportional('strawberry_keys',x+6,FLOOR-18-11*Math.sin(Math.PI*thisEffect),13);
    break;
-  case 'basket':
-   propAt('prop_laundry',x-17,FLOOR,43);
+  case 'basket':{
+   const reveal=world.reveal?.id===id?clamp((levelTime-world.reveal.at)/.38,0,1):1;
+   const rustle=Math.sin(reveal*Math.PI*4)*(1-reveal)*3;
+   propAt('prop_laundry',x-17+rustle,FLOOR,43);
    if(arg&&(active||thisEffect<1)) person(arg,x+36,FLOOR,1,thisEffect<1,p.x<at+36?-1:1);
    break;
+  }
   case 'flowers':propAt('set_plant',x-14,FLOOR,27);break;
   case 'window':propAt('def_feather_new',x+7,FLOOR-47,17);break;
-  case 'feather':propAt('def_feather_new',x,FLOOR-4,18);break;
+  case 'feather':{
+   if(completed) break;
+   const y=interactionSurface(at)-3;
+   shadow(x,y+2,13,.55);
+   propAt('def_feather_new',x,y,18);
+   if(Math.abs(at-p.x)<95&&Math.sin(t*3)>.7) text('✦',x+8,y-13,'#ffe7bd',7,'center');
+   break;
+  }
   case 'line':
    for(let dx=-22;dx<29;dx+=8) rect(x+dx,FLOOR+1,7,3,dx%16===2?'#eac494':'#5a464d');
    if(id==='start'&&!completed) proportional('def_cone_new',x-26,FLOOR,20);
@@ -318,7 +328,7 @@ function paintFixture(stop,active){
   case 'crate':propAt('def_crate_new',x,FLOOR,34);break;
   case 'scarf':proportional('strawberry_scarf',x-13*thisEffect*Number(completed),interactionSurface(at)+3,30);break;
  }
- if(active&&Math.abs(at-p.x)<100&&world.reveal?.id!==id&&!['land','bounce','floor','route','aerial'].includes(method)){
+ if(active&&Math.abs(at-p.x)<100&&world.reveal?.id!==id&&!['land','bounce','floor','route','aerial','touch','approach'].includes(method)){
   const mark=method==='jump'?'JUMP':method==='dash'?'ZOOMIES':method==='cardio'?'TREADMILL':id==='start'?'BARK TO START':'BARK';
   sceneSign(mark,x,FLOOR-(arg&&typeof arg==='number'?58:48));
  }
@@ -354,9 +364,9 @@ function drawGateFixture(){
  else if(idx===7&&!gate.done&&world.stops.has('laundry')){
   person('Mali',x+5,FLOOR,1,p.bark>0,p.x<gate.x+5?-1:1);
   proportional('def_feather_new',x-9,FLOOR-33,17);
- }else if(idx===9&&!gate.done&&world.stops.has('scarf')){
+ }else if(idx===9&&(!gate.done&&world.stops.has('scarf')||dialog?.lines===gate.speech&&dialog.i===0)){
   person('Bob',x+4,FLOOR,1,p.bark>0,p.x<gate.x+4?-1:1);
-  proportional('def_binoculars',x-9,FLOOR-36,24);
+  if(!gate.done) proportional('def_binoculars',x-9,FLOOR-36,24);
  }
  if(!gate.done&&gate.kind==='bark'&&!nextStop()&&Math.abs(gate.x-p.x)<110)
   sceneSign(idx===4?'BARK TO DAVE':idx===3?'PLAY MIX':'BARK',x,FLOOR-65);
