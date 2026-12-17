@@ -29,7 +29,7 @@ def build_web(destination, standalone):
                       'navigator.serviceWorker.register("./sw.js").catch(console.warn);}</script>')
     html = html.replace('</body>', offline_script + '</body>')
     manifest = {
-        'name': 'Jake the Dog: Operation Strawberry · Definitive Edition',
+        'name': 'Jake the Dog: Operation Strawberry · Family & Trophies Update',
         'short_name': 'Operation Strawberry',
         'id': './', 'start_url': './', 'scope': './', 'display': 'standalone',
         'background_color': '#302633', 'theme_color': '#302633',
@@ -39,7 +39,7 @@ def build_web(destination, standalone):
     (destination / 'manifest.webmanifest').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     version = hashlib.sha256(html.encode()).hexdigest()[:12]
     (destination / 'sw.js').write_text('''// Optional offline mode for authorized use on a device.
-const PREFIX = 'strawberry-definitive-', CACHE = PREFIX + "''' + version + '''", FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const PREFIX = 'strawberry-family-', CACHE = PREFIX + "''' + version + '''", FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;const u=new URL(e.request.url);if(!FILES.some(f=>new URL(f,self.registration.scope).pathname===u.pathname))return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||Response.error())));});

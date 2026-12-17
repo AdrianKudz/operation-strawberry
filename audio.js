@@ -91,6 +91,20 @@ const AUDIO=(()=>{
   voice(1350,at+.083,.079,.049*weight,'triangle',dest,740);
   hiss(at,.045,.020*weight,2480,dest);
  }
+ function trophy(tier,celebrate=false){
+  if(!ac||ac.state!=='running'||muted||fxVol===0) return;
+  const cue={bronze:[0,7,12],silver:[0,4,7,12],gold:[0,7,12,16,19],
+   platinum:celebrate?[0,7,12,7,4,7,12,16,12]:[0,7,12,7,4,12]}[tier];
+  if(!cue) return;
+  const interval=celebrate?.13:tier==='bronze'?.082:.095;
+  const at=ac.currentTime+.013;
+  cue.forEach((step,index)=>{
+   voice(freq(60+step),at+index*interval,.19,.048,'triangle',fxGain);
+   if(tier!=='bronze') voice(freq(72+step),at+.018+index*interval,.13,.018,'sine',fxGain);
+  });
+  if(tier==='gold'||tier==='platinum') voice(freq(48),at,.31,.026,'sine',fxGain);
+  if(tier==='platinum') toySqueak(at+cue.length*interval,fxGain,.7);
+ }
  const rhythmicTracks=new Set(['bike','studio','gym','stage','boss','park']);
  const remixTracks=new Set(['studio','stage','boss']);
  function tick(name,enabled=true){
@@ -184,5 +198,5 @@ const AUDIO=(()=>{
  else if(kind==='cash'){v(1100,.035,.07,'triangle');v(1550,.09,.06,'sine',null,.035)}else if(kind==='mechanical'){hiss(at,.08,.08,2200);v(500,.05,.045,'square',350,.04)}else if(kind==='engine'){v(67,.62,.045,'sawtooth',132);v(134,.47,.026,'triangle',264,.035);hiss(at+.08,.38,.035,520)}else if(kind==='remix'){[104,146,196,156].forEach((n,i)=>v(n,.15,.068,'triangle',n*.82,i*.105));dogBark(at+.1,fxGain,.55);toySqueak(at+.33,fxGain,.62)}else if(kind==='fanfare'){[392,523,659,784].forEach((n,i)=>v(n,.25,.075,'triangle',null,i*.1))}else if(kind==='jump'){v(260,.15,.12,'triangle',640);v(440,.08,.025,'sine',720,.05)}else if(kind==='bark'){dogBark(at,fxGain)}else if(kind==='treat'){v(784,.09,.095,'sine');v(1175,.14,.08,'triangle',null,.055)}else if(kind==='hurt'){v(290,.19,.09,'triangle',90);hiss(at,.13,.06,600)}else if(kind==='gate'){[523,659,784,1047].forEach((n,i)=>v(n,.25,.075,'triangle',null,i*.105))}else if(kind==='dash'){hiss(at,.25,.13,850);v(150,.23,.07,'triangle',680)}else if(kind==='break'){hiss(at,.18,.16,2500);v(180,.12,.09,'triangle',80)}else if(kind==='click'){v(400,.06,.025,'triangle',500)}else if(kind==='goal'){[392,523,659,784,1047].forEach((n,i)=>v(n,.25,.08,'triangle',null,i*.10));hiss(at+.45,.55,.07,1300)}else if(kind==='boss'){v(82,.5,.11,'sawtooth',45);hiss(at,.22,.08,700)}else if(kind==='squeak'){toySqueak(at,fxGain)}else if(kind==='bounce'){v(240,.20,.075,'sine',520)}else if(kind==='splash'){hiss(at,.20,.08,2000);v(280,.08,.035,'sine',120)}else if(kind==='crowd'){hiss(at,.75,.12,1450);hiss(at+.18,.5,.08,3000)}else if(kind==='land'){v(105,.06,.025,'sine',50)}else if(kind==='checkpoint'){v(523,.15,.05);v(784,.22,.05,'triangle',null,.10)}
  else if(kind==='title'){[261.63,392,523.25,659.25].forEach((hz,i)=>v(hz,.18+i*.016,.055,'triangle',null,i*.065));v(98,.35,.05,'sine',62);hiss(at,.09,.034,760)}
  }
- return {init,tick,effect,stopScore,quiet,resume,ready,cue,setLayers(n){layers=n},setMuted(v){muted=v;mix();if(v)quiet()},setVolume(v){volume=v;mix()},setMusic(v){musicVol=v;mix()},setFX(v){fxVol=v;mix()},note(h,d=.1,a=.05){if(ac)voice(h,ac.currentTime+.005,d,a,'triangle',fxGain)},status(){return ac?{state:ac.state,track,step,muted}:null}};
+ return {init,tick,effect,trophy,stopScore,quiet,resume,ready,cue,setLayers(n){layers=n},setMuted(v){muted=v;mix();if(v)quiet()},setVolume(v){volume=v;mix()},setMusic(v){musicVol=v;mix()},setFX(v){fxVol=v;mix()},note(h,d=.1,a=.05){if(ac)voice(h,ac.currentTime+.005,d,a,'triangle',fxGain)},status(){return ac?{state:ac.state,track,step,muted}:null}};
 })();

@@ -15,7 +15,7 @@ from build import CAST_MANIFEST, ROOT, RUNTIME_FILES, build, runtime_assets
 from build_web import WEB_FILES, build_web
 
 
-TITLE = 'Operation_Strawberry_V1.0_Definitive'
+TITLE = 'Operation_Strawberry_V1.1'
 HTML = f'{TITLE}.html'
 WEB = f'{TITLE}_Web.zip'
 SOURCE = f'{TITLE}_Source.zip'
@@ -32,7 +32,8 @@ SOURCE_DOCUMENTS = (
     'HANDOFF_STATUS.md', 'QA_MATRIX.md',
     'requirements-test.txt',
 )
-ART_AUTHORS = ('author_hd_cast.py', 'author_hd_props.py', 'redraw_dogs.py')
+ART_AUTHORS = ('author_hd_cast.py', 'author_hd_props.py', 'redraw_dogs.py',
+               'author_ian.py', 'author_trophy_badges.py')
 MEDIA = {
     '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
     '.webp': 'image/webp', '.gif': 'image/gif', '.mp4': 'video/mp4', '.webm': 'video/webm',
@@ -119,7 +120,7 @@ def build_gallery(output, manifest, *, compare=False):
             frames = ''.join(
                 f'<figure><figcaption>{label}</figcaption><div class="frame">'
                 f'{review_media(directory, entry[key], f"{title}, {label}")}</div></figure>'
-                for key, label in [('before', 'Version 1.0'), ('after', 'Definitive Edition')]
+                for key, label in [('before', '1.0 Definitive Edition'), ('after', '1.1 Family & Trophies')]
             )
         else:
             frames = f'<div class="frame">{review_media(directory, entry["image"], title)}</div>'
@@ -158,8 +159,8 @@ def build_gallery(output, manifest, *, compare=False):
     body = ''.join(sections)
     output.write_text(f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Operation Strawberry Definitive Edition · {page_title}</title><style>{stylesheet}</style></head>
-<body class="{layout}"><main><header><p>Jake the Dog: Operation Strawberry · Definitive Edition</p>
+<title>Operation Strawberry 1.1 · {page_title}</title><style>{stylesheet}</style></head>
+<body class="{layout}"><main><header><p>Jake the Dog: Operation Strawberry · Family &amp; Trophies Update</p>
 <h1>{page_title}</h1><button type="button" aria-pressed="false">Show images at original size</button></header>
 {body}</main>{controls}</body></html>''', encoding='utf-8')
 
@@ -169,8 +170,11 @@ def finish_packages(output, review, evidence, gallery, comparison):
     if review.resolve() != review_output.resolve():
         copyfile(review, review_output)
     build_gallery(output / GALLERY, gallery)
-    build_gallery(output / COMPARISON, comparison, compare=True)
-    names = (HTML, WEB, SOURCE, GUIDE, REVIEW, GALLERY, COMPARISON, *LAN_FILES)
+    if comparison:
+        build_gallery(output / COMPARISON, comparison, compare=True)
+    names = (HTML, WEB, SOURCE, GUIDE, REVIEW, GALLERY, *LAN_FILES)
+    if comparison:
+        names += (COMPARISON,)
     files = {name: output / name for name in names}
     if evidence:
         for path in sorted(evidence.iterdir()):
@@ -209,8 +213,8 @@ if __name__ == '__main__':
                         help='List of comparison entries, each with title, before, after and optional caption')
     args = parser.parse_args()
     if args.complete:
-        if not args.gallery or not args.comparison:
-            parser.error('--complete requires --gallery and --comparison')
+        if not args.gallery:
+            parser.error('--complete requires --gallery')
         finish_packages(args.output, args.complete, args.evidence, args.gallery, args.comparison)
     else:
         if args.evidence or args.gallery or args.comparison:

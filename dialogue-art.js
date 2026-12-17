@@ -11,7 +11,7 @@ const SCENE_MOODS = [
  {intro:[null,'unimpressed','unimpressed','surprised','surprised','gentle','unimpressed'],gate:['surprised',null]},
  {intro:['happy','smirk','happy','excited','smirk'],outro:['happy',null,'smirk']},
  {intro:['concerned',null,'unimpressed','calm','happy'],gate:['unimpressed','happy'],outro:['unimpressed']},
- {intro:['concerned','surprised','surprised','concerned','happy',null,'happy'],gate:['happy','laughing'],outro:['surprised','happy','happy']},
+ {},
  {intro:['confident',null,'confident','laughing','determined'],gate:['confident',null],outro:['surprised','determined']},
  {intro:['happy','laughing','focused','gentle','surprised','focused'],gate:['happy','laughing',null],outro:['happy']},
  {intro:['unimpressed','unimpressed','annoyed','frightened','smirk','frightened','unimpressed','happy','annoyed'],gate:['smirk','unimpressed','amused'],outro:['amused','frightened','smirk','frightened']},
@@ -19,9 +19,7 @@ const SCENE_MOODS = [
  {intro:[null,null,null,'confused','surprised',null,'amused','confused'],gate:['happy','surprised','surprised','amused'],outro:['gentle','happy','laughing',null,'gentle']},
 ];
 
-const PORTRAIT_MOODS = new WeakMap([
- [FINALE,['happy','amused','surprised','happy','happy','happy',null,'excited','amused','unimpressed','unimpressed','unimpressed','gentle','happy','concerned','laughing']],
-]);
+const PORTRAIT_MOODS = new WeakMap();
 LEVELS.forEach((level,i)=>{
  const direction=SCENE_MOODS[i];
  for(const [lines,moods] of [[level.intro,direction.intro],[level.gates[0].speech,direction.gate],[level.outro,direction.outro]])

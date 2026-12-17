@@ -325,6 +325,7 @@ class MilestoneOne(unittest.TestCase):
             const bark=(x,count=1)=>{h.place(x);for(let i=0;i<count;i++) h.action('bark');};
             const get=(chapter)=>{
                 go(chapter);
+                if(chapter===2) bark(165);
                 const [x,height]=h.level().secret;
                 h.prepareGate();h.place(x,226-height);
                 if(chapter===2){h.action('dash');h.step();}else h.action('bark');
@@ -348,9 +349,9 @@ class MilestoneOne(unittest.TestCase):
             h.place(1510);h.action('dash');
             world.rivalFinished=true;
             exit();
-            const lostRace=h.snapshot().achievements.includes('Race winner');
-            go(2);h.prepareGate();h.place(1510);h.action('dash');exit();
-            const wonRace=h.snapshot().achievements.includes('Race winner');
+            const lostRace=h.snapshot().trophies.includes('born-to-be-wild');
+            go(2);bark(165);h.prepareGate();h.place(1510);h.action('dash');exit();
+            const wonRace=h.snapshot().trophies.includes('born-to-be-wild');
             go(3);
             bark(1450);
             const gated=h.snapshot().gate;

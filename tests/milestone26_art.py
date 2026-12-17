@@ -11,8 +11,9 @@ class DefinitiveArtwork(baseline.MilestoneOne):
         self.settle_art(page)
         assets = json.loads((baseline.ROOT/'assets/definitive/sources.json').read_text())
         result = page.evaluate("""keys=>{
-            const native=Object.values(APPROVED_CAST).flatMap(actor=>
-                ['calm','concerned','laughing','surprised'].map(mood=>actor.expressions[mood]));
+            const native=Object.entries(APPROVED_CAST).flatMap(([name,actor])=>name==='ian'
+                ? Object.values(actor.expressions)
+                : ['calm','concerned','laughing','surprised'].map(mood=>actor.expressions[mood]));
             return {
               integrated:keys.filter(key=>imgs[key]?.naturalWidth).length,
               portraits:native.length,
@@ -24,7 +25,7 @@ class DefinitiveArtwork(baseline.MilestoneOne):
               hook:typeof window.__test
             };
         }""",list(assets))
-        self.assertEqual(result,{'integrated':len(assets),'portraits':80,'minPortraitWidth':209,
+        self.assertEqual(result,{'integrated':len(assets),'portraits':86,'minPortraitWidth':209,
                                  'allPoses':True,'availableScenes':True,'uncachedLegacyImages':False,
                                  'hook':'undefined'})
 

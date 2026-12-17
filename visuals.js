@@ -13,7 +13,7 @@ const SURFACES={
 const STACKABLE=new Set(['box','crate','junk','stagebox','controller']);
 const CARRIAGE_TRAVEL=25;
 const CAST_X=[
- [84,124,166,54],[91,134],[128],[115],[90,150],[124],[96,171],[106,158],
+ [84,124,166,54],[91,134],[128],[115],[103,184],[124],[96,171],[106,158],
  [94,149,0,1536,1590,1800],[95,2920,0]
 ];
 const FLOOR_GUIDE=[
@@ -120,7 +120,8 @@ function platformSupports(q,cx,bottom,width){
  supportFoot(right,bottom-2,supportBase(right),metal);
 }
 function platform(q){
- const x=q.x-renderCam, cx=x+q.artOffset, y=topOf(q,q.x+q.w/2);
+ const x=q.x-renderCam, cx=x+q.artOffset;
+ const y=topOf(q,q.x+q.w/2)+(q.behavior==='bridge'&&idx===4?brickAssemblyDrop(q):0);
  if(q.slope){ramp(q,x);return;}
  if(q.behavior==='bridge'&&!gate.done) return;
  if(!q.key) return;
@@ -215,7 +216,7 @@ function stageClutter(o){
  shadow(x,FLOOR,width*.85);
  proportional(key,x,FLOOR,width);
 }
-function person(name,x,y,s=1,speaking=false,face=1,movementTime=null) {
+function person(name,x,y,s=1,speaking=false,face=1,movementTime=null,stagedPose=null) {
  if(x<-66||x>W+66) return;
  const actor=APPROVED_CAST[name.toLowerCase()];
  if(!actor) return;
@@ -223,10 +224,12 @@ function person(name,x,y,s=1,speaking=false,face=1,movementTime=null) {
  const moving=movementTime!==null&&actor.movement?.length;
  const studioHeadphones=name==='Brendan'&&idx===3;
  const binoculars=name==='Bob'&&idx===9&&dialog?.lines===gate.speech;
- const pose=moving ? actor.movement[Math.floor(movementTime*10)%actor.movement.length]
+ const breathing=name==='Ian'&&!speaking&&t%2.8>1.66&&t%2.8<2.36;
+ const pose=stagedPose??(moving ? actor.movement[Math.floor(movementTime*10)%actor.movement.length]
    : name==='Franklin'&&ball?.v>60 ? actor.poses.kick
    : studioHeadphones ? 'brendan_headphones'
-   : binoculars ? sceneTime<.18?'bob_binoculars_chest':'bob_binoculars_eyes' : base;
+   : binoculars ? sceneTime<.18?'bob_binoculars_chest':'bob_binoculars_eyes'
+   : breathing ? 'ian_breathe' : base);
  const hd='hd_'+pose;
  const blink=(t+actor.height*.37+x*.007)%5.15>5.01;
  const mouth=speaking&&(t*3.8+actor.height*.23)%1<.52;
@@ -241,7 +244,6 @@ function person(name,x,y,s=1,speaking=false,face=1,movementTime=null) {
  else paintArt(key,x-64*scale,y-actor.ground*scale,128*scale,128*scale,face<0);
  const hand=x+face*9, waist=y-actor.height*scale*.42;
  if(name==='Paul'&&openingBeat()===3&&!cel) proportional('def_tape_measure',hand+4,waist+4,13);
- if(name==='Dave'&&idx===4&&dialog) proportional('def_brick_red_new',hand,waist+2,13);
  if(name==='George'&&idx===6&&dialog&&!cel) proportional('prop_microphone',hand+3,waist+6,12);
 }
 function strawberry(x,y,s=1){
@@ -440,6 +442,61 @@ function motorcycle() {
   }
  }
 }
+function workshopSpot(name){
+ const ian=name==='Ian';
+ if(renderX>2050) return ian?2423:2330;
+ if(renderX>1290) return ian?dialog?.lines===gate.speech?1551:1518+33*clamp((renderX-1290)/75,0,1):1462;
+ if(renderX>708) return ian?1101:1035;
+ return ian?WORKSHOP_START.ian:WORKSHOP_START.dave;
+}
+
+function workshopPose(name){
+ const line=dialog?.lines[dialog.i];
+ if(world.brickBridgeReady===false&&dialog){
+  if(name==='Dave') return dialog.elapsed<.44?'dave_brick_ready':'dave_brick_place';
+  if(dialog.i===3) return 'ian_proud';
+  if(dialog.i===1) return sceneTime%.48<.25?'ian_laugh':'ian_laugh_back';
+  if(dialog.elapsed<.30) return 'ian_brick';
+  return dialog.elapsed<.6?'ian_place_reach':'ian_place_press';
+ }
+ if(name==='Dave') return renderX<232||renderX>708&&renderX<1190?'dave_brick_ready':null;
+ if(line?.[0]==='Ian'){
+  if(line[2]==='puzzled') return 'ian_book';
+  if(line[2]==='laughing') return sceneTime%.48<.25?'ian_laugh':'ian_laugh_back';
+  if(line[2]==='surprised') return 'ian_surprise';
+  if(dialog.lines===world.cameraScene) return 'ian_point';
+  if(line[2]==='cheeky') return 'ian_gesture';
+  return 'ian_talk';
+ }
+ if(renderX<284){
+  if(dialog?.lines===world.intro&&dialog.i<3) return 'ian_book';
+  return t%7<1.1?'ian_controller':t%7<1.55?'ian_controller_down':p.bark>0?'ian_look':null;
+ }
+ if(world.stopEffect?.id==='loose'&&t-world.stopEffect.at<1.7) return 'ian_brick';
+ return null;
+}
+
+function brickAssemblyDrop(platform){
+ if(world.brickBridgeReady!==false||dialog?.lines!==gate.speech) return 0;
+ const delay=.13+clamp((platform.baseX-1585)/480,0,.72);
+ return 25*(1-clamp((dialog.elapsed-delay)/.42,0,1))**2;
+}
+
+function workshopProps(){
+ for(const [position,key,width] of [[144,'def_coffee_table',59],[144,'workshop_model',30],
+  [1064,'def_coffee_table',50],[1064,'workshop_pieces',29],[1510,'workshop_plans',22]]){
+  const x=position-renderCam;
+  if(x<-45||x>W+45) continue;
+  const base=key==='def_coffee_table'?FLOOR:key==='workshop_plans'?FLOOR-1:FLOOR-26;
+  if(key==='def_coffee_table') shadow(x,FLOOR,width,.69);
+  proportional(key,x,base,width);
+ }
+ if(!dialog&&introSeen&&p.x<278){
+  const x=WORKSHOP_START.ian-renderCam;
+  if(x>48&&x<W-48) text('BARK FOR A DAD JOKE',x,FLOOR-80,'#fff3cb',7,'center');
+ }
+}
+
 function castAndScenes() {
  const speaker=dialog?.lines[dialog.i][0];
  const speakingActor=world.npcs.find(actor=>actor.name===speaker);
@@ -447,6 +504,7 @@ function castAndScenes() {
  const stop=nextStop();
  const [fixture,assistant]=STOP_FIXTURES[stop?.[0]]??[];
  const fixtureInView=stop&&stop[1]-renderCam>=-90&&stop[1]-renderCam<=W+90;
+ if(idx===4) workshopProps();
  for(const actor of world.npcs){
   if(opening<0&&fixtureInView&&(actor.name===fixture||actor.name===assistant||fixture==='toolbox'&&actor.name==='Paul')) continue;
   if(idx===9&&boss.toyTaken&&actor.name==='Sandie') continue;
@@ -455,6 +513,16 @@ function castAndScenes() {
   const listener=actor===speakingActor?renderX:speakingActor?.x??renderX;
   let x=actor.x+(actor.offset??0)-renderCam;
   let movement=actor.moving?levelTime:null;
+  let stagedPose=null,faceTarget=listener;
+  if(idx===4){
+   x=workshopSpot(actor.name)-renderCam;
+   stagedPose=workshopPose(actor.name);
+   if(actor.name==='Ian'&&!dialog&&renderX>1290&&renderX<1365&&p.vx>10) movement=(renderX-1290)/34;
+   if(stagedPose?.startsWith('dave_')||stagedPose?.startsWith('ian_place')||stagedPose==='ian_brick'||
+      dialog?.lines===gate.speech||dialog?.lines===world.intro&&dialog.i<3){
+    faceTarget=workshopSpot(actor.name==='Ian'?'Dave':'Ian');
+   }else faceTarget=movement!==null?x+renderCam+1:speaker&&speaker!==actor.name&&speakingActor?workshopSpot(speaker):renderX;
+  }
   if(opening>=0&&actor.name==='Grandma') x=275;
   if((opening===5||opening===6)&&actor.name==='Emma') x=131;
   if(opening===6&&actor.name==='Sandie') x=61;
@@ -466,7 +534,7 @@ function castAndScenes() {
    x=15+46*clamp(sceneTime*2.3,0,1);
    if(sceneTime*2.3<1) movement=sceneTime;
   }
-  person(actor.name,x,FLOOR,1,actor.name===speaker,actor.moving?Math.sign(actor.offset):listener<x+renderCam?-1:1,movement);
+  person(actor.name,x,FLOOR,1,actor.name===speaker,actor.moving?Math.sign(actor.offset):faceTarget<x+renderCam?-1:1,movement,stagedPose);
  }
  if(idx===0){
   if(opening>=0&&opening<5){
@@ -527,10 +595,7 @@ function castAndScenes() {
   ctx.beginPath();ctx.moveTo(135,25);ctx.lineTo(renderX-renderCam-58,FLOOR);
   ctx.lineTo(renderX-renderCam+63,FLOOR);ctx.closePath();ctx.fill();
  }
- if(idx===4&&dialog?.lines===world.intro&&dialog.i<2){
-  const y=FLOOR-Math.max(0,50-sceneTime*sceneTime*115);
-  proportional('def_brick_red_new',177,y,17);
- }
+ if(idx===8&&!dialog&&canGreetRalph()) text('BARK TO GREET RALPH',PAW_GREETING_X-renderCam,FLOOR-62,'#fff3cb',7,'center');
  if(idx===9&&renderX>COAST_START) proportional('def_barrel',2144-renderCam,FLOOR,27);
 }
 
@@ -601,11 +666,11 @@ function drawOpeningExterior(beat) {
 
 // Two staggered rows keep the full cast readable in the same shot on phones.
 const BEACH_REUNION=[
- ['Grandma',31,183,.81],['Paul',77,185,.82],['Brendan',123,184,.79],
- ['Dev',169,184,.85],['George',215,183,.80],['Dave',261,183,.79],
- ['Emma',307,184,.82],['Josh',353,185,.82],['Adrian',399,183,.82],
- ['Mum',447,187,.82],['Bob',40,221,.94],['Katie',91,222,.93],
- ['Adam',133,222,.96],['Franklin',172,224,.98],['Sandie',307,223,1.02],
+ ['Grandma',29,183,.81],['Paul',70,185,.82],['Brendan',112,184,.79],
+ ['Dev',154,184,.85],['George',198,183,.80],['Ian',240,185,.84],['Dave',282,183,.79],
+ ['Emma',323,184,.82],['Josh',364,185,.82],['Adrian',407,183,.82],
+ ['Mum',449,187,.82],['Bob',36,221,.94],['Adam',84,222,.96],
+ ['Franklin',129,224,.98],['Katie',176,222,.93],['Sandie',307,223,1.02],
  ['Amaya',341,226,.94],['Louisa',384,222,.99],['Mali',435,222,1]
 ];
 function reunionSurf(time) {
@@ -631,27 +696,28 @@ function drawFinaleScene() {
  const ground=223;
  const speaker=dialog.lines[beat][0];
  rect(0,0,W,H,'#382632');
- if(beat<10){
+ if(beat<BEACH_DIALOGUE.length){
   scenePlate('coast',215,.30,ground);
   reunionSurf(dialog.elapsed);
   const speakerX=BEACH_REUNION.find(([name])=>name===speaker)?.[1]??219;
   for(const [name,x,y,scale] of BEACH_REUNION){
    const attention=name!==speaker&&Math.abs(x-speakerX)<94?speakerX:240;
-   person(name,x,y,scale,name===speaker,x<attention?1:-1);
+   const pose=name==='Ian'?(name===speaker&&dialog.lines[beat][2]==='proud'?'ian_proud':name===speaker?'ian_gesture':'ian_reunion'):null;
+   person(name,x,y,scale,name===speaker,x<attention?1:-1,null,pose);
   }
   shadow(219,ground,29,.8);
-  const jakeBarks=beat===9&&sceneTime<.32;
+  const jakeBarks=beat===BEACH_DIALOGUE.length-1&&sceneTime<.32;
   if(jakeBarks) strawberry(236,ground-9,.7);
   dog(219,ground,jakeBarks?'bark':Math.floor(dialog.elapsed*5)%2?'jake_toy_wag':'toy');
-  const ralphPose=beat===7&&sceneTime<.55?APPROVED_CAST.ralph.poses.bark:
-   beat===6&&sceneTime<.65&&imgs.def_ralph_sniff?.naturalWidth?'def_ralph_sniff':APPROVED_CAST.ralph.poses.idle;
+  const ralphPose=speaker==='Franklin'&&sceneTime<.55?APPROVED_CAST.ralph.poses.bark:
+   speaker==='Jake'&&sceneTime<.65&&imgs.def_ralph_sniff?.naturalWidth?'def_ralph_sniff':APPROVED_CAST.ralph.poses.idle;
   drawRalph(263,ground,ralphPose,-1);
  } else {
   scenePlate('house44',210,.49,ground);
   person('Grandma',205,ground,1.04,speaker==='Grandma',-1);
   person('Adrian',312,ground,1.04,speaker==='Adrian',-1);
   person('Sandie',367,ground,1.04,speaker==='Sandie',-1);
-  if(beat>=14){
+  if(beat>=BEACH_DIALOGUE.length+INVOICE_DIALOGUE.length){
    ironingStation(184,ground,sceneTime);
    foldedIroning(243,ground);
    dog(243,ground-6,'sleep');
@@ -961,7 +1027,7 @@ function draw() {
   dog(161,210,'idle1');
   return;
  }
- if(idx===4&&dialog&&dialog.lines!==world.intro&&dialog.lines!==gate.speech&&dialog.lines!==world.outro&&world.stops.has('camera')){
+ if(idx===4&&dialog&&dialog.lines===world.cameraScene&&dialog.i===0){
   rect(0,0,W,H,'#382632');
   scenePlate('house44_garden',383,.62,201);
   const x=253+dialog.elapsed*82;

@@ -21,7 +21,7 @@ class QuietServer(SimpleHTTPRequestHandler):
         pass
 
 
-def play(page, planner, path, all_secrets):
+def play(page, planner, path, all_secrets, trophy_style=None):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('console', lambda message: errors.append(message.text) if message.type == 'error' else None)
@@ -32,9 +32,13 @@ def play(page, planner, path, all_secrets):
             if (event.isTrusted) window.trustedKeys++;
         }, true);
     }""")
-    page.locator('#mute').click()
+    if page.locator('#mute').text_content() == 'Sound on':
+        page.locator('#mute').click()
     page.locator('#start').click()
-    page.evaluate(planner, {'trustedInput': True, 'readDialogue': True, 'allSecrets': all_secrets})
+    if page.locator('#confirmNewGame').is_visible():
+        page.locator('#confirmNewGame').click()
+    page.evaluate(planner, {'trustedInput': True, 'readDialogue': True, 'allSecrets': all_secrets,
+                            'trophyStyle': trophy_style})
     counts = Counter()
     direction = ''
     for _ in range(10000):
@@ -75,6 +79,8 @@ def main():
     parser.add_argument('test_html', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--all-secrets', action='store_true')
+    parser.add_argument('--trophy-playstyles', action='store_true',
+                        help='Play both a damage and a careful adventure using the same collection.')
     parser.add_argument('--route', type=Path, default=ROOT / 'tests' / 'route.js')
     args = parser.parse_args()
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -88,7 +94,15 @@ def main():
             browser = runner.chromium.launch(executable_path=(os.environ.get('STRAWBERRY_BROWSER_PATH') or shutil.which('chromium')))
             page = browser.new_page(viewport={'width': 1366, 'height': 768})
             page.add_init_script('window.requestAnimationFrame = () => 0')
-            result = play(page, args.route.read_text(), url, args.all_secrets)
+            planner=args.route.read_text()
+            if args.trophy_playstyles:
+                damage=play(page,planner,url,True,'damage')
+                careful=play(page,planner,url,False,'careful') if damage['passed'] else None
+                result={'passed':bool(careful and careful['passed'] and len(careful['trophies'])==25),
+                        'errors':damage['errors']+(careful['errors'] if careful else []),
+                        'damage':damage,'careful':careful}
+            else:
+                result = play(page, planner, url, args.all_secrets)
             if result['passed']:
                 assert page.locator('#end').is_visible()
                 page.evaluate('__test.draw()')
@@ -97,6 +111,16 @@ def main():
                 assert page.locator('#creditName').text_content() == 'Jake'
                 page.locator('#skipCredits').click()
                 assert page.locator('#end').is_visible()
+                if args.trophy_playstyles:
+                    page.locator('#endTrophies').click()
+                    assert page.locator('#trophySummary').text_content() == '25 / 25 earned · 100%'
+                    page.screenshot(path=args.output.with_name('earned-trophy-cabinet.png'))
+                    page.locator('#trophyCabinet [data-platinum]').click()
+                    assert page.locator('#platinumTitle').is_visible()
+                    page.screenshot(path=args.output.with_name('earned-platinum-celebration.png'))
+                    page.locator('#platinumClose').click()
+                    assert page.locator('#trophyCabinet').is_visible()
+                    result['platinumCelebrationFromResults']=True
             result['chromium'] = browser.version
             browser.close()
         args.output.write_text(json.dumps(result, indent=2) + '\n')

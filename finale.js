@@ -11,6 +11,7 @@ const BOSS_ASSIST_TIMES=[null,[1.5,2.8,4.5],[1.35,4.25,4.5],[1.25,2.24,4.2]];
 
 function takeHit(from, message) {
  if(p.inv>0||state!=='play'||dialog) return false;
+ markBossDamage();
  p.health--;
  if(!p.health){
   resetPlayer();
@@ -30,6 +31,13 @@ function takeHit(from, message) {
  notify(message);
  hud();
  return false;
+}
+
+function markBossDamage(){
+ if(boss?.introduced&&!boss.dead&&boss.cleanAttempt&&p.x>=boss.x-222){
+  boss.cleanAttempt=false;
+  saveProgress();
+ }
 }
 
 function bossDurations() {
@@ -95,6 +103,8 @@ function updateEncounter(dt) {
  if(p.x<boss.x-222) return false;
  if(!boss.introduced){
   boss.introduced=true;
+  boss.cleanAttempt=true;
+  recordKingReveal();
   dialogueBubble=null;
   toastTimer=0;
   $('toast').classList.remove('show');
@@ -158,7 +168,8 @@ function barkAtKing() {
   boss.defeatedAt=levelTime;
   boss.toyOrigin=king.x;
   boss.toyTaken=false;
-  award('Public Enemy Number One');
+  earnTrophy('get-off-my-strawberry');
+  if(boss.cleanAttempt) earnTrophy('flawless-fur');
   notify('Catch the strawberry!');
  } else {
   boss.struckAt=levelTime;

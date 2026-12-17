@@ -136,7 +136,7 @@ class Milestone26(baseline.MilestoneOne):
             }""",chapter)
             self.assertFalse(any(name.startswith('def_scout_') for name in names), chapter)
         result = page.evaluate("""()=>{
-            __test.load(4);__test.skip();__test.place(120);
+            __test.load(6);__test.skip();__test.place(120);
             t=0;painted.length=0;__test.draw();
             const idle=painted.find(({key})=>key==='katie_reading');
             const standing=painted.find(({key})=>key==='jake_stand');
