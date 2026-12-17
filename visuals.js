@@ -1049,9 +1049,11 @@ function draw() {
  if(dialogueBubble&&dialogueBubble.until>t&&!dialog){
   const words=dialogueBubble.name+': '+dialogueBubble.line;
   const width=Math.min(468,Math.max(135,words.length*5));
-  rect((W-width)/2,67,width,17,'#432e3de8');
-  rect((W-width)/2,67,width,1,'#d8a774');
-  text(words,W/2,78,'#fff1d2',8,'center');
+  // Keep the warning clear of the King's airborne silhouette and health bar.
+  const bannerY=boss?.introduced&&!boss.toyTaken?245:67;
+  rect((W-width)/2,bannerY,width,17,'#432e3de8');
+  rect((W-width)/2,bannerY,width,1,'#d8a774');
+  text(words,W/2,bannerY+11,'#fff1d2',8,'center');
  }
  rect(0,0,W,2,'#432c3e');
  rect(0,0,W*clamp(p.x/world.length,0,1),2,'#eab968');
