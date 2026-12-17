@@ -118,14 +118,14 @@ class MilestoneFour(baseline.MilestoneOne):
             const first=actorActionCel(name,key,0);
             const frames=new Set(recipe.ticks.map((_,i)=>actorActionCel(name,key,(i+.01)/9).toDataURL()));
             const last=actorActionCel(name,key,.37);
-            const crop=(source)=>{const {g}=makePaper(128,128);g.drawImage(source,0,0);
-                return String(g.getImageData(30,93,67,28).data)};
+            const crop=(source)=>{const {g}=makePaper(256,256);g.drawImage(source,0,0);
+                return String(g.getImageData(60,186,134,56).data)};
             return {name,width:first.width,height:first.height,frames:frames.size,stableFeet:crop(first)===crop(last)};
         })""")
         self.assertEqual({actor['name'] for actor in actions},
                          {'Emma','Grandma','Katie','Sandie','Adrian','George','Dev','Paul'})
         for actor in actions:
-            self.assertEqual((actor['width'],actor['height']),(128,128))
+            self.assertEqual((actor['width'],actor['height']),(256,256))
             self.assertGreaterEqual(actor['frames'],4,actor)
             self.assertTrue(actor['stableFeet'],actor)
         for chapter,(x,name) in enumerate([(1960,'garden'),(558,'lounge'),(2489,'stunt'),
