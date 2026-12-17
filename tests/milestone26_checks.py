@@ -137,19 +137,24 @@ class Milestone26(baseline.MilestoneOne):
             self.assertFalse(any(name.startswith('def_scout_') for name in names), chapter)
         result = page.evaluate("""()=>{
             __test.load(4);__test.skip();__test.place(120);
-            painted.length=0;__test.draw();
+            t=0;painted.length=0;__test.draw();
             const idle=painted.find(({key})=>key==='katie_reading');
-            const dog=painted.find(({key})=>key.startsWith('idle'));
+            const standing=painted.find(({key})=>key==='jake_stand');
+            __test.place(145,FLOOR,45);
+            painted.length=0;__test.draw();
+            const walk=painted.find(({key})=>/^jake_step[0-3]$/.test(key));
             __test.place(180,FLOOR,150);
             painted.length=0;__test.draw();
             const turned=painted.find(({key})=>key==='katie_reading');
-            const run=painted.find(({key})=>key.startsWith('run'));
-            return {idle,turned,dog,run,books:actionFrames.size>0};
+            const run=painted.find(({key})=>/^run[0-3]$/.test(key));
+            const newCels=[standing,walk].filter(Boolean).map(({key})=>[imgs[key].naturalWidth,imgs[key].naturalHeight]);
+            return {idle,turned,standing,walk,run,newCels,books:actionFrames.size>0};
         }""")
         self.assertEqual(result['idle']['key'], result['turned']['key'])
         self.assertEqual(result['idle']['args'][2:4], result['turned']['args'][2:4])
         self.assertNotEqual(result['idle']['args'][-1], result['turned']['args'][-1])
-        self.assertTrue(result['dog'] and result['run'] and result['books'])
+        self.assertTrue(result['standing'] and result['walk'] and result['run'] and result['books'])
+        self.assertEqual(result['newCels'], [[42, 30], [42, 30]])
 
 
 def load_tests(loader, tests, pattern):

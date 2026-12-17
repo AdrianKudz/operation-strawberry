@@ -47,12 +47,22 @@ class Grounding(baseline.MilestoneOne):
         self.start(page)
         result = page.evaluate("""()=>{
             __test.prepareExit();gate.done=true;
+            world.stops.delete('garden');
             const [left,right]=world.gaps[0];
             const vacuum=world.hazards.find(h=>h.kind==='vacuum');
             vacuum.x=left-14;
             __test.place(right+65);
-            __test.step(18);
+            updateHazard(vacuum,STEP);
+            const warnedBeforeMoving=vacuum.x===left-14&&vacuum.alertAt===levelTime;
+            for(let i=0;i<45;i++){
+                levelTime+=STEP;
+                updateHazard(vacuum,STEP);
+            }
             const heldAtBank=vacuum.x===left-11;
+            world.stops.add('garden');
+            __test.place(left-80);
+            updateHazard(vacuum,STEP);
+            const stayedAtGarden=vacuum.x===left-11;
             __test.load(8,null,{skipIntro:true});__test.prepareExit();gate.done=true;
             const [parkLeft,parkRight]=world.gaps[0];
             __test.place(parkRight+90);ralph.x=parkLeft-10;
@@ -61,9 +71,11 @@ class Grounding(baseline.MilestoneOne):
                 __test.step();
                 if(gapAt(ralph.x)) samples.push(ralph.y);
             }
-            return {heldAtBank,samples,landed:ralph.x>parkRight,floor:ralph.y};
+            return {warnedBeforeMoving,heldAtBank,stayedAtGarden,samples,landed:ralph.x>parkRight,floor:ralph.y};
         }""")
+        self.assertTrue(result['warnedBeforeMoving'])
         self.assertTrue(result['heldAtBank'])
+        self.assertTrue(result['stayedAtGarden'])
         self.assertTrue(result['landed'])
         self.assertGreater(len(result['samples']), 2)
         self.assertLess(max(result['samples']), 226)

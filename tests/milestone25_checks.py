@@ -41,7 +41,10 @@ class Milestone25(baseline.MilestoneOne):
         page.reload()
         self.assertTrue(self.snap(page)['options']['screenShake'])
         self.assertEqual(self.snap(page)['options']['music'],31)
-        page.click('#start');page.click('#skip')
+        page.click('#start')
+        self.assertTrue(page.locator('#confirmNewGame').is_visible())
+        page.click('#confirmNewGame')
+        page.click('#skip')
         page.evaluate("""()=>{
           __test.load(9);__test.skip();
           __test.prepareGate();__test.place(1380);__test.action('bark');__test.skip();
