@@ -6,7 +6,7 @@ const CROSSINGS=[
  {gaps:[],ledges:[[610,22,51,'footstool','oneway']]},
  {gaps:[[2520,2600,'drain']],ledges:[[2559,19,52,'tyre','oneway']]},
  {gaps:[[2110,2265,'cables']],ledges:[[2140,24,58,'stagebox','oneway'],[2226,29,55,'speaker','oneway']]},
- {gaps:[[1585,1872,'workbench']],ledges:[[1728,22,26,'brick','bridge']]},
+ {gaps:[[1585,1872,'workbench']],ledges:[[1680,24,97,'brick','bridge']]},
  {gaps:[[1955,2049,'drain']],ledges:[[2013,19,56,'weight','oneway']]},
  {gaps:[[1620,1764,'stage']],ledges:[[1674,22,48,'stagebox','oneway']]},
  {gaps:[[1908,1994,'laundry']],ledges:[[1943,20,48,'laundry','oneway']]},
@@ -139,6 +139,14 @@ function drawCrossings(){
   const wet=type==='water', [wall,edge,base,deep]=CUT_MATERIAL[type];
   rect(x,FLOOR,width,H-FLOOR,deep);
   const fillAt=FLOOR+(wet?11:16);
+  if(wet){
+   // Water visible behind its cross-section forms a natural oval shoreline.
+   ctx.fillStyle='#668e855c';
+   ctx.beginPath();ctx.ellipse(x+width/2,FLOOR-2,width*.51,11,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#557e79';
+   ctx.beginPath();ctx.ellipse(x+width/2,FLOOR-1,width*.47,7,0,0,Math.PI*2);ctx.fill();
+   for(let i=0;i<5;i++) rect(x+12+i*(width-23)/5,FLOOR-4+i%2,7,1,'#c1c8a97c');
+  }
   rect(x,fillAt,width,H-fillAt,base);
   for(let d=0;d<20;d+=3){
    const p=d%5, size=wet?7+p:Math.max(3,6-Math.floor(d/5));

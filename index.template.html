@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2b2030">
-<meta name="application-version" content="1.1">
-<meta name="application-edition" content="Family &amp; Trophies Update">
+<meta name="application-version" content="1.2">
+<meta name="application-edition" content="Artwork &amp; Gameplay Reconstruction">
 <link rel="icon" type="image/png" href="/*__ICON__*/">
-<title>Jake the Dog: Operation Strawberry | Version 1.1 — Family &amp; Trophies Update</title>
+<title>Jake the Dog: Operation Strawberry | Version 1.2 — Artwork &amp; Gameplay Reconstruction</title>
 <style>
 :root{color-scheme:dark;--plum:#302633;--panel:#453243;--gold:#e9bd7c;--cream:#fff0d8;--dock:64px;--dialogue-height:clamp(104px,17dvh,144px);--stage-max:1728px}
 *,*::before,*::after{box-sizing:border-box}
@@ -217,10 +217,11 @@ canvas:focus-visible{outline-offset:-3px}
 @media (orientation:portrait) and (any-pointer:coarse), (orientation:portrait) and (hover:none){
  body:has(.stage[data-play-dock]){
   align-items:end;
-  padding-bottom:max(clamp(8px,4dvh,38px),env(safe-area-inset-bottom));
+  padding-bottom:max(clamp(8px,7dvh,62px),env(safe-area-inset-bottom));
   padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right));
  }
- .stage[data-play-dock]{width:min(100%,600px,calc((100dvh - var(--reserved-lane) - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9))}
+ .stage[data-play-dock]{width:min(100%,600px,calc((92dvh - var(--reserved-lane) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*3/2))}
+ .stage[data-play-dock] canvas{aspect-ratio:3/2;object-fit:cover;object-position:44% center}
  .controls:not([hidden]){padding:4px 7px}
  .controlgroup button{min-height:55px}
 }
@@ -241,7 +242,7 @@ canvas:focus-visible{outline-offset:-3px}
    <div class="menuPanel">
     <img class="pixelIcon menuTitleIcon" data-icon="ui_berry" alt="">
     <h1 aria-label="Jake the Dog: Operation Strawberry"><span>Jake the Dog</span><span>Operation Strawberry</span></h1>
-    <p class="edition">Version 1.1 — Family &amp; Trophies Update</p>
+    <p class="edition">Version 1.2 — Artwork &amp; Gameplay Reconstruction</p>
     <p class="tagline">Small dog. Big ego. Missing strawberry.</p>
     <div class="actions">
      <button class="primary" id="start">New game</button>

@@ -29,7 +29,7 @@ def build_web(destination, standalone):
                       'navigator.serviceWorker.register("./sw.js").catch(console.warn);}</script>')
     html = html.replace('</body>', offline_script + '</body>')
     manifest = {
-        'name': 'Jake the Dog: Operation Strawberry · Family & Trophies Update',
+        'name': 'Jake the Dog: Operation Strawberry · Artwork & Gameplay Reconstruction',
         'short_name': 'Operation Strawberry',
         'id': './', 'start_url': './', 'scope': './', 'display': 'standalone',
         'background_color': '#302633', 'theme_color': '#302633',

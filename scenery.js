@@ -6,9 +6,9 @@ const SCENE_SECTIONS={
  bike:[[0,'stunt_course',449,'bike'],[1070,'josh_stunt_course',449,'bike']],
  studio:[[0,'studio',337,'studio'],[950,'brendan_recording_booth',380,'studio']],
  brick:[[0,'brick_workshop',209,'brick'],[1040,'dave_workbench',391,'brick']],
- gym:[[0,'gym',213,'gym']],
+ gym:[[0,'gym',398,'gym']],
  stage:[[0,'theatre',202,'stage']],
- teen:[[0,'bedroom',206,'teen']],
+ teen:[[0,'bedroom',401,'teen']],
  park:[[0,'park',215,'park']],
  beach:[[0,'bob_storage',208,'beach'],[COAST_START,'coastal_promenade',361,'coast'],
         [BEACH_ARENA,'beach_arena',374,'sand']]

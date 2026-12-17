@@ -151,13 +151,13 @@ const LEVELS=[
     1260,
     26,
     58,
-    "lowcabinet"
+    "laundry"
    ],
    [
     1500,
     24,
     100,
-    "lowcabinet"
+    "sideboard"
    ],
    [
     1730,
@@ -293,14 +293,14 @@ const LEVELS=[
     685,
     26,
     62,
-    "lowcabinet"
+    "sidetable"
    ],
    [
     830,
     12,
     84,
-    "lowcabinet",
-    "fan"
+    "rug",
+    "oneway"
    ],
    [
     990,
@@ -339,7 +339,7 @@ const LEVELS=[
     25
    ],
    [
-    750,
+    1021,
     "Bookshelf contents",
     20
    ],
@@ -766,7 +766,7 @@ const LEVELS=[
     "move"
    ],
    [
-    790,
+    912,
     29,
     85,
     "controller",
@@ -786,15 +786,15 @@ const LEVELS=[
     "oneway"
    ],
    [
-    1630,
-    32,
-    90,
+    1585,
+    24,
+    95,
     "brick",
     "bridge"
    ],
    [
-    1760,
-    37,
+    1777,
+    24,
     95,
     "brick",
     "bridge"

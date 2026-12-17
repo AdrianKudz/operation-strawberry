@@ -843,9 +843,13 @@ function movePlayer(dt,dir) {
   p.vy=kind==='beat'?-335:-290;p.ground=false;p.support=null;p.coyote=0;
   sfx('bounce');puff(p.x,p.y,'#f8e2aa',6);
  }
- if (kind==='boost'&&dir){
+ if(kind==='boost'&&dir){
   p.vx=dir*220;
-  if(landOn.slope) p.rampAt=levelTime;
+  if(landOn.slope&&floor<=landOn.y+1){
+   p.rampAt=levelTime;
+   p.vy=-278;p.ground=false;p.support=null;p.coyote=0;
+   sfx('land');puff(p.x,p.y,'#edc38c',5);
+  }
  }
  if (kind==='crumble'&&!landOn.crumble) landOn.crumble=levelTime+.75;
  if (kind==='splash'&&!wasGround) {puff(p.x,p.y,'#8ac7d5',12);sfx('splash');}
@@ -943,7 +947,7 @@ function update(dt) {
  for(const prop of world.props){
   if(prop.hit||prop.name==='Paul’s toolbox'||Math.abs(p.x-prop.x)>=25) continue;
   const force=p.dash>0||levelTime===world.propImpactAt;
-  if(prop.amt&&(!force||p.y<FLOOR-46)) continue;
+  if(prop.amt&&(!force||(prop.name==='Bookshelf contents'?p.y>FLOOR-57:p.y<FLOOR-46))) continue;
   if(!prop.amt&&p.y<=FLOOR-24) continue;
   prop.hit=true;
   prop.hitAt=t;

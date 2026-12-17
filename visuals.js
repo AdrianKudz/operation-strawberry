@@ -20,6 +20,9 @@ const SURFACES={
  stone:['def_coastal_step',42,43/60,.15,.10],
  lowwall:['def_coastal_ledge',92,54/148,.14,.06],
  stage:['def_wood_ledge_new',96,45/144,.09,.05],
+ sidetable:['def_side_table',49,57/81,.12,.10],
+ sideboard:['def_cabinet_new',80,88/134,.40,.12],
+ rug:['def_rug',84,45/112,.90,.05],
  bench:['def_park_bench',98,55/139,.34,.08]
 };
 const CARRIAGE_TRAVEL=25;
@@ -45,7 +48,7 @@ function arrangedPlatform(layout,theme) {
   profile=SURFACES[kind];
  }
  if(kind==='bench'&&theme==='gym') profile=['set_gym_bench',96,44/104,.15,.07];
- if(kind==='bed') profile=['bedroom_daybed',112,120/257,.10,.04];
+ if(kind==='bed') profile=['bedroom_daybed',112,120/257,.16,.04];
  if(kind==='splash') profile=['set_pool',80,24/100,.90,.03];
  if(kind==='brick'){
   const key=['def_brick_blue_new','def_brick_red_new','def_brick_yellow_new'][Math.floor(x/200)%3];
@@ -150,7 +153,7 @@ function stageClutter(o){
  if(o.hit){
   const settle=Math.min(1,(t-(o.hitAt??-1))/.38);
   for(let i=0;i<6;i++) {
-   const y=FLOOR-2-i%3*2-13*Math.sin(Math.PI*settle)*(i%3+1)/3;
+   const y=(o.name==='Bookshelf contents'?FLOOR-31:FLOOR)-2-i%3*2-13*Math.sin(Math.PI*settle)*(i%3+1)/3;
    rect(x-13+i*5+(i-2)*6*settle,y,3+i%3,2,['#9c6c55','#d3a780','#685360'][i%3]);
   }
   return;
@@ -174,7 +177,8 @@ function person(name,x,y,s=1,speaking=false,face=1,movementTime=null,stagedPose=
  const studioHeadphones=name==='Brendan'&&idx===3;
  const binoculars=name==='Bob'&&idx===9&&dialog?.lines===gate.speech;
  const breathing=name==='Ian'&&!speaking&&t%2.8>1.66&&t%2.8<2.36;
- const pose=stagedPose??(moving ? actor.movement[Math.floor(movementTime*10)%actor.movement.length]
+ const reading=name==='Katie'&&idx===6&&(!dance||dance.done) ? 'katie_reading' : null;
+ const pose=stagedPose??reading??(moving ? actor.movement[Math.floor(movementTime*10)%actor.movement.length]
    : name==='Franklin'&&ball?.v>60 ? actor.poses.kick
    : studioHeadphones ? 'brendan_headphones'
    : binoculars ? sceneTime<.18?'bob_binoculars_chest':'bob_binoculars_eyes'
@@ -237,7 +241,7 @@ function dog(x,y,frame,face=1,alpha=1){
  if(!image?.naturalWidth) return;
  ctx.globalAlpha=alpha;
  const staged=pose==='sleep'||pose==='toy';
- if(staged) proportional(key,x,y,pose==='sleep'?40:42,{flip:face<0});
+ if(staged) proportional(key,x,y,pose==='sleep'?43:50,{flip:face<0});
  else paintArt(key,x-28,y-41.75,56,42,face<0);
  if(frame.startsWith('jake_carry')) proportional('def_plush',x+face*20,y-12,11,{flip:face<0});
  ctx.globalAlpha=1;
@@ -261,7 +265,7 @@ function jake() {
  const ironing=opening>=0&&opening<5;
  const greeting=opening===5||opening===6;
  const greetingProgress=clamp(sceneTime/.46,0,1);
- const x=ironing?217:greeting?175-74*greetingProgress:renderX-renderCam;
+ const x=ironing?211:greeting?169-61*greetingProgress:renderX-renderCam;
  const groundY=ironing?FLOOR-33:greeting?FLOOR-9*Math.sin(Math.PI*greetingProgress):renderY;
  const catchAge=boss?.caughtAt===undefined?Infinity:levelTime-boss.caughtAt;
  const celebration=catchAge<.46&&p.ground&&!dialog?Math.sin(catchAge*Math.PI/.46)*8:0;
@@ -484,21 +488,23 @@ function castAndScenes() {
    }else faceTarget=movement!==null?x+renderCam+1:speaker&&speaker!==actor.name&&speakingActor?workshopSpot(speaker):renderX;
   }
   if(opening>=0) {
-   const staging={Grandma:318,Emma:253,Paul:378,Sandie:69};
+   const staging={Grandma:316,Emma:opening<5?139:253,Paul:408,Sandie:63};
    x=staging[actor.name]??x;
-   faceTarget=opening<5?217:101;
+   faceTarget=opening<5?211:108;
   }
   if(idx===6&&dance&&!dance.done){
    if(actor.name==='George') x=gate.x-72-renderCam;
    if(actor.name==='Katie') x=gate.x+68-renderCam;
   }
   if(opening===5&&actor.name==='Sandie'){
-   x=30+39*clamp(sceneTime*2.3,0,1);
+   x=27+36*clamp(sceneTime*2.3,0,1);
    if(sceneTime*2.3<1) movement=sceneTime;
   }
+  if(opening===6&&actor.name==='Sandie'&&sceneTime>.21) stagedPose='sandie_greeting';
   person(actor.name,x,FLOOR,1,actor.name===speaker,actor.moving?Math.sign(actor.offset):faceTarget<x+renderCam?-1:1,movement,stagedPose);
  }
  if(idx===0){
+  if(opening>=0&&opening<7) proportional('def_coke_can',332,FLOOR-82,8);
   if(renderX>1735) paintBoardingVan();
  }
  if(idx===1){
@@ -994,9 +1000,9 @@ function draw() {
  if(opening>=0){
   scenery();
   castAndScenes();
-  if(opening<5) foldedIroning(217,FLOOR);
+  if(opening<5) foldedIroning(211,FLOOR);
   jake();
-  if(opening<5) strawberry(241,FLOOR-32,.62);
+  if(opening<5) strawberry(234,FLOOR-32,.62);
   else if(opening<=6) strawberry(171,FLOOR-3,.60);
   ctx.restore();
   return;
