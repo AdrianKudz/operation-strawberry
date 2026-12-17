@@ -269,20 +269,22 @@ class MilestoneOne(unittest.TestCase):
                 return y;
             };
             const tap=jump(false), held=jump(true);
-            h.place(175);h.move('right');h.step(30);
+            const sofa=h.level().platforms[0];
+            h.place(sofa.x-33);h.move('right');h.step(30);
             const wall=h.snapshot();
             h.action('jump',true);h.step(36);
             const clear=h.snapshot();
-            h.load(3);h.skip();h.prepareGate();
+            h.load(4);h.skip();h.prepareGate();
             const platform=h.level().platforms.find(q=>q.behavior==='move');
             h.place(platform.x+platform.w/2,platform.y-2,0,80);h.step(4);
             const offset=h.snapshot().x-platform.x;
             h.step(24);
             const carried=h.snapshot().x-platform.x;
-            h.place(platform.x+platform.w/2,212,0,-320);h.step(10);
+            h.place(platform.x+platform.w/2,platform.y+12,0,-320);h.step(10);
             const pass=h.snapshot().y<platform.y;
-            h.load(1);h.skip();
-            h.place(540,182,0,60);h.step(4);h.move('right');
+            h.load(8);h.skip();h.prepareGate();
+            const bank=h.level().gaps[0][0];
+            h.place(bank-5);h.move('right');
             for(let i=0;i<12&&h.snapshot().ground;i++) h.step();
             h.step(3);h.action('jump',true);h.step();
             const coyote=h.snapshot().vy;
@@ -298,10 +300,10 @@ class MilestoneOne(unittest.TestCase):
                 return {draws, rate:h.snapshot().rate, x:h.snapshot().x, seconds:h.snapshot().runSeconds-start};
             };
             const samples = [sample(60,'auto'),sample(60,'30'),sample(120,'auto'),sample(30,'auto')];
-            return {tap, held, wall, clear, offset, carried, pass, coyote, buffered, samples};
+            return {tap, held, wall, clear, sofaX:sofa.x, offset, carried, pass, coyote, buffered, samples};
         }""")
         self.assertGreater(results['tap']-results['held'], 17, results)
-        self.assertAlmostEqual(results['wall']['x'], 198, delta=.05)
+        self.assertAlmostEqual(results['wall']['x'], results['sofaX']-12, delta=.05)
         self.assertGreater(results['clear']['x'], results['wall']['x']+50)
         self.assertAlmostEqual(results['offset'], results['carried'], delta=.001)
         self.assertTrue(results['pass'])
@@ -325,7 +327,7 @@ class MilestoneOne(unittest.TestCase):
             const bark=(x,count=1)=>{h.place(x);for(let i=0;i<count;i++) h.action('bark');};
             const get=(chapter)=>{
                 go(chapter);
-                if(chapter===2) bark(165);
+                if(chapter===2) { bark(165);h.step(110); }
                 const [x,height]=h.level().secret;
                 h.prepareGate();h.place(x,226-height);
                 if(chapter===2){h.action('dash');h.step();}else h.action('bark');
@@ -342,7 +344,7 @@ class MilestoneOne(unittest.TestCase):
             bark(1190,3);
             bark(1430);h.skip();
             h.prepareExit();
-            for(const prop of h.level().props){h.place(prop.x);h.action('dash');h.step(2);}
+            for(const prop of h.level().props){h.place(prop.x,prop.name==='Bookshelf contents'?FLOOR-71:FLOOR);h.action('dash');h.step(2);}
             const high=exit();
             const damage=h.snapshot().damage;
             get(2);
@@ -350,7 +352,7 @@ class MilestoneOne(unittest.TestCase):
             world.rivalFinished=true;
             exit();
             const lostRace=h.snapshot().trophies.includes('born-to-be-wild');
-            go(2);bark(165);h.prepareGate();h.place(1510);h.action('dash');exit();
+            go(2);bark(165);h.step(110);h.prepareGate();h.place(1510);h.action('dash');exit();
             const wonRace=h.snapshot().trophies.includes('born-to-be-wild');
             go(3);
             bark(1450);

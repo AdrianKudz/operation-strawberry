@@ -35,8 +35,8 @@ class FamilyTrophies(baseline.MilestoneOne):
         page=self.open_page();self.start(page)
         for lost in (True,False):
             page.evaluate("""lost=>{
-                __test.load(2,null,{skipIntro:true});__test.place(165);__test.action('bark');
-                __test.prepareGate();__test.place(gate.x);__test.action('dash');__test.step(1);
+                __test.load(2,null,{skipIntro:true});__test.place(RACE_START_X);__test.action('bark');
+                __test.step(110);__test.prepareGate();__test.place(gate.x);__test.action('dash');__test.step(1);
                 __test.prepareExit();world.rivalFinished=lost;
             }""",lost)
             self.assertFalse(self.has(page,'born-to-be-wild'))

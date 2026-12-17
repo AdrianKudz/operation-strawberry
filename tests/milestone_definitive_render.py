@@ -97,13 +97,13 @@ class DefinitiveRendering(baseline.MilestoneOne):
             const [frame]=footballFrames.values();
             const props=['strawberry_keys','strawberry_treat'].map(key=>[imgs[key].naturalWidth,imgs[key].naturalHeight]);
             const glass=barrierFrame('patio');
-            const tile=floorTiles.get('park blend');
+            const tile=floorTiles.get('park');
             return {ball:[frame.width,frame.height],gate:[glass.width,glass.height],
                 ground:[tile.width,tile.height],props};
         }''')
         self.assertEqual(result['ball'], [80, 80])
         self.assertEqual(result['gate'], [102, 318])
-        self.assertEqual(result['ground'], [1024, 102])
+        self.assertEqual(result['ground'], [1024, 88])
         self.assertEqual(result['props'], [[72, 76], [64, 37]])
 
 

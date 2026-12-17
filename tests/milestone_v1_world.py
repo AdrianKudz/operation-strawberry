@@ -15,7 +15,8 @@ class VersionOneWorld(baseline.MilestoneOne):
         self.assertFalse(page.evaluate("world.stops.has('rig')"))
         page.evaluate("__test.place(1380,interactionSurface(1380));__test.step(4)")
         self.assertTrue(page.evaluate("world.stops.has('rig')"))
-        self.assertEqual(page.evaluate('routeObstruction().id'), 'bow')
+        self.assertEqual(page.evaluate('nextStop()[0]'), 'bow')
+        self.assertIsNone(page.evaluate('routeObstruction()'))
 
     def test_v1_workbench_has_no_fixed_stepping_stone_before_build(self):
         page = self.open_page('landscape')
@@ -26,12 +27,13 @@ class VersionOneWorld(baseline.MilestoneOne):
             const pieces=world.platforms.filter(q=>q.x>=left&&q.x+q.w<=right);
             const treatsThere=world.items.filter(item=>pieces.includes(item.support));
             return {span:right-left,parts:pieces.map(q=>q.behavior),
-                treats:treatsThere.map(availableTreat),obstacle:routeObstruction().id};
+                treats:treatsThere.map(availableTreat),openGap:!!gapAt((left+right)/2),obstacle:routeObstruction()};
         }""")
         self.assertGreater(result['span'], 240)
         self.assertEqual(result['parts'], ['bridge', 'bridge', 'bridge'])
         self.assertEqual(result['treats'], [False, False, False])
-        self.assertEqual(result['obstacle'], 'main')
+        self.assertTrue(result['openGap'])
+        self.assertIsNone(result['obstacle'])
 
     def test_v1_reload_mid_approach_does_not_replay_king_intro(self):
         page = self.open_page('portrait')

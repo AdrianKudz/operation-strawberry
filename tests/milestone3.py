@@ -41,7 +41,11 @@ class MilestoneThree(baseline.MilestoneOne):
             __test.load(3);__test.skip();__test.place(176);__test.action('bark');
         }""")
         self.assertNotIn('curtains',self.snap(page)['stops'])
-        page.evaluate("__test.action('bark');__test.place(275,170,0,125);__test.step(30)")
+        page.evaluate("""()=>{
+            __test.action('bark');
+            const speaker=world.platforms.find(q=>q.kind==='speaker');
+            __test.place(speaker.x+speaker.w/2,speaker.y-15,0,125);__test.step(30);
+        }""")
         self.assertIn('bass',self.snap(page)['stops'])
         self.assertEqual(self.snap(page)['clueCount'],1)
         page.evaluate("""()=>{

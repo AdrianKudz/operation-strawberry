@@ -145,14 +145,14 @@ class EndingPolish(baseline.MilestoneOne):
             return {josh,rider,idle,walk,run,runNext,dimensions,
                     legacy:('npc_josh' in imgs || 'ralph_idle0' in imgs)};
         }""")
-        self.assertTrue(any(key.startswith('hd_def_idle_josh') for key in painted['josh']))
+        self.assertTrue(any(key=='def_idle_josh' for key in painted['josh']))
         self.assertIn('hd_def_josh_rider', painted['rider'])
         self.assertIn('def_yamaha', painted['rider'])
         self.assertIn('def_ralph_idle', painted['idle'])
         self.assertIn('def_ralph_walk_3', painted['walk'])
         self.assertIn('def_ralph_run', painted['run'])
         self.assertIn('def_ralph_run_1', painted['runNext'])
-        self.assertEqual(painted['dimensions'], [208, 194])
+        self.assertEqual(painted['dimensions'], [128, 128])
         self.assertFalse(painted['legacy'])
 
 

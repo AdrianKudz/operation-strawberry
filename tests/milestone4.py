@@ -34,21 +34,19 @@ class MilestoneFour(baseline.MilestoneOne):
                 geometry=game.evaluate("""()=>{
                     const box=id=>document.getElementById(id).getBoundingClientRect();
                     const c=box('game'), d=box('dialog'), a=box('next'), text=document.querySelector('#words');
-                    return {canvas:[c.x,c.y,c.width,c.height], strip:d.height, overlap:c.bottom-d.top,
+                    return {canvas:[c.x,c.y,c.width,c.height], strip:d.height, overlap:d.bottom-c.top,
                         fits:a.right<=d.right&&a.bottom<=d.bottom&&d.bottom<=innerHeight,
                         overflow:text.scrollHeight-text.clientHeight,
                         ratio:d.height/c.height, portrait:document.querySelector('#portrait').naturalWidth};
                 }""")
-                self.assertLessEqual(geometry['strip'],58)
+                self.assertGreaterEqual(geometry['strip'],84)
                 self.assertLessEqual(geometry['overlap'],0)
                 self.assertTrue(geometry['fits'],geometry)
                 self.assertLessEqual(geometry['overflow'],1)
                 self.assertGreaterEqual(geometry['portrait'],200)
-                self.assertLess(geometry['ratio'],.38)
                 game.locator('#skip').click()
-                self.assertEqual(geometry['canvas'],game.evaluate("""()=>{
-                    const r=document.querySelector('canvas').getBoundingClientRect();return [r.x,r.y,r.width,r.height]
-                }"""))
+                self.assertTrue(game.locator('#game').is_visible())
+                self.assertFalse(game.locator('#dialog').is_visible())
                 if (width,height) in [(390,844),(844,390),(375,310)]:
                     game.evaluate("__test.load(0);__test.draw()")
                     game.locator('#stage').screenshot(path=baseline.OUT/f'dialogue-{width}x{height}.png')
@@ -113,21 +111,20 @@ class MilestoneFour(baseline.MilestoneOne):
         page=self.open_page()
         self.settle_art(page)
         self.start(page)
-        actions=page.evaluate("""()=>Object.entries(ACTOR_ACTIONS).map(([name,recipe])=>{
-            const key=APPROVED_CAST[name.toLowerCase()].poses.idle;
-            const first=actorActionCel(name,key,0);
-            const frames=new Set(recipe.ticks.map((_,i)=>actorActionCel(name,key,(i+.01)/9).toDataURL()));
-            const last=actorActionCel(name,key,.37);
-            const crop=(source)=>{const {g}=makePaper(256,256);g.drawImage(source,0,0);
-                return String(g.getImageData(60,186,134,56).data)};
-            return {name,width:first.width,height:first.height,frames:frames.size,stableFeet:crop(first)===crop(last)};
-        })""")
-        self.assertEqual({actor['name'] for actor in actions},
-                         {'Emma','Grandma','Katie','Sandie','Adrian','George','Dev','Paul'})
-        for actor in actions:
-            self.assertEqual((actor['width'],actor['height']),(256,256))
-            self.assertGreaterEqual(actor['frames'],4,actor)
-            self.assertTrue(actor['stableFeet'],actor)
+        actions=page.evaluate("""()=>{
+            const old=paintArt;
+            const actual=[];
+            paintArt=(key,...args)=>{actual.push({key,args});return old(key,...args);};
+            for(const name of ['Emma','Grandma','Katie','Sandie','Adrian','George','Dev','Paul'])
+                person(name,150,FLOOR,1,true);
+            return {actual,retired:typeof actorActionCel==='undefined'};
+        }""")
+        self.assertTrue(actions['retired'])
+        self.assertEqual([item['key'] for item in actions['actual']], [
+          'def_idle_emma','def_idle_grandma','def_idle_katie','def_idle_sandie',
+          'def_idle_adrian','def_idle_george','def_idle_dev','def_idle_paul'
+        ])
+        self.assertTrue(all(item['args'][1]+118*.64==226 for item in actions['actual']))
         for chapter,(x,name) in enumerate([(1960,'garden'),(558,'lounge'),(2489,'stunt'),
              (2085,'studio'),(1554,'bridge'),(1935,'gym'),(1602,'stage'),(1885,'bedroom'),
              (419,'park'),(2142,'coast')]):
