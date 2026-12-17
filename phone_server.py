@@ -2,7 +2,12 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import socket, webbrowser, threading
-P=Path(__file__).with_name('index.html');HOST='0.0.0.0';PORT=8080
+P=Path(__file__).with_name('Operation_Strawberry_V1.0.html')
+if not P.is_file():
+ P=Path(__file__).with_name('index.html')
+if not P.is_file():
+ raise SystemExit('Put the playable Operation_Strawberry_V1.0.html or index.html beside this launcher.')
+HOST='0.0.0.0';PORT=8080
 class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
   if self.path.split('?')[0] not in ('/','/index.html'):

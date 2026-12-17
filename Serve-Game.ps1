@@ -1,7 +1,13 @@
 # Local-network-only fallback when Python is not installed.
 $ErrorActionPreference = 'Stop'
 $port = 8080
-$path = Join-Path $PSScriptRoot 'index.html'
+$path = Join-Path $PSScriptRoot 'Operation_Strawberry_V1.0.html'
+if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+  $path = Join-Path $PSScriptRoot 'index.html'
+}
+if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+  throw 'Put the playable Operation_Strawberry_V1.0.html or index.html beside this launcher.'
+}
 $bytes = [IO.File]::ReadAllBytes($path)
 $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Any,$port)
 try {

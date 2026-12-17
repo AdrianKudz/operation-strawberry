@@ -6,31 +6,44 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
+VISUAL_MODULES = (
+    'scenery.js', 'visuals.js', 'finale.js', 'chapters.js', 'interactions.js',
+    'interaction-art.js', 'terrain.js', 'actor-actions.js',
+)
+RUNTIME_FILES = (
+    'index.template.html', 'game.js', 'levels.js', 'dialogue-art.js',
+    'audio_score.json', 'audio.js', *VISUAL_MODULES,
+)
+CAST_MANIFEST = ROOT / 'assets' / 'approved_cast' / 'runtime.json'
 
 
 def image_uri(image):
     return 'data:image/' + image.suffix[1:] + ';base64,' + base64.b64encode(image.read_bytes()).decode()
 
 
-def build(output, *, test=False):
+def runtime_assets(cast):
     assets = {
-        image.stem: image_uri(image)
+        image.stem: image
         for image in (sorted((ROOT / 'assets').glob('*.png'))
                       + sorted((ROOT / 'assets' / 'polish').glob('*.png')))
         if not image.stem.startswith(('app_icon_', 'portrait_', 'expression_', 'emote',
                                       'pose_', 'npc_', 'ralph_', 'scenery_', 'gull_king_', 'set_gull_'))
     }
-    cast_dir = ROOT / 'assets' / 'approved_cast'
-    cast = json.loads((cast_dir / 'runtime.json').read_text(encoding='utf-8'))
     definitive = ROOT / 'assets' / 'definitive'
-    assets.update({image.stem: image_uri(image)
+    assets.update({image.stem: image
                    for image in sorted(definitive.iterdir())
                    if image.suffix in ('.png', '.webp')})
     for character in cast.values():
         for key in (character['portrait'], *character['expressions'].values(),
                     *character['poses'].values(), *character.get('movement', ())):
             if key not in assets:
-                assets[key] = image_uri(cast_dir / (key + '.png'))
+                assets[key] = CAST_MANIFEST.parent / (key + '.png')
+    return assets
+
+
+def build(output, *, test=False):
+    cast = json.loads(CAST_MANIFEST.read_text(encoding='utf-8'))
+    assets = {key: image_uri(path) for key, path in runtime_assets(cast).items()}
     game = (ROOT / 'game.js').read_text(encoding='utf-8')
     hook = (ROOT / 'tests/game_hook.js').read_text(encoding='utf-8') if test else ''
     parts = {
@@ -41,8 +54,7 @@ def build(output, *, test=False):
         + (ROOT / 'dialogue-art.js').read_text(encoding='utf-8'),
         'AUDIO': 'const SCORE=' + (ROOT / 'audio_score.json').read_text(encoding='utf-8')
         + ';\n' + (ROOT / 'audio.js').read_text(encoding='utf-8'),
-        'VISUALS': '\n'.join((ROOT / name).read_text(encoding='utf-8')
-                             for name in ('scenery.js','visuals.js','finale.js','chapters.js','interactions.js','interaction-art.js','terrain.js','actor-actions.js')),
+        'VISUALS': '\n'.join((ROOT / name).read_text(encoding='utf-8') for name in VISUAL_MODULES),
         'GAME': game.replace('/*__TEST__*/', hook),
     }
     html = (ROOT / 'index.template.html').read_text(encoding='utf-8')
@@ -54,9 +66,11 @@ def build(output, *, test=False):
 
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('--test-output', type=Path, help='Build with test tools in a separate HTML file')
+    output_options = parser.add_mutually_exclusive_group()
+    output_options.add_argument('--output', type=Path, help='Write the playable HTML to this path')
+    output_options.add_argument('--test-output', type=Path, help='Build with test tools in a separate HTML file')
     args = parser.parse_args()
-    output = args.test_output or ROOT / 'index.html'
+    output = args.test_output or args.output or ROOT / 'index.html'
     if args.test_output and output.resolve().name == 'index.html':
         parser.error('Give test output a filename other than index.html')
     build(output, test=bool(args.test_output))
