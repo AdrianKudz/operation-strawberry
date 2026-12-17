@@ -202,9 +202,12 @@ function hud() {
   : endingChoice?'Bark to show Sandie the strawberry'
   : boss?.toyTaken?'Find Sandie by the beach exit →'
   : boss?.introduced&&!boss.dead ? (boss.phase===2?'Bark near the King!':BOSS_NOTICE[3-boss.hp])
+  : idx===2&&levelTime<world.raceStart?'Race starts in '+Math.ceil((world.raceStart-levelTime)*3/RACE_COUNTDOWN)
+  : idx===2&&levelTime<world.raceStart+.42?'Go!'
+  : idx===1&&!world.fanAt&&Math.abs(p.x-FLAT_FAN_X)<61?'Bark at the fan for a lift to the high bookcase'
   : world.cardio?'Jump over the foam · '+world.cardio.cleared+'/4'
   : idx===0&&world.stops.has('transit')?'Board the Transit →'
-  : stopObjective()??(!gate.done ? gate.label+(gate.need ? ' ('+clueCount+'/'+gate.need+')' : '')
+  : (stopObjective()&&p.x>nextStop()[1]+110?'← '+stopObjective():stopObjective())??(!gate.done ? gate.label+(gate.need ? ' ('+clueCount+'/'+gate.need+')' : '')
   : 'Follow the feather trail →');
  const values=[(idx+1)+'/10 · '+world.name,treats,'£'+damage.toFixed(0),objective];
  values.forEach((value,i)=>{
@@ -248,10 +251,12 @@ function updateGuide() {
 }
 function setControls() {
  const playing = state==='play' && !dialog && !paused;
- $('stage').toggleAttribute('data-play-dock',(state==='play'&&!paused)||!!dialog&&!paused);
+ const speaking=!!dialog&&!paused;
+ $('stage').toggleAttribute('data-play-dock',playing);
+ $('stage').toggleAttribute('data-speaking',speaking);
  $('controls').hidden=!playing;
  $('pause').hidden=state!=='play'||paused;
- $('dialog').hidden=!dialog||paused;
+ $('dialog').hidden=!speaking;
  $('dance').hidden=!playing||!dance||dance.done;
  $('toast').hidden=!!dialog||paused;
  if(p) updateGuide();
@@ -598,7 +603,7 @@ function showResults() {
 function completeGate(){if(gate.done)return;
  if(nextStop()?.[1]<gate.x){notify(stopObjective());return;}
  if(gate.need&&clueCount<gate.need){notify(gate.label+' · '+clueCount+'/'+gate.need);return;}
- openRoute(routeBarrier('main',gate.x+26,ROUTE_GATES[idx]));
+ openRoute(mainBarrier());
  gate.done=true;
  if(idx===6&&!dance?.mistakes) discover('Natural Performer');
  if(idx===8){
@@ -650,7 +655,7 @@ function action(kind) {
  if(dance&&!dance.done){danceStep(kind);return;}
  if(kind==='jump'){p.jumpBuffer=.15;return;}
  if(kind==='bark'){barkAction();return;}
- if(kind==='dash'&&p.dashCD<=0){
+ if(kind==='dash'&&p.dashCD<=0&&!(idx===2&&levelTime<world.raceStart)){
   p.dash=.32;p.dashCD=.88;
   sfx('dash');
   puff(p.x,p.y-7,'#d4c2a1',8);
@@ -670,8 +675,8 @@ function barkAction(){
   puff(prop.x,FLOOR-15,'#edcf8b',14);
   sfx('click');
  }
- if(idx===1&&Math.abs(p.x-872)<75){
-  p.vy=-340;p.ground=false;p.support=null;p.coyote=0;
+ if(idx===1&&p.ground&&Math.abs(p.x-FLAT_FAN_X)<53){
+  p.vy=-450;p.ground=false;p.support=null;p.coyote=0;p.fanLift=true;
   world.fanAt=t;
   sfx('dash');notify('Fan boost!');
  }
@@ -735,7 +740,7 @@ function placeAtCheckpoint() {
  clearInput();
  world.boardAt=undefined;
  Object.assign(p,{x:checkpoint,y:FLOOR,vx:0,vy:0,ground:true,coyote:0,jumpBuffer:0,
-  dash:0,dashCD:0,bark:0,inv:1.25,health:3,support:null,fallBank:null,bounceAt:-Infinity});
+  dash:0,dashCD:0,bark:0,inv:1.25,health:3,support:null,fallBank:null,bounceAt:-Infinity,fanLift:false,rampAt:undefined});
  cam=clamp(p.x-156,0,world.length-W);
  if (ralph) {ralph.x=Math.max(0,p.x-48);ralph.y=p.y;}
  landing=0;shake=0;
@@ -784,7 +789,8 @@ function movePlayer(dt,dir) {
   sfx('jump');puff(p.x,p.y,'#dfc6a1',5);
  }
  p.jumpBuffer=Math.max(0,p.jumpBuffer-dt);
- const target=p.dash>0?p.face*310:dir*145;
+ const onSpill=idx===1&&p.ground&&!p.support&&p.x>FLAT_SPILL[0]&&p.x<FLAT_SPILL[1];
+ const target=onSpill?dir*63:p.dash>0?p.face*310:dir*145;
  const accel=p.ground ? (dir ? 1740 : 1870) : (dir ? 1150 : 720);
  p.vx+=clamp(target-p.vx,-accel*dt,accel*dt);
  const oldX=p.x, oldY=p.y, half=p.w/2;
@@ -804,7 +810,8 @@ function movePlayer(dt,dir) {
  p.x=x;
  if (Math.abs(x-oldX-p.vx*dt)>.01) p.vx=0;
  const holdingJump=hasInput('jump')||padJump||testJump;
- p.vy+=(p.vy<0&&!holdingJump?1180:760)*dt;
+ p.vy+=(p.vy<0&&!holdingJump&&!p.fanLift?1180:760)*dt;
+ if(p.vy>=0) p.fanLift=false;
  p.y+=p.vy*dt;
  p.ground=false;p.support=null;
  if (p.vy<0) return;
@@ -830,12 +837,16 @@ function movePlayer(dt,dir) {
  p.y=floor;p.vy=0;p.ground=true;p.support=landOn;
  if(!gap) p.fallBank=null;
  const kind=landOn?.behavior;
- if (kind==='bounce'&&(!landOn.slope||floor<=landOn.y+1)||kind==='beat'&&Math.sin(levelTime*6)>.1) {
+ if (kind==='bounce'&&(!landOn.slope||floor<=landOn.y+1)||kind==='beat') {
   p.bounced=landOn.kind;p.bounceAt=levelTime;
+  if(landOn.slope) p.rampAt=levelTime;
   p.vy=kind==='beat'?-335:-290;p.ground=false;p.support=null;p.coyote=0;
   sfx('bounce');puff(p.x,p.y,'#f8e2aa',6);
  }
- if (kind==='boost'&&dir) p.vx=dir*220;
+ if (kind==='boost'&&dir){
+  p.vx=dir*220;
+  if(landOn.slope) p.rampAt=levelTime;
+ }
  if (kind==='crumble'&&!landOn.crumble) landOn.crumble=levelTime+.75;
  if (kind==='splash'&&!wasGround) {puff(p.x,p.y,'#8ac7d5',12);sfx('splash');}
 }
@@ -868,6 +879,18 @@ function update(dt) {
  }
  if(boss?.dead&&!boss.toyTaken&&levelTime-boss.defeatedAt<1.35) dt*=.67;
  levelTime+=dt;
+ if(idx===2&&world.raceStart!==undefined){
+  const left=world.raceStart-levelTime;
+  if(left>=-dt&&world.countdownCue!==Math.max(0,Math.ceil(left*3/RACE_COUNTDOWN))){
+   world.countdownCue=Math.max(0,Math.ceil(left*3/RACE_COUNTDOWN));
+   tone(world.countdownCue?430:720,world.countdownCue?.09:.20,.06);
+  }
+  if(left>0){
+   p.x=world.startFrom+(RACE_START_X-13-world.startFrom)*clamp((RACE_COUNTDOWN-left)/.45,0,1);
+   p.y=FLOOR;p.vy=0;p.support=null;p.ground=true;
+   hud();return;
+  }
+ }
  if(idx===7){
   const mum=world.npcs.find(actor=>actor.name==='Mum');
   if(mum){
@@ -937,7 +960,7 @@ function update(dt) {
  }
  let [sx,sy,sname]=world.secret;if(!world.secretFound&&idx===2&&p.dash>0&&Math.abs(p.x-sx)<25&&Math.abs(p.y-(FLOOR-sy))<38){world.secretFound=true;discover(sname);}if(idx===2&&world.raceStart!==undefined){
   const wheelie=Math.sin((levelTime-world.raceStart)*2.7)>.68;
-  raceX=Math.min(world.length-70,raceX+dt*(wheelie?104:151));
+  raceX=Math.min(world.length-70,raceX+dt*(wheelie?86:126));
   world.rivalFinished ||= raceX>=world.length-70;
  }for(let j=0;j<world.events.length;j++){let [ex,en,ew]=world.events[j];if(p.x>=ex&&j>world.lastEvent){world.lastEvent=j;speak(en,ew);}}if (p.ground&&p.y===FLOOR&&p.x>checkpoint+390&&Math.abs(p.x-gate.x)>150
     &&(!boss||p.x<boss.x-260)&&setCheckpoint(p.x)) {

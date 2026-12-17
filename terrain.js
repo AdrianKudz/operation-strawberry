@@ -1,8 +1,9 @@
 /* Chapter footprints are world coordinates. A gap has no floor collider.
    Small fixtures and the original collision surfaces lead into each crossing. */
+const FLAT_SPILL=[585,671];
 const CROSSINGS=[
- {gaps:[[1980,2060,'water']],ledges:[[2020,14,44,'crate','oneway']]},
- {gaps:[[585,671,'spill']],ledges:[[626,22,51,'box','oneway']]},
+ {gaps:[[1980,2060,'water']],ledges:[[1998,14,44,'stone','oneway']]},
+ {gaps:[],ledges:[[610,22,51,'footstool','oneway']]},
  {gaps:[[2520,2600,'drain']],ledges:[[2559,19,52,'tyre','oneway']]},
  {gaps:[[2110,2265,'cables']],ledges:[[2140,24,58,'stagebox','oneway'],[2226,29,55,'speaker','oneway']]},
  {gaps:[[1585,1872,'workbench']],ledges:[[1728,22,26,'brick','bridge']]},
@@ -10,7 +11,7 @@ const CROSSINGS=[
  {gaps:[[1620,1764,'stage']],ledges:[[1674,22,48,'stagebox','oneway']]},
  {gaps:[[1908,1994,'laundry']],ledges:[[1943,20,48,'laundry','oneway']]},
  {gaps:[[435,509,'water'],[2361,2445,'water']],ledges:[[471,16,31,'log','oneway'],[2398,18,43,'log','oneway']]},
- {gaps:[[1743,1818,'workbench'],[2174,2253,'water']],ledges:[[1778,19,48,'crate','oneway'],[2210,19,45,'crate','oneway']]}
+ {gaps:[[1743,1818,'workbench'],[2174,2253,'water']],ledges:[[1778,19,48,'crate','oneway'],[2191,19,45,'stone','oneway']]}
 ];
 
 function gapAt(x, margin=0){
@@ -103,44 +104,73 @@ function drawPawprints(){
  ctx.globalAlpha=1;
 }
 
-// The cut carries through the visible floor lane. Its banks and the launch
-// marks share the same edges as the collision, including on approach from the right.
+function drawFlatSpill(){
+ const [left,right]=FLAT_SPILL;
+ const x=left-renderCam,width=right-left;
+ if(x>W||x+width<0) return;
+ const edge=[0,4,9,13,23,34,47,58,69,79,86];
+ const depth=[0,5,8,10,12,11,14,14,10,6,0];
+ ctx.beginPath();
+ ctx.moveTo(x,FLOOR+5);
+ for(let i=0;i<edge.length;i++) ctx.lineTo(x+edge[i],FLOOR+5+depth[i]);
+ for(let i=edge.length-1;i>=0;i--) ctx.lineTo(x+edge[i],FLOOR+5-depth[i]*.42);
+ ctx.closePath();
+ ctx.fillStyle='#514763';
+ ctx.fill();
+ for(let i=1;i<edge.length-1;i++){
+  const px=x+edge[i],y=FLOOR+7+(i*7)%8;
+  rect(px,y,6,1,'#82738b');
+  rect(px+2,y+1,2,1,'#b2a5b1');
+ }
+}
+const CUT_MATERIAL={
+ water:['#415242','#706b54','#466f75','#325663'],
+ drain:['#543f3b','#a88361','#734e43','#402f35'],
+ cables:['#413548','#ba8f78','#684a5c','#352b3d'],
+ workbench:['#543e37','#bd956e','#755343','#48373b'],
+ stage:['#52363b','#b97c56','#6c4744','#3f3037'],
+ laundry:['#504259','#9d7890','#70566a','#463b50']
+};
 function drawCrossings(){
+ if(idx===1) drawFlatSpill();
  for(const [left,right,type] of world.gaps){
-  const x=left-renderCam, width=right-left;
+  const x=left-renderCam,width=right-left;
   if(x>W+4||x+width<-4) continue;
-  const wet=waterCrossing(type);
-  const trim=wet?'#719aa4':type==='cables'?'#8d7396':'#a17a69';
-  const dark=wet?'#253b51':'#302533';
-  const rim=FLOOR-GROUND_DEPTH+2;
-  rect(x,rim,width,H-rim,dark);
-  rect(x,rim,width,2,wet?'#4a636f':'#604a50');
-  rect(x+3,FLOOR+11,width-6,H-FLOOR-11,wet?'#35586d':'#3e2f3b');
-  rect(x,FLOOR-1,3,23,trim);
-  rect(x+width-3,FLOOR-1,3,23,trim);
-  rect(x+3,FLOOR+2,2,15,'#261f2b8a');
-  rect(x+width-5,FLOOR+2,2,15,'#261f2b8a');
-  rect(x-8,FLOOR-1,8,2,'#e8b370');
-  rect(x+width,FLOOR-1,8,2,'#e8b370');
+  const wet=type==='water', [wall,edge,base,deep]=CUT_MATERIAL[type];
+  rect(x,FLOOR,width,H-FLOOR,deep);
+  const fillAt=FLOOR+(wet?11:16);
+  rect(x,fillAt,width,H-fillAt,base);
+  for(let d=0;d<20;d+=3){
+   const p=d%5, size=wet?7+p:Math.max(3,6-Math.floor(d/5));
+   rect(x,FLOOR+d,size,3,wall);
+   rect(x+width-size,FLOOR+d,size,3,wall);
+   rect(x+size-2,FLOOR+d,2,1,edge);
+   rect(x+width-size,FLOOR+d,2,1,edge);
+  }
+  rect(x-5,FLOOR,5,2,edge);rect(x+width,FLOOR,5,2,edge);
   if(wet){
-   const scroll=Math.floor(t*19)%18;
-   for(let dx=7;dx<width-11;dx+=13){
-    const y=FLOOR+12+(dx+scroll)%14;
-    rect(x+dx,y,7,1,trim);
-    rect(x+dx+2,y+8,6,1,'#476d80');
+   const drift=Math.floor(t*13)%11;
+   for(let dx=9;dx<width-12;dx+=12){
+    const y=fillAt+(dx+drift)%14;
+    rect(x+dx,y,7,1,'#9cb5a0a6');
+    rect(x+dx+3,y+6,9,1,'#d1d9bc78');
+    rect(x+dx+1,y+14,6,1,'#284c54');
+   }
+   for(const at of [x+5,x+width-5]){
+    for(let a=0;a<3;a++) line(at,FLOOR+10,at-3+a*3,FLOOR-2-a,'#7c9060',1.5);
    }
   }else if(type==='cables'){
-   line(x+5,FLOOR+17,x+width-8,FLOOR+30,'#695474',2);
-   line(x+6,FLOOR+30,x+width-8,FLOOR+20,'#b1875f',2);
+   for(let i=0;i<3;i++){
+    const color=['#ac7562','#8f80a6','#6e8692'][i];
+    line(x+5,fillAt+i*4,x+width*.54,fillAt+6+i*2,color,2);
+    line(x+width*.54,fillAt+6+i*2,x+width-6,fillAt+i*3,color,2);
+   }
   }else{
-   line(x+7,FLOOR+26,x+width-9,FLOOR+26,'#684d52');
-  }
-  const onLeft=renderX<=left, onRight=renderX>=right;
-  if((onLeft||onRight)&&Math.min(Math.abs(renderX-left),Math.abs(right-renderX))<112){
-   const sign=onLeft?1:-1;
-   const tip=onLeft?x:x+width;
-   line(tip-sign*22,FLOOR-15,tip-sign*13,FLOOR-24,'#ffe7ae',2);
-   line(tip-sign*13,FLOOR-24,tip-sign*5,FLOOR-15,'#ffe7ae',2);
+   for(let dx=8;dx<width-5;dx+=9){
+    const y=fillAt+(dx*7)%16;
+    rect(x+dx,y,4+dx%5,2,edge);
+    rect(x+dx+1,y+2,4,2,wall);
+   }
   }
  }
 }

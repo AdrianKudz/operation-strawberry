@@ -2,9 +2,9 @@
 const COAST_START=1950, DRIVE_START=1770, BEACH_ARENA=2275;
 const SCENE_SECTIONS={
  house:[[0,'house44',210,'house'],[735,'house44_hallway',393,'house'],[1735,'house44_garden',383,'park']],
- lounge:[[0,'flat',207,'lounge'],[DRIVE_START,'flat_driveway',391,'drive']],
- bike:[[0,'stunt_course',222,'bike'],[1070,'josh_stunt_course',381,'bike']],
- studio:[[0,'studio',205,'studio'],[950,'brendan_recording_booth',380,'studio']],
+ lounge:[[0,'flat',337,'lounge'],[DRIVE_START,'flat_driveway',391,'drive']],
+ bike:[[0,'stunt_course',449,'bike'],[1070,'josh_stunt_course',449,'bike']],
+ studio:[[0,'studio',337,'studio'],[950,'brendan_recording_booth',380,'studio']],
  brick:[[0,'brick_workshop',209,'brick'],[1040,'dave_workbench',391,'brick']],
  gym:[[0,'gym',213,'gym']],
  stage:[[0,'theatre',202,'stage']],
@@ -17,10 +17,10 @@ const FLOOR_STYLE={
  house:['#aa8059','wood'],lounge:['#8b7780','carpet'],bike:['#666169','tarmac'],
  drive:['#90817c','paving'],studio:['#765865','wood'],brick:['#a77851','wood'],
  gym:['#64606c','rubber'],stage:['#b88155','wood'],teen:['#867085','carpet'],
- park:['#929658','grass'],beach:['#a17c5f','wood'],coast:['#a38572','paving'],
+ park:['#718945','grass'],beach:['#a17c5f','wood'],coast:['#a38572','paving'],
  sand:['#cf9f6c','sand']
 };
-const GROUND_DEPTH=7;
+const GROUND_DEPTH=0;
 const floorTiles=new Map();
 // The horizontal coordinates refer to windows and fixtures in each plate.
 const SCENE_LIGHTS={
@@ -119,9 +119,9 @@ function area(g,color,x,y,w,h){
  g.fillStyle=color;g.fillRect(x,y,w,h);
 }
 const FLOOR_TILE_WIDTH=512,FLOOR_TEXTURE_SCALE=2;
-function makeFloor(theme,blend) {
+function makeFloor(theme) {
  const [floor,material]=FLOOR_STYLE[theme];
- const height=H-FLOOR+GROUND_DEPTH;
+ const height=H-FLOOR;
  const {canvas,g}=makePaper(FLOOR_TILE_WIDTH*FLOOR_TEXTURE_SCALE,height*FLOOR_TEXTURE_SCALE);
  g.scale(FLOOR_TEXTURE_SCALE,FLOOR_TEXTURE_SCALE);
  area(g,floor,0,0,512,height);
@@ -174,23 +174,26 @@ function makeFloor(theme,blend) {
   area(g,'#4a313644',x,y,11+(x%12),.5);
   area(g,'#f4c39248',x+3,y+.5,7,.5);
  }
- // Keep the scenery's detailed baked surface in the foreground and blend in
- // a continuous lane at foot height. The opaque variant fills cropped plates.
- if(blend){
-  const mask=g.createLinearGradient(0,0,0,25);
-  mask.addColorStop(0,'#0000');mask.addColorStop(.24,'#000b');
-  mask.addColorStop(.53,'#000e');mask.addColorStop(1,'#0000');
-  g.globalCompositeOperation='destination-in';
-  area(g,mask,0,0,512,height);
+ if(material==='grass'){
+  area(g,'#6d4939',0,15,512,1);
+  speckle(g,0,16,512,height-16,730,461,['#b37c55','#835540','#60423b','#ad7650']);
+  for(let x=6;x<512;x+=13){
+   const y=16+x*13%22;
+   area(g,'#47322c85',x,y,4,2);
+   area(g,'#d9986470',x,y+2,3,1);
+  }
+ }else if(material==='carpet'){
+  area(g,'#e1b6a145',0,0,512,1);
+  for(let x=0;x<512;x+=3) area(g,'#623e6161',x,(x*7)%4,1,2);
+ }else{
+  area(g,material==='wood'?'#d9a676':'#a39390',0,0,512,1);
  }
  return canvas;
 }
-function paintFloor(theme,blend){
- const key=theme+(blend?' blend':' base');
- if(!floorTiles.has(key)) floorTiles.set(key,makeFloor(theme,blend));
- const tile=floorTiles.get(key), offset=renderCam%FLOOR_TILE_WIDTH;
- const height=tile.height/FLOOR_TEXTURE_SCALE;
- for(let x=-offset;x<W;x+=FLOOR_TILE_WIDTH) paintPixels(tile,x,FLOOR-GROUND_DEPTH,FLOOR_TILE_WIDTH,height);
+function paintFloor(theme){
+ if(!floorTiles.has(theme)) floorTiles.set(theme,makeFloor(theme));
+ const tile=floorTiles.get(theme),offset=renderCam%FLOOR_TILE_WIDTH;
+ for(let x=-offset;x<W;x+=FLOOR_TILE_WIDTH) paintPixels(tile,x,FLOOR,FLOOR_TILE_WIDTH,H-FLOOR);
 }
 // The source floor is aligned to the engine floor with a uniform scale.
 // The camera pans only within the source plate. Art never wraps or mirrors.
@@ -252,14 +255,8 @@ function drawSceneSection(sections,index) {
  const end=sections[index+1]?.[0]??world.length;
  const progress=clamp((renderX-start)/Math.max(1,end-start),0,1);
  if(!imgs['plate_'+name]?.naturalWidth) rect(0,0,W,H,'#382d3c');
- const bottom=scenePlate(name,floor,progress,FLOOR,true)??0;
- if(bottom<H){
-  ctx.save();
-  ctx.beginPath();ctx.rect(0,bottom,W,H-bottom);ctx.clip();
-  paintFloor(material,false);
-  ctx.restore();
- }
- paintFloor(material,true);
+ scenePlate(name,floor,progress,FLOOR,true);
+ paintFloor(material);
 }
 
 function scenery() {

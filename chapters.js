@@ -1,5 +1,6 @@
 /* Local chapter objectives reuse standard player actions and the save checkpoint.
    A stop belongs to the room around it; the player never has to revisit an earlier room. */
+const RACE_START_X=165, RACE_COUNTDOWN=1.8, FLAT_FAN_X=884;
 const CHAPTER_STOPS = [
  [
   ['cushion',372,'bounce','Bounce on the loose cushion','def_sofa_new','Paul','Did that just jingle?'],
@@ -9,13 +10,13 @@ const CHAPTER_STOPS = [
   ['transit',2415,'bark','Bark to Paul to open the Transit','def_transit','Paul','Side door’s open, Jake. Mind the step.'],
  ],
  [
-  ['furniture',712,'route','Try the bookshelf or the floor route','def_katie_books','Adrian','Mind the books. Or at least mind the expensive ones.'],
+  ['furniture',712,'route','Cross the rug and check the bookcase','def_katie_books','Adrian','Mind the books. Or at least mind the expensive ones.'],
   ['patio',1200,'bark','Follow the squeak to the patio','def_feather_new','Sandie','That’s his squeaky strawberry. I’d know that noise anywhere.'],
   ['windowsill',1590,'aerial','Look outside from the patio ledge','def_feather_new','Sandie','There he is. By the car.'],
   ['driveway',2490,'touch','Follow the feather at the end of the driveway','def_feather_new','Jake','Need to be faster.'],
  ],
  [
-  ['start',165,'bark','Bark to start Josh’s race','def_cone_new','Josh','On your bark, then.'],
+  ['start',RACE_START_X,'bark','Bark to start Josh’s race','def_cone_new','Josh','On your bark, then.'],
   ['ramp',590,'aerial','Jump off the stunt ramp','def_tyre_stack_new','Jake','Didn’t count.'],
   ['boost',976,'dash','Use Zoomies on the boost lane','def_cone_new','Josh','Bloody hell!'],
   ['tabletop',2210,'aerial','Clear the tabletop ramp','def_cone_new','Josh','That’s it. Look where you’re landing.'],
@@ -71,13 +72,13 @@ const CHAPTER_STOPS = [
 // to the marked object or lane rather than to the camera or frame rate.
 // Additional authored stretches extend the natural exit of each existing map.
 const CHAPTER_ROUTES = [
- [2630,[[1795,20,82,'box','oneway'],[1940,32,70,'cushion','bounce'],[2115,28,75,'crate'],[2250,22,80,'box']]],
- [2850,[[1530,43,107,'shelf','oneway'],[1975,28,85,'box'],[2130,27,99,'ramp','bounce'],[2320,44,94,'shelf','oneway'],[2600,21,75,'crate']]],
+ [2630,[[1795,20,82,'planter','oneway'],[1940,32,70,'lowwall','oneway'],[2115,28,75,'lowwall'],[2250,22,80,'planter','oneway']]],
+ [2850,[[1530,43,107,'lowcabinet','oneway'],[1975,28,85,'planter'],[2130,27,99,'ramp','bounce'],[2320,44,94,'lowwall','oneway'],[2600,21,75,'planter']]],
  [3700,[[2148,45,130,'ramp','boost'],[2655,35,76,'tyre'],[2760,27,127,'ramp','boost'],[3020,57,105,'shelf','oneway'],[3355,35,103,'ramp','boost']]],
- [2780,[[1950,39,70,'keyboard'],[2020,32,75,'speaker','beat'],[2200,60,85,'speaker','move'],[2285,28,78,'keyboard'],[2530,25,80,'speaker']]],
+ [2780,[[1950,39,70,'keyboard'],[2020,32,75,'speaker','beat'],[2200,60,85,'junk','oneway'],[2285,28,78,'keyboard'],[2530,25,80,'speaker']]],
  [2730,[[2050,33,92,'brick','move'],[2165,49,88,'brick','bridge'],[2260,26,75,'controller','boost'],[2450,32,78,'brick']]],
  [2650,[[1730,23,106,'treadmill','move'],[1930,28,82,'ball','bounce'],[2115,32,79,'weight'],[2380,31,106,'treadmill','boost']]],
- [2410,[[1580,35,82,'stagebox','move'],[1730,53,90,'stagebox','oneway'],[1870,29,90,'stagebox','beat'],[2180,25,86,'stagebox']]],
+ [2410,[[1580,35,82,'stage','oneway'],[1730,53,90,'stage','oneway'],[1870,29,90,'stagebox','beat'],[2180,25,86,'stage']]],
  [2290,[[1610,24,87,'pillow','bounce'],[1740,52,100,'shelf','oneway'],[2040,23,78,'laundry']]],
  [2990,[[2182,27,95,'log'],[2355,22,90,'shelf','splash'],[2530,34,100,'bench'],[2770,25,93,'log']]],
  [3100,[]]
@@ -214,9 +215,11 @@ function finishStop(stop) {
   if(world.furnitureRoute==='bookshelf') p.dashCD=0;
  }
  if(id==='start'){
-  world.raceStart=levelTime;
-  raceX=165;
-  sfx('latch');
+  world.raceStart=levelTime+RACE_COUNTDOWN;
+  raceX=RACE_START_X+29;
+  world.startFrom=p.x;
+  p.vx=0;
+  p.dash=0;
  }
  if(id==='hall') notify('Keys found · Bark by Paul');
  if(id==='packet'){
@@ -302,12 +305,13 @@ function updateStops(dt){
   return;
  }
  const onRaisedSurface=p.y<FLOOR-14;
+ const rampLaunch=idx!==2||p.support?.slope||levelTime-(p.rampAt??-10)<.9;
  const launch=p.vy<-100&&levelTime-p.bounceAt<.45&&p.bounced===({0:'cushion',3:'speaker',5:'ball'}[idx]);
  const zoomContact=method==='dash'&&p.dash>0&&(!['loose','foam'].includes(id)||Math.abs(p.x-x)<24);
  const featherContact=method==='touch'&&Math.abs(p.y-interactionSurface(x))<23;
  const reachedActor=method==='approach'&&p.y>FLOOR-40;
  if(method==='bounce'&&launch || method==='land'&&p.ground&&onRaisedSurface ||
-    method==='aerial'&&onRaisedSurface || method==='jump'&&p.vy<-140 ||
+    method==='aerial'&&onRaisedSurface&&rampLaunch || method==='jump'&&p.vy<-140 ||
     method==='floor'&&p.ground&&p.y===FLOOR || method==='route' ||
     zoomContact||featherContact||reachedActor){
   if(featherContact) sfx('feather');
