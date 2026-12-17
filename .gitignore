@@ -1,0 +1,16 @@
+dist/
+__pycache__/
+.pytest_cache/
+node_modules/
+.env
+private-references/
+/index.html
+/screenshots/
+/screenshots_v3/
+/*_TESTS.json
+/*_TEST_RESULTS.json
+/TEST_RESULTS.json
+/design/actual_gameplay_v031.jpg
+/design/*_preview.png
+/design/gameplay_v2.png
+*.zip

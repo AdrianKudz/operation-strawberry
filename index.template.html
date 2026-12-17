@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#27232e">
+<meta name="application-version" content="1.0">
+<link rel="icon" type="image/png" href="/*__ICON__*/">
+<title>Jake the Dog: Operation Strawberry</title>
+<style>
+:root{color-scheme:dark;--plum:#302633;--panel:#46333f;--gold:#e9bd7c;--cream:#fff0d8;--dock:64px}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at center,#40333b,#201e28 75%);color:var(--cream);font:15px system-ui,sans-serif;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+button,select,input{font:inherit}
+button,select{min-height:44px;color:var(--cream);background:#574153;border:1px solid #ca9f6e;border-radius:7px;padding:5px 12px}
+button{cursor:pointer;touch-action:manipulation;font-weight:650}
+button:hover{background:#6a4d5e}
+button:active,.controlgroup button.pressed{background:#965c48}
+:focus-visible{outline:3px solid #ffe098;outline-offset:2px}
+.stage{position:relative;width:min(100%,calc((100dvh - var(--dock) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),1280px);min-width:0;background:#2b2531;border:1px solid #b18a63;border-radius:9px;box-shadow:0 0 0 3px #332633,0 10px 30px #17151c70;overflow:hidden}
+.scene{position:relative;isolation:isolate}
+.stage[data-play-dock]{padding-bottom:var(--dock)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none}
+canvas:focus-visible{outline-offset:-3px}
+.layer{position:absolute;inset:0;display:flex;align-items:safe center;justify-content:center;padding:10px;overflow:auto;background:#251e2a99;z-index:5}
+.panel,.dialog{border:3px double var(--gold);box-shadow:0 0 0 2px #553b3a,0 4px #29232d;border-radius:8px}
+.panel{width:min(100%,490px);padding:clamp(10px,2vw,24px);background:#47343ff5}
+.panel h2{margin:0 0 8px;font-family:Georgia,serif;color:#ffdb9e}
+.menuPanel{width:min(84%,710px);display:grid;grid-template-columns:1fr minmax(70px,28%);gap:clamp(8px,3vw,26px);align-items:center}
+.menuPanel h1{font:bold clamp(22px,4.4vw,57px)/1 Georgia,serif;color:#ffdfab;margin:0}
+.menuPanel h2{font:bold clamp(15px,2.65vw,30px)/1.15 Georgia,serif;margin:5px 0}
+.menuPanel img{width:100%;height:auto;image-rendering:pixelated;border:3px double #ac7549;border-radius:6px}
+.menuPanel p{margin:7px 0 11px}
+.small{font-size:.8em;color:#edd1bf;line-height:1.35}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.primary{background:#9f494a;color:#fff7e5}
+.primary:hover{background:#b25c56}
+.hud{position:absolute;top:8px;left:8px;right:108px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;font-size:clamp(11px,1.25vw,15px);pointer-events:none}
+.hud span,.objective{display:inline-block;padding:3px 7px;border:1px solid #cb9e6b;border-radius:4px;background:#41313bed}
+#health{color:#ff9a98;letter-spacing:.06em}
+.hud div:has(span){display:flex;gap:4px}
+.stage:has(#dialog[data-cinematic]:not([hidden])) #hud{visibility:hidden}
+.objective{flex:none;max-width:100%;font-size:.92em;color:#ffe1a4}
+#pause{position:absolute;top:6px;right:7px;z-index:2;font-size:clamp(11px,1.4vw,14px);background:#493743ef}
+.toast,.dance{position:absolute;left:50%;transform:translateX(-50%);top:22%;z-index:2;text-align:center;max-width:94%;padding:5px 10px;color:#fff2d5;background:#3c2d40f5;border:1px solid var(--gold);border-radius:6px;font-size:clamp(11px,1.4vw,15px);pointer-events:none}
+.toast{top:auto;bottom:4%;width:max-content;opacity:0;transition:opacity .18s}
+.toast.show{opacity:1}
+.dance{top:37%;min-width:120px}
+.dance strong{display:block;color:#ffda85;font-size:1.2em}
+.controls{display:none;justify-content:space-between;gap:8px;background:#302633;border-top:1px solid #b69065;padding:7px 8px;touch-action:none}
+.controlgroup{display:flex;gap:5px}
+.controlgroup button{touch-action:none;min-width:48px;min-height:48px;height:48px;padding:3px 7px;background:#514050;display:grid;place-content:center;line-height:1;box-shadow:0 2px #231d2a}
+.controlgroup button b{font-size:21px}
+.controlgroup button small{font-size:9px;margin-top:2px;white-space:nowrap}
+.cool{opacity:.63}
+.dialog{position:absolute;z-index:4;inset:auto 4px 3px;height:calc(var(--dock) - 6px);
+ display:grid;grid-template-columns:clamp(34px,9vw,40px) minmax(0,1fr);gap:7px;align-items:center;padding:3px 5px;
+ background:linear-gradient(135deg,#fae3b0,#ebc38a);color:#452d2a;cursor:pointer;touch-action:manipulation}
+.dialogBody{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
+#dialogCopy{height:100%;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.dialog h3{margin:0;color:#793a36;font-size:clamp(11px,2.8vw,13px);line-height:1.12}
+.dialog p{margin:0;font:bold clamp(13px,2.9vw,15px)/1.12 Georgia,serif;overflow-wrap:anywhere}
+#words{overflow:hidden}
+#dialogMeasure{position:absolute;visibility:hidden;pointer-events:none;height:auto;inset:auto}
+.dialog button{min-height:44px;min-width:44px;padding:2px;color:#fff8ea;background:#74483c;font-size:12px}
+.dialog button:hover{background:#8b5144}
+.dialog button:focus-visible{outline-color:#6c413d}
+.footer{display:flex;align-items:center;gap:3px}
+#next{font-size:24px;line-height:1}
+#lineCount{display:none}
+.soundSettings{display:grid;gap:4px;margin-top:10px;font-size:13px}
+.soundSettings label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
+.soundSettings input[type=range]{width:min(48%,180px);min-height:28px;accent-color:#e9bd7c}
+.soundSettings input[type=checkbox]{width:20px;height:20px;accent-color:#e9bd7c}
+.soundSettings select{min-height:36px}
+.endPanel{text-align:center;width:min(94%,610px);max-height:100%;overflow:auto}
+.endPanel h1{font:bold clamp(21px,3.5vw,40px) Georgia,serif;margin:0;color:#ffdb9e}
+.endPanel p{margin:6px 0}
+.endPanel img{height:clamp(29px,7vw,80px);image-rendering:pixelated}
+.statrow{display:flex;justify-content:center;gap:12px;margin:6px;font-size:clamp(11px,1.4vw,15px)}
+.statrow strong{font-size:1.4em;color:#f4c887}
+#invoiceRows{display:grid;grid-template-columns:1fr auto;text-align:left;gap:2px 12px;max-height:4.2em;overflow:auto;margin:5px auto;padding:4px 9px;width:min(100%,300px);background:#342837;border-radius:5px}
+#invoiceRows dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#achList{max-height:3em;overflow:auto}
+.creditsPanel{text-align:center}
+#creditPortrait{image-rendering:pixelated;object-fit:contain;border:3px double #d5a569}
+#credits[data-gull-gag]{align-items:flex-end;background:linear-gradient(0deg,#251e2ac7,transparent 52%)}
+#credits[data-gull-gag] .creditsPanel{width:auto;padding:5px 9px;display:flex;align-items:center;gap:8px;text-align:left}
+#credits[data-gull-gag] h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#credits[data-gull-gag] p{margin:0;font-size:clamp(10px,2.8vw,13px)}
+#credits[data-gull-gag] button{flex:none;font-size:12px}
+.landscapeHint{display:none}
+@media (any-pointer:coarse),(hover:none){
+ .stage{width:min(100%,calc((100dvh - var(--dock) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),1280px)}
+ .controls:not([hidden]){display:flex}
+ .keyboardHint{display:none}
+}
+@media (orientation:portrait){
+ .stage{width:min(100%,600px)}
+ .scene:has(#menu:not([hidden])),.scene:has(#end:not([hidden])),.scene:has(#paused:not([hidden])),.scene:has(#credits:not([hidden])){min-height:295px;background:#332936}
+ .scene:has(#paused:not([hidden])){min-height:328px}
+ .scene:has(.layer:not([hidden])) canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ .menuPanel{width:98%;grid-template-columns:1fr minmax(56px,25%);padding:11px}
+ .menuPanel p{font-size:12px}
+ .menuPanel .actions{gap:4px}
+ .menuPanel .actions button{padding-inline:7px;font-size:12px}
+ .landscapeHint{display:block}
+ .hud{right:76px;left:5px;top:5px;font-size:11px;gap:3px}
+ .hud span,.objective{padding:2px 4px}
+ #pause{top:4px;right:4px;padding-inline:6px;min-width:44px}
+ .endPanel{padding:9px}
+}
+@media (orientation:landscape) and (max-height:440px){
+ .menuPanel{width:min(95%,650px)}
+ .menuPanel h1{font-size:clamp(21px,7dvh,38px)}
+ .menuPanel h2{font-size:clamp(16px,4.6dvh,24px)}
+ .menuPanel p{font-size:12px;margin:4px 0 7px}
+ .panel{padding:10px}
+ .soundSettings{gap:2px;margin-top:6px}
+ .layer{padding:8px}
+}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+/* The title artwork remains visible above a small, readable action panel. */
+#menu{align-items:flex-end;background:linear-gradient(0deg,#211a2bd9,transparent 56%);padding:clamp(7px,1.65vw,21px)}
+.menuPanel{display:block;width:min(95%,730px);max-width:none;padding:clamp(9px,1.45vw,17px);background:#382a3bee}
+.menuPanel .small{margin:5px 0 0}
+.menuPanel .actions{justify-content:center}
+.menuPanel .tagline{text-align:center;margin:0 0 7px;color:#ffeac6;font-family:Georgia,serif;font-size:clamp(13px,1.55vw,19px)}
+.saveModal{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;color:var(--cream);margin:auto}
+.saveModal::backdrop{background:#211923b8}
+.saveModal p{line-height:1.4}
+#start,#again,#saveBackup,.saveModal button,.backupPicker input{-webkit-tap-highlight-color:transparent}
+.backupPicker{display:grid;gap:7px;margin-block:14px}
+.backupPicker input{width:100%;min-width:0;font-size:.9em}
+.backupPicker input::file-selector-button{min-height:44px;border:1px solid #ca9f6e;border-radius:7px;color:var(--cream);background:#574153;padding:5px 9px;margin-right:7px}
+.saveModal button:disabled{opacity:.55;cursor:default}
+.endPanel .actions{justify-content:center}
+.visuallyHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.keysHelp{margin:5px 0 0;text-align:center;color:#f3dcc3;font-size:clamp(11px,1.22vw,14px);line-height:1.45}
+.keysHelp kbd{color:#ffdfa8;font:inherit;font-weight:700}
+#paused .keysHelp{text-align:left;font-size:11px}
+.audioStatus{margin:1px 0;color:#f3dcc3;font-size:11px;text-align:center}
+.audioStatus:empty{display:none}
+#pauseAudioCheck{justify-self:start;min-height:32px;padding:3px 9px}
+.guide{position:absolute;left:50%;transform:translateX(-50%);top:43%;z-index:2;max-width:90%;width:max-content;
+ padding:4px 8px;color:#fff1cb;text-align:center;background:#3c2b3be8;border:1px solid #d5a670;border-radius:5px;
+ font-size:clamp(11px,1.6vw,14px);pointer-events:none}
+.zoomMeter{--ready:100%;width:42px;height:4px;margin-left:5px;display:inline-block;vertical-align:middle;
+ background:linear-gradient(to right,#f2cc86 var(--ready),#725469 var(--ready));border-radius:3px}
+.hud #zoomMeter{padding:0;border:0;background:linear-gradient(to right,#f2cc86 var(--ready),#725469 var(--ready))}
+@media (any-pointer:coarse),(hover:none){
+ .menuPanel .keysHelp,#paused .keysHelp{display:none}
+}
+@media (orientation:portrait){
+ .scene:has(#menu:not([hidden])){min-height:0}
+ .scene:has(#menu:not([hidden])) canvas{position:static;height:auto;object-fit:contain}
+ .scene #menu{position:relative;background:#33273a;overflow:visible}
+ .scene #paused{position:relative;min-height:354px;overflow:visible}
+ .menuPanel{width:100%}
+ .menuPanel .landscapeHint{text-align:center}
+ .zoomLabel{display:none!important}
+ .guide{top:35%}
+}
+@media (orientation:landscape) and (max-height:440px) {
+ .stage:has(#paused:not([hidden])){width:min(100%,calc((100dvh - 23px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),1280px)}
+}
+/* iOS selection and touch callouts are disabled only on the play controls. */
+#controls,#controls *{
+ -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+ -webkit-user-drag:none;touch-action:none;
+}
+#portrait{display:block;object-fit:cover;object-position:center 23%;width:100%;max-height:100%;
+ aspect-ratio:4/5;border:1px solid #ac7549;border-radius:3px}
+@media (any-pointer:coarse),(hover:none){
+ .controls:not([hidden]){position:absolute;inset:auto 0 0;height:var(--dock);align-items:center}
+}
+@media (hover:hover) and (not (any-pointer:coarse)){
+ .stage[data-play-dock]:has(#dialog[hidden]){padding-bottom:0;margin-bottom:var(--dock)}
+}
+@media (orientation:portrait) and (any-pointer:coarse), (orientation:portrait) and (hover:none){
+ body:has(.stage[data-play-dock]){
+  align-items:end;
+  padding-bottom:max(clamp(8px,4dvh,38px),env(safe-area-inset-bottom));
+  padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right));
+ }
+ .stage[data-play-dock]{width:min(100%,600px,calc((100dvh - var(--dock) - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9))}
+ .controls:not([hidden]){padding:4px 7px}
+ .controlgroup button{min-height:55px}
+}
+@media (max-width:355px) {
+ .dialog{inset-inline:3px;grid-template-columns:29px minmax(0,1fr);gap:4px;padding-inline:3px}
+ .dialogBody,.footer{gap:2px}
+}
+</style>
+</head>
+<body>
+<main id="stage" class="stage" aria-label="Jake the Dog game">
+ <div class="scene">
+  <canvas id="game" tabindex="-1" aria-label="Side-scrolling game"></canvas>
+  <div id="menu" class="layer">
+   <div class="panel menuPanel">
+    <h1 class="visuallyHidden">Jake the Dog: Operation Strawberry</h1>
+    <p class="tagline">Small dog. Big ego. Missing strawberry.</p>
+    <div class="actions">
+     <button class="primary" id="start">New game</button>
+     <button id="continue" hidden>Continue</button>
+     <button id="mute">Sound on</button>
+     <button id="audioCheck">Test sound</button>
+     <button id="saveBackup">Save backup</button>
+    </div>
+    <p class="keysHelp"><kbd>A / ←</kbd> and <kbd>D / →</kbd> Move · <kbd>W / ↑ / Space</kbd> Jump · <kbd>E</kbd> Bark · <kbd>Shift</kbd> Zoomies · <kbd>Esc</kbd> Pause · <kbd>Enter</kbd> Dialogue</p>
+    <p class="small landscapeHint">Landscape gives you a larger view.</p>
+    <p class="audioStatus" id="audioStatus" role="status"></p>
+    <p class="small" id="storageStatus" role="status" hidden>Browser storage is unavailable. Download a backup to keep your progress after closing this page.</p>
+   </div>
+  </div>
+  <div id="hud" class="hud" hidden>
+   <span id="chapter"></span>
+   <div><span id="health" role="img" aria-label="Jake has 3 of 3 hearts">♥♥♥</span><span aria-label="Treats">🦴 <b id="treats">0</b></span><span>Bill: <b id="bill">£0</b></span><span class="zoomLabel">Zoomies <i id="zoomMeter" class="zoomMeter" aria-hidden="true"></i></span></div>
+   <div id="objective" class="objective"></div>
+  </div>
+  <button id="pause" hidden>Pause</button>
+  <div id="guide" class="guide" hidden></div>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="dance" class="dance" hidden>Follow George’s cue<strong id="dancePrompt"></strong><small id="danceProgress"></small></div>
+  <div id="paused" class="layer" role="dialog" aria-labelledby="pauseTitle" hidden>
+   <div class="panel">
+    <h2 id="pauseTitle">Paused</h2>
+    <div class="actions">
+     <button id="resume" class="primary">Resume</button><button id="restart">Restart chapter</button>
+     <button id="home">Main menu</button><button id="pauseMute">Sound on</button>
+    </div>
+    <p class="keysHelp"><kbd>A / ←</kbd>, <kbd>D / →</kbd> Move · <kbd>W / ↑ / Space</kbd> Jump · <kbd>E</kbd> Bark · <kbd>Shift</kbd> Zoomies · <kbd>Esc</kbd> Resume · <kbd>Enter</kbd> Dialogue</p>
+    <div class="soundSettings">
+     <label>Music <input id="musicVolume" type="range" min="0" max="100" value="57"></label>
+     <label>Effects <input id="effectsVolume" type="range" min="0" max="100" value="85"></label>
+     <label>Screen shake <select id="screenShake"><option value="off">Off</option><option value="on">On</option></select></label>
+     <label>Frame rate <select id="frameRate"><option value="auto">Auto up to 60 FPS</option><option value="30">30 FPS</option></select></label>
+    </div>
+      <button id="assist" hidden>Enable checkpoint help</button>
+      <button id="pauseAudioCheck">Test sound</button>
+      <p class="audioStatus" id="pauseAudioStatus" role="status"></p>
+   </div>
+  </div>
+  <div id="end" class="layer" hidden>
+   <div class="panel endPanel">
+    <h1>Operation complete!</h1>
+    <img id="endJake" alt="Jake reunited with strawberry">
+    <p>Strawberry recovered. Seagull defeated. Ironing ruined.</p>
+    <div class="statrow">
+     <div>Damage invoice<br><strong id="finalBill"></strong></div>
+     <div>Treats collected<br><strong id="finalTreats"></strong></div>
+     <div>Active time<br><strong id="finalTime"></strong></div>
+    </div>
+    <p class="small">Adventure time including dialogue <b id="adventureTime"></b></p>
+    <dl class="small" id="invoiceRows" aria-label="Itemised damage invoice" tabindex="0"></dl>
+    <p class="small" id="invoiceDiscount">Puppy-eyes discount: 100% · Amount due £0</p>
+    <p class="small">Secrets: <b id="secretTotal"></b></p>
+    <p class="small" id="achList"></p>
+    <p class="small" id="bonusEnd" hidden>Head of Loss Prevention — Jake falls asleep on his employment contract.</p>
+    <p class="small">Payment terms: unlimited puppy eyes.</p>
+    <div class="actions">
+     <button id="watchCredits">Credits</button><button id="finishHome">Main menu</button><button id="again" class="primary">Play again</button>
+    </div>
+   </div>
+  </div>
+  <div id="credits" class="layer" hidden>
+   <div class="panel creditsPanel">
+    <h2 id="creditName"></h2>
+    <img id="creditPortrait" width="86" height="108" alt="Cast artwork">
+    <p id="creditLine"></p><button id="skipCredits">Skip credits</button>
+   </div>
+  </div>
+ </div>
+ <div id="controls" class="controls" hidden>
+  <div class="controlgroup">
+   <button data-control="left" aria-label="Move left"><b>←</b><small>LEFT</small></button>
+   <button data-control="right" aria-label="Move right"><b>→</b><small>RIGHT</small></button>
+  </div>
+  <div class="controlgroup">
+   <button data-control="bark" aria-label="Bark or interact"><b>!</b><small>BARK / USE</small></button>
+   <button data-control="dash" id="dash" aria-label="Zoomies"><b>»</b><small>ZOOMIES</small></button>
+   <button data-control="jump" aria-label="Jump"><b>↑</b><small>JUMP</small></button>
+  </div>
+ </div>
+ <div id="dialog" class="dialog" hidden role="dialog" aria-label="Character dialogue">
+  <img id="portrait" draggable="false" alt="Character portrait">
+  <div class="dialogBody">
+   <div id="dialogCopy" aria-live="polite" aria-atomic="true"><h3 id="speaker"></h3><p id="words"></p></div>
+   <div class="footer"><small id="lineCount"></small><button id="skip" aria-label="Skip conversation" aria-keyshortcuts="S">Skip</button><button id="next" aria-label="Next dialogue page">›</button></div>
+   <p id="dialogMeasure" aria-hidden="true"></p>
+  </div>
+ </div>
+ <dialog id="newGameConfirm" class="panel saveModal" aria-labelledby="newGameTitle" aria-describedby="newGameNotice">
+  <h2 id="newGameTitle">Start a new game?</h2>
+  <p id="newGameNotice">Starting a new adventure replaces your saved game in this browser.</p>
+  <div class="actions">
+   <button id="cancelNewGame" autofocus>Keep my save</button>
+   <button id="backupBeforeNewGame">Download backup</button>
+   <button id="confirmNewGame" class="primary">Start new game</button>
+  </div>
+ </dialog>
+ <dialog id="backupDialog" class="panel saveModal" aria-labelledby="backupTitle" aria-describedby="backupDescription">
+  <h2 id="backupTitle">Save backup</h2>
+  <p id="backupDescription">Keep a copy of your progress or restore it from a previous backup. Restoring replaces the save in this browser.</p>
+  <button id="downloadBackup">Download backup</button>
+  <label class="backupPicker">Select a backup file <input id="backupFile" type="file" accept=".json,application/json"></label>
+  <p class="small" id="backupStatus" role="status" hidden></p>
+  <div class="actions">
+   <button id="closeBackup" autofocus>Close</button>
+   <button id="restoreBackup" class="primary" disabled>Restore backup</button>
+  </div>
+ </dialog>
+</main>
+<script>/*__ART__*/</script>
+<script>/*__LEVELS__*/</script>
+<script>/*__AUDIO__*/</script>
+<script>/*__VISUALS__*/</script>
+<script>/*__GAME__*/</script>
+</body>
+</html>

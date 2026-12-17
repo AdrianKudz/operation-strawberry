@@ -1,0 +1,381 @@
+{
+  "browser": "Chromium 156.0.8078.79",
+  "suite": {
+    "total": 34,
+    "passed_in_full_run": 33,
+    "full_run_seconds": 293.84,
+    "sole_failure_passed_in_isolation": true
+  },
+  "route": {
+    "desktop": {
+      "passed": true,
+      "chapters": [
+        {
+          "chapter": 1,
+          "seconds": 17.97
+        },
+        {
+          "chapter": 2,
+          "seconds": 19.5
+        },
+        {
+          "chapter": 3,
+          "seconds": 23.35
+        },
+        {
+          "chapter": 4,
+          "seconds": 21.57
+        },
+        {
+          "chapter": 5,
+          "seconds": 18
+        },
+        {
+          "chapter": 6,
+          "seconds": 26.75
+        },
+        {
+          "chapter": 7,
+          "seconds": 29.65
+        },
+        {
+          "chapter": 8,
+          "seconds": 16.43
+        },
+        {
+          "chapter": 9,
+          "seconds": 19.55
+        },
+        {
+          "chapter": 10,
+          "seconds": 31
+        }
+      ],
+      "stops": [
+        5,
+        4,
+        5,
+        6,
+        5,
+        5,
+        3,
+        4,
+        4,
+        3
+      ],
+      "dialoguesSkipped": 32,
+      "secrets": [],
+      "seconds": 223.77,
+      "damage": 510,
+      "treats": 110
+    },
+    "portrait": {
+      "passed": true,
+      "chapters": [
+        {
+          "chapter": 1,
+          "seconds": 17.97
+        },
+        {
+          "chapter": 2,
+          "seconds": 19.5
+        },
+        {
+          "chapter": 3,
+          "seconds": 23.35
+        },
+        {
+          "chapter": 4,
+          "seconds": 21.57
+        },
+        {
+          "chapter": 5,
+          "seconds": 18
+        },
+        {
+          "chapter": 6,
+          "seconds": 26.75
+        },
+        {
+          "chapter": 7,
+          "seconds": 29.65
+        },
+        {
+          "chapter": 8,
+          "seconds": 16.43
+        },
+        {
+          "chapter": 9,
+          "seconds": 19.55
+        },
+        {
+          "chapter": 10,
+          "seconds": 31
+        }
+      ],
+      "stops": [
+        5,
+        4,
+        5,
+        6,
+        5,
+        5,
+        3,
+        4,
+        4,
+        3
+      ],
+      "dialoguesSkipped": 32,
+      "secrets": [],
+      "seconds": 223.77,
+      "damage": 510,
+      "treats": 110
+    }
+  },
+  "compact_dialogue": [
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        5,
+        531.5,
+        380,
+        213.75
+      ],
+      "strip": 58,
+      "overlap": -3,
+      "fits": true,
+      "overflow": 0,
+      "ratio": 0.27134502923976606,
+      "portrait": 210
+    },
+    {
+      "viewport": [
+        430,
+        932
+      ],
+      "canvas": [
+        5,
+        593.484375,
+        420,
+        236.25
+      ],
+      "strip": 58,
+      "overlap": -3,
+      "fits": true,
+      "overflow": 0,
+      "ratio": 0.2455026455026455,
+      "portrait": 210
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "canvas": [
+        151,
+        10.5625,
+        542,
+        304.875
+      ],
+      "strip": 58,
+      "overlap": -3,
+      "fits": true,
+      "overflow": 0,
+      "ratio": 0.1902419024190242,
+      "portrait": 210
+    },
+    {
+      "viewport": [
+        390,
+        390
+      ],
+      "canvas": [
+        5,
+        95.65625,
+        380,
+        213.75
+      ],
+      "strip": 58,
+      "overlap": -3,
+      "fits": true,
+      "overflow": 0,
+      "ratio": 0.27134502923976606,
+      "portrait": 210
+    },
+    {
+      "viewport": [
+        375,
+        310
+      ],
+      "canvas": [
+        9,
+        22.59375,
+        357,
+        200.8125
+      ],
+      "strip": 58,
+      "overlap": -3,
+      "fits": true,
+      "overflow": 0,
+      "ratio": 0.28882664176781825,
+      "portrait": 210
+    },
+    {
+      "viewport": [
+        568,
+        268
+      ],
+      "canvas": [
+        121.4375,
+        10.5625,
+        325.109375,
+        182.859375
+      ],
+      "strip": 58,
+      "overlap": -3,
+      "fits": true,
+      "overflow": 0,
+      "ratio": 0.31718362812953943,
+      "portrait": 210
+    },
+    {
+      "viewport": [
+        320,
+        480
+      ],
+      "canvas": [
+        5,
+        221.4375,
+        310,
+        174.375
+      ],
+      "strip": 58,
+      "overlap": -3,
+      "fits": true,
+      "overflow": 0,
+      "ratio": 0.3326164874551971,
+      "portrait": 210
+    }
+  ],
+  "concurrent_render_cadence": {
+    "auto": {
+      "fps": 50.1,
+      "median_ms": 16.9,
+      "p95_ms": 43.4
+    },
+    "30": {
+      "fps": 26.2,
+      "median_ms": 33.3,
+      "p95_ms": 82.8
+    }
+  },
+  "isolated_render_cadence": {
+    "auto": {
+      "fps": 54.6,
+      "median_ms": 16.7,
+      "p95_ms": 23.0
+    },
+    "30": {
+      "fps": 28.6,
+      "median_ms": 33.3,
+      "p95_ms": 41.8
+    }
+  },
+  "keyboard_to_first_movement_render": {
+    "count": 18,
+    "median_ms": 5.5,
+    "p95_ms": 25.6
+  },
+  "first_interaction_audio": [
+    {
+      "input": "desktop",
+      "track": "house",
+      "rms": 0.02042270486952144,
+      "diagnostic_clicked": false
+    },
+    {
+      "input": "portrait",
+      "track": "house",
+      "rms": 0.026265752193572536,
+      "diagnostic_clicked": false
+    },
+    {
+      "input": "keyboard",
+      "track": "house",
+      "rms": 0.02919517629703803,
+      "diagnostic_clicked": false
+    }
+  ],
+  "click_only_first_cue": {
+    "rms": 0.010383277363499446,
+    "music": 0
+  },
+  "post_mix_audio_rms": {
+    "menu": 0.007652910037514862,
+    "house": 0.032370145458738384,
+    "lounge": 0.020513696021902207,
+    "bike": 0.006696220201537736,
+    "studio": 0.009363511329993133,
+    "brick": 0.006479828202870144,
+    "gym": 0.01762424038023493,
+    "stage": 0.00868441799686083,
+    "teen": 0.009170349354598276,
+    "park": 0.02767784076454882,
+    "beach": 0.025371914459657318,
+    "boss-theme": 0.04249469826952263,
+    "fx-bark": 0.00879832171544464,
+    "fx-jump": 0.024145633799224256,
+    "fx-land": 0.003088768105922926,
+    "fx-dash": 0.009854875487897095,
+    "fx-treat": 0.008364260966556092,
+    "fx-break": 0.01144783181948397,
+    "fx-squeak": 0.0032936153442018625,
+    "fx-goal": 0.005784938734227051,
+    "fx-crowd": 0.017896833729557495,
+    "fx-boss": 0.008810011713454,
+    "fx-remix": 0.0024926850005834904,
+    "dialogue": 0.010378435204324734,
+    "unmute": 0.008417119648444285,
+    "visibility-resume": 0.008781823910918427
+  },
+  "http_smoke": [
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "http": 200,
+      "canvas_height": 709.875,
+      "dialogue_height": 58,
+      "release_test_hook": false,
+      "errors": []
+    },
+    {
+      "viewport": [
+        430,
+        932
+      ],
+      "http": 200,
+      "canvas_height": 236.25,
+      "dialogue_height": 58,
+      "release_test_hook": false,
+      "errors": []
+    },
+    {
+      "viewport": [
+        932,
+        430
+      ],
+      "http": 200,
+      "canvas_height": 344.859375,
+      "dialogue_height": 58,
+      "release_test_hook": false,
+      "errors": []
+    }
+  ],
+  "release_sha256": "92f954c409df40f7620760c14482ea43eac545a165701d4400990982cad835c5",
+  "hosted_authentication": "Unverified. The Cloud egress proxy refused the HTTPS tunnel to the owner portal with HTTP 403."
+}

@@ -1,0 +1,198 @@
+{
+  "browser": "Chromium 156.0.8078.79",
+  "tests": {
+    "passed": 18,
+    "elapsed_wall_s": 59.749,
+    "cases": [
+      "test_all_scenes_and_release_integrity",
+      "test_checkpoints_intro_gate_boss_and_restart",
+      "test_controls_dialogue_pause_and_audio_settings",
+      "test_full_route_without_assistance",
+      "test_legacy_and_corrupt_saves_and_unavailable_storage",
+      "test_measured_render_cadence",
+      "test_optional_secrets_challenges_and_invoice",
+      "test_physics_motion_and_30_fps_fallback",
+      "test_viewports_multitouch_and_screenshots",
+      "test_m25_capture_gameplay_cast",
+      "test_m25_cast_and_expressions",
+      "test_m25_credits_preferences_and_coast",
+      "test_m25_extended_touch_hold_and_native_gesture_recovery",
+      "test_m2_art_at_gameplay_scale",
+      "test_m2_audio_output_and_interruption",
+      "test_m2_keyboard_and_default_motion",
+      "test_m2_native_input_to_render_latency",
+      "test_m2_touch_actions_together"
+    ]
+  },
+  "section_routes": [
+    {
+      "viewport": "desktop",
+      "passed": true,
+      "chapters": [
+        {
+          "chapter": 1,
+          "seconds": 14.2
+        },
+        {
+          "chapter": 2,
+          "seconds": 14.67
+        },
+        {
+          "chapter": 3,
+          "seconds": 17.9
+        },
+        {
+          "chapter": 4,
+          "seconds": 13.77
+        },
+        {
+          "chapter": 5,
+          "seconds": 14.4
+        },
+        {
+          "chapter": 6,
+          "seconds": 12.62
+        },
+        {
+          "chapter": 7,
+          "seconds": 11.08
+        },
+        {
+          "chapter": 8,
+          "seconds": 12.35
+        },
+        {
+          "chapter": 9,
+          "seconds": 15.5
+        },
+        {
+          "chapter": 10,
+          "seconds": 27.02
+        }
+      ],
+      "seconds": 153.5,
+      "damage": 295,
+      "treats": 69
+    },
+    {
+      "viewport": "portrait",
+      "passed": true,
+      "chapters": [
+        {
+          "chapter": 1,
+          "seconds": 14.2
+        },
+        {
+          "chapter": 2,
+          "seconds": 14.67
+        },
+        {
+          "chapter": 3,
+          "seconds": 17.9
+        },
+        {
+          "chapter": 4,
+          "seconds": 13.77
+        },
+        {
+          "chapter": 5,
+          "seconds": 14.4
+        },
+        {
+          "chapter": 6,
+          "seconds": 12.62
+        },
+        {
+          "chapter": 7,
+          "seconds": 11.08
+        },
+        {
+          "chapter": 8,
+          "seconds": 12.35
+        },
+        {
+          "chapter": 9,
+          "seconds": 15.5
+        },
+        {
+          "chapter": 10,
+          "seconds": 27.02
+        }
+      ],
+      "seconds": 153.5,
+      "damage": 295,
+      "treats": 69
+    }
+  ],
+  "loopback_http": [
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "status": 200,
+      "errors": []
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "status": 200,
+      "errors": []
+    }
+  ],
+  "landscape_render_cadence": {
+    "auto": {
+      "fps": 60.0,
+      "median_ms": 16.7,
+      "p95_ms": 17.1
+    },
+    "30": {
+      "fps": 30.0,
+      "median_ms": 33.3,
+      "p95_ms": 33.5
+    }
+  },
+  "native_keyboard_latency": {
+    "count": 18,
+    "median_ms": 27.2,
+    "p95_ms": 28.6
+  },
+  "post_mix_rms": {
+    "menu": 0.006506994832802331,
+    "house": 0.02151735672363876,
+    "lounge": 0.02977830129272102,
+    "bike": 0.003906818143510407,
+    "studio": 0.0113747827017346,
+    "brick": 0.011180508073338065,
+    "gym": 0.004813862688564463,
+    "stage": 0.008586077374635263,
+    "teen": 0.008802495898463445,
+    "park": 0.004943480082173602,
+    "beach": 0.013857425217844782,
+    "boss-theme": 0.013787947614573432,
+    "fx-bark": 0.00879832171544464,
+    "fx-jump": 0.008718718380020411,
+    "fx-land": 0.006214533603513249,
+    "fx-dash": 0.009854875487897095,
+    "fx-treat": 0.008364260966556092,
+    "fx-break": 0.013916649977064235,
+    "fx-squeak": 0.037861245356807405,
+    "fx-goal": 0.005784938734227051,
+    "fx-crowd": 0.008025100920292546,
+    "fx-boss": 0.008810011713454,
+    "fx-remix": 0.004742483900561438,
+    "dialogue": 0.010378435204324734,
+    "unmute": 0.007586632742214288,
+    "visibility-resume": 0.004869011728593665
+  }
+}
