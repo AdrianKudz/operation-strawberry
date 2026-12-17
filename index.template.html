@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#27232e">
+<meta name="theme-color" content="#2b2030">
 <meta name="application-version" content="1.0">
+<meta name="application-edition" content="Definitive Edition">
 <link rel="icon" type="image/png" href="/*__ICON__*/">
-<title>Jake the Dog: Operation Strawberry</title>
+<title>Jake the Dog: Operation Strawberry | Version 1.0 — Definitive Edition</title>
 <style>
-:root{color-scheme:dark;--plum:#302633;--panel:#46333f;--gold:#e9bd7c;--cream:#fff0d8;--dock:64px}
+:root{color-scheme:dark;--plum:#302633;--panel:#453243;--gold:#e9bd7c;--cream:#fff0d8;--dock:64px;--stage-max:1728px}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 html{overscroll-behavior:none;-webkit-text-size-adjust:100%}
@@ -19,7 +20,8 @@ button{cursor:pointer;touch-action:manipulation;font-weight:650}
 button:hover{background:#6a4d5e}
 button:active,.controlgroup button.pressed{background:#965c48}
 :focus-visible{outline:3px solid #ffe098;outline-offset:2px}
-.stage{position:relative;width:min(100%,calc((100dvh - var(--dock) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),1280px);min-width:0;background:#2b2531;border:1px solid #b18a63;border-radius:9px;box-shadow:0 0 0 3px #332633,0 10px 30px #17151c70;overflow:hidden}
+.stage{position:relative;width:min(100%,calc((100dvh - var(--dock) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),var(--stage-max));min-width:0;background:#2b2531;border:1px solid #b18a63;border-radius:9px;box-shadow:0 0 0 3px #332633,0 10px 30px #17151c70;overflow:hidden}
+.stage:has(#menu:not([hidden])){width:min(100%,calc((100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),var(--stage-max))}
 .scene{position:relative;isolation:isolate}
 .stage[data-play-dock]{padding-bottom:var(--dock)}
 canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none}
@@ -28,22 +30,20 @@ canvas:focus-visible{outline-offset:-3px}
 .panel,.dialog{border:3px double var(--gold);box-shadow:0 0 0 2px #553b3a,0 4px #29232d;border-radius:8px}
 .panel{width:min(100%,490px);padding:clamp(10px,2vw,24px);background:#47343ff5}
 .panel h2{margin:0 0 8px;font-family:Georgia,serif;color:#ffdb9e}
-.menuPanel{width:min(84%,710px);display:grid;grid-template-columns:1fr minmax(70px,28%);gap:clamp(8px,3vw,26px);align-items:center}
-.menuPanel h1{font:bold clamp(22px,4.4vw,57px)/1 Georgia,serif;color:#ffdfab;margin:0}
-.menuPanel h2{font:bold clamp(15px,2.65vw,30px)/1.15 Georgia,serif;margin:5px 0}
-.menuPanel img{width:100%;height:auto;image-rendering:pixelated;border:3px double #ac7549;border-radius:6px}
-.menuPanel p{margin:7px 0 11px}
 .small{font-size:.8em;color:#edd1bf;line-height:1.35}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
-.primary{background:#9f494a;color:#fff7e5}
+.primary{background:#9f434e;color:#fff7e5}
 .primary:hover{background:#b25c56}
 .hud{position:absolute;top:8px;left:8px;right:108px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;font-size:clamp(11px,1.25vw,15px);pointer-events:none}
-.hud span,.objective{display:inline-block;padding:3px 7px;border:1px solid #cb9e6b;border-radius:4px;background:#41313bed}
-#health{color:#ff9a98;letter-spacing:.06em}
-.hud div:has(span){display:flex;gap:4px}
+.hudPill,.objective{display:inline-flex;gap:5px;align-items:center;padding:3px 7px;border:1px solid #cb9e6b;border-radius:4px;background:#352a37f2;min-width:0}
+.statusChips{display:flex;flex-wrap:wrap;gap:4px}
+.pixelIcon{display:inline-block;width:16px;height:16px;object-fit:contain;image-rendering:pixelated;flex:none;vertical-align:middle}
+.healthIcons{display:flex;gap:1px}
+.healthIcons .pixelIcon{width:14px;height:14px}
+.healthText{font-size:0;line-height:0}
 .stage:has(#dialog[data-cinematic]:not([hidden])) #hud{visibility:hidden}
 .objective{flex:none;max-width:100%;font-size:.92em;color:#ffe1a4}
-#pause{position:absolute;top:6px;right:7px;z-index:2;font-size:clamp(11px,1.4vw,14px);background:#493743ef}
+#pause{position:absolute;top:6px;right:7px;z-index:2;display:flex;align-items:center;gap:5px;font-size:clamp(11px,1.4vw,14px);background:#493743ef}
 .toast,.dance{position:absolute;left:50%;transform:translateX(-50%);top:22%;z-index:2;text-align:center;max-width:94%;padding:5px 10px;color:#fff2d5;background:#3c2d40f5;border:1px solid var(--gold);border-radius:6px;font-size:clamp(11px,1.4vw,15px);pointer-events:none}
 .toast{top:auto;bottom:4%;width:max-content;opacity:0;transition:opacity .18s}
 .toast.show{opacity:1}
@@ -51,8 +51,8 @@ canvas:focus-visible{outline-offset:-3px}
 .dance strong{display:block;color:#ffda85;font-size:1.2em}
 .controls{display:none;justify-content:space-between;gap:8px;background:#302633;border-top:1px solid #b69065;padding:7px 8px;touch-action:none}
 .controlgroup{display:flex;gap:5px}
-.controlgroup button{touch-action:none;min-width:48px;min-height:48px;height:48px;padding:3px 7px;background:#514050;display:grid;place-content:center;line-height:1;box-shadow:0 2px #231d2a}
-.controlgroup button b{font-size:21px}
+.controlgroup button{touch-action:none;min-width:48px;min-height:48px;height:48px;padding:3px 7px;background:#514050;display:grid;place-content:center;justify-items:center;line-height:1;box-shadow:0 2px #231d2a}
+.controlgroup .pixelIcon{width:18px;height:18px}
 .controlgroup button small{font-size:9px;margin-top:2px;white-space:nowrap}
 .cool{opacity:.63}
 .dialog{position:absolute;z-index:4;inset:auto 4px 3px;height:calc(var(--dock) - 6px);
@@ -60,8 +60,8 @@ canvas:focus-visible{outline-offset:-3px}
  background:linear-gradient(135deg,#fae3b0,#ebc38a);color:#452d2a;cursor:pointer;touch-action:manipulation}
 .dialogBody{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
 #dialogCopy{height:100%;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
-.dialog h3{margin:0;color:#793a36;font-size:clamp(11px,2.8vw,13px);line-height:1.12}
-.dialog p{margin:0;font:bold clamp(13px,2.9vw,15px)/1.12 Georgia,serif;overflow-wrap:anywhere}
+.dialog h3{margin:0;color:#79313d;font-size:clamp(11px,2.8vw,13px);line-height:1.12}
+.dialog p{margin:0;font:bold clamp(13px,2.9vw,16px)/1.12 Georgia,serif;overflow-wrap:anywhere}
 #words{overflow:hidden}
 #dialogMeasure{position:absolute;visibility:hidden;pointer-events:none;height:auto;inset:auto}
 .dialog button{min-height:44px;min-width:44px;padding:2px;color:#fff8ea;background:#74483c;font-size:12px}
@@ -79,8 +79,11 @@ canvas:focus-visible{outline-offset:-3px}
 .endPanel h1{font:bold clamp(21px,3.5vw,40px) Georgia,serif;margin:0;color:#ffdb9e}
 .endPanel p{margin:6px 0}
 .endPanel img{height:clamp(29px,7vw,80px);image-rendering:pixelated}
-.statrow{display:flex;justify-content:center;gap:12px;margin:6px;font-size:clamp(11px,1.4vw,15px)}
+.statrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0;font-size:clamp(11px,1.4vw,15px)}
+.statrow>div{padding:6px 3px 5px;border:1px solid #a7805c;border-radius:5px;background:#302532}
 .statrow strong{font-size:1.4em;color:#f4c887}
+.resultHeader{display:flex;align-items:center;justify-content:center;gap:8px}
+.endPanel .resultHeader img{width:24px;height:24px;flex:none}
 #invoiceRows{display:grid;grid-template-columns:1fr auto;text-align:left;gap:2px 12px;max-height:4.2em;overflow:auto;margin:5px auto;padding:4px 9px;width:min(100%,300px);background:#342837;border-radius:5px}
 #invoiceRows dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 #achList{max-height:3em;overflow:auto}
@@ -102,32 +105,31 @@ canvas:focus-visible{outline-offset:-3px}
  .scene:has(#menu:not([hidden])),.scene:has(#end:not([hidden])),.scene:has(#paused:not([hidden])),.scene:has(#credits:not([hidden])){min-height:295px;background:#332936}
  .scene:has(#paused:not([hidden])){min-height:328px}
  .scene:has(.layer:not([hidden])) canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
- .menuPanel{width:98%;grid-template-columns:1fr minmax(56px,25%);padding:11px}
- .menuPanel p{font-size:12px}
- .menuPanel .actions{gap:4px}
- .menuPanel .actions button{padding-inline:7px;font-size:12px}
  .landscapeHint{display:block}
  .hud{right:76px;left:5px;top:5px;font-size:11px;gap:3px}
- .hud span,.objective{padding:2px 4px}
+ .hudPill,.objective{padding:2px 4px}
  #pause{top:4px;right:4px;padding-inline:6px;min-width:44px}
  .endPanel{padding:9px}
 }
 @media (orientation:landscape) and (max-height:440px){
- .menuPanel{width:min(95%,650px)}
- .menuPanel h1{font-size:clamp(21px,7dvh,38px)}
- .menuPanel h2{font-size:clamp(16px,4.6dvh,24px)}
- .menuPanel p{font-size:12px;margin:4px 0 7px}
  .panel{padding:10px}
  .soundSettings{gap:2px;margin-top:6px}
  .layer{padding:8px}
 }
-@media (prefers-reduced-motion:reduce){.toast{transition:none}}
-/* The title artwork remains visible above a small, readable action panel. */
-#menu{align-items:flex-end;background:linear-gradient(0deg,#211a2bd9,transparent 56%);padding:clamp(7px,1.65vw,21px)}
-.menuPanel{display:block;width:min(95%,730px);max-width:none;padding:clamp(9px,1.45vw,17px);background:#382a3bee}
-.menuPanel .small{margin:5px 0 0}
-.menuPanel .actions{justify-content:center}
-.menuPanel .tagline{text-align:center;margin:0 0 7px;color:#ffeac6;font-family:Georgia,serif;font-size:clamp(13px,1.55vw,19px)}
+[data-reduce-motion] .toast{transition:none}
+#menu{justify-content:flex-start;padding:clamp(14px,4.3vw,72px);background:linear-gradient(90deg,#241927fa 0%,#241927eb 26%,#241927a0 43%,#2419270a 69%)}
+.menuPanel{width:min(53%,680px);min-width:216px;text-shadow:0 1px #241927}
+.menuPanel p{margin:0}
+.menuPanel h1{display:grid;gap:.15em;margin:0;color:#ffe4a9;font:bold clamp(28px,4.7vw,78px)/.98 Georgia,serif;letter-spacing:-.035em}
+.menuPanel h1 span:first-child{font-size:.55em;letter-spacing:0;color:#fff3d8}
+.menuTitleIcon{width:clamp(22px,3.1vw,48px);height:clamp(22px,3.1vw,48px);margin-bottom:clamp(6px,1.5vw,18px)}
+.menuPanel .edition{margin:clamp(9px,1.8vw,24px) 0 4px;color:#ffe1ae;font-size:clamp(11px,1.4vw,17px);font-weight:700}
+.menuPanel .tagline{color:#f3d9bc;font-size:clamp(12px,1.35vw,17px)}
+.menuPanel .actions{gap:7px;margin-top:clamp(6px,1.3vw,17px)}
+.menuPanel .menuUtilities{margin-top:6px}
+.menuUtilities button{padding-inline:8px;font-size:clamp(11px,1.2vw,14px)}
+.menuPanel .keysHelp{max-width:44ch;margin-top:10px;text-align:left}
+.menuPanel .small{margin-top:5px}
 .saveModal{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;color:var(--cream);margin:auto}
 .saveModal::backdrop{background:#211923b8}
 .saveModal p{line-height:1.4}
@@ -154,14 +156,28 @@ canvas:focus-visible{outline-offset:-3px}
  .menuPanel .keysHelp,#paused .keysHelp{display:none}
 }
 @media (orientation:portrait){
+ .stage:has(#menu:not([hidden])){width:min(100%,600px)}
  .scene:has(#menu:not([hidden])){min-height:0}
  .scene:has(#menu:not([hidden])) canvas{position:static;height:auto;object-fit:contain}
- .scene #menu{position:relative;background:#33273a;overflow:visible}
+ .scene #menu{position:relative;background:#33273a;overflow:visible;padding:12px 10px;text-align:center;justify-content:center;border-top:1px solid #c39970}
  .scene #paused{position:relative;min-height:354px;overflow:visible}
- .menuPanel{width:100%}
+ .menuPanel{width:100%;min-width:0}
+ .menuPanel h1{font-size:clamp(25px,7.2vw,43px)}
+ .menuTitleIcon{display:none}
+ .menuPanel .actions{justify-content:center}
+ .menuPanel .edition{margin-top:8px}
  .menuPanel .landscapeHint{text-align:center}
  .zoomLabel{display:none!important}
  .guide{top:35%}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #menu{padding:clamp(8px,2.6vw,34px)}
+ .menuPanel h1{font-size:clamp(25px,6.5dvh,53px)}
+ .menuTitleIcon{width:20px;height:20px;margin-bottom:5px}
+ .menuPanel .edition{margin:6px 0 4px}
+ .menuPanel .tagline,.menuPanel .keysHelp{display:none}
+ .menuPanel .actions{margin-top:6px;gap:4px}
+ .menuPanel .actions button{padding-inline:7px}
 }
 @media (orientation:landscape) and (max-height:440px) {
  .stage:has(#paused:not([hidden])){width:min(100%,calc((100dvh - 23px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),1280px)}
@@ -192,6 +208,8 @@ canvas:focus-visible{outline-offset:-3px}
 @media (max-width:355px) {
  .dialog{inset-inline:3px;grid-template-columns:29px minmax(0,1fr);gap:4px;padding-inline:3px}
  .dialogBody,.footer{gap:2px}
+ .controlgroup{gap:4px}
+ .controlgroup button{min-width:46px;padding-inline:4px}
 }
 </style>
 </head>
@@ -200,12 +218,16 @@ canvas:focus-visible{outline-offset:-3px}
  <div class="scene">
   <canvas id="game" tabindex="-1" aria-label="Side-scrolling game"></canvas>
   <div id="menu" class="layer">
-   <div class="panel menuPanel">
-    <h1 class="visuallyHidden">Jake the Dog: Operation Strawberry</h1>
+   <div class="menuPanel">
+    <img class="pixelIcon menuTitleIcon" data-icon="ui_berry" alt="">
+    <h1 aria-label="Jake the Dog: Operation Strawberry"><span>Jake the Dog</span><span>Operation Strawberry</span></h1>
+    <p class="edition">Version 1.0 — Definitive Edition</p>
     <p class="tagline">Small dog. Big ego. Missing strawberry.</p>
     <div class="actions">
      <button class="primary" id="start">New game</button>
      <button id="continue" hidden>Continue</button>
+    </div>
+    <div class="actions menuUtilities">
      <button id="mute">Sound on</button>
      <button id="audioCheck">Test sound</button>
      <button id="saveBackup">Save backup</button>
@@ -217,11 +239,16 @@ canvas:focus-visible{outline-offset:-3px}
    </div>
   </div>
   <div id="hud" class="hud" hidden>
-   <span id="chapter"></span>
-   <div><span id="health" role="img" aria-label="Jake has 3 of 3 hearts">♥♥♥</span><span aria-label="Treats">🦴 <b id="treats">0</b></span><span>Bill: <b id="bill">£0</b></span><span class="zoomLabel">Zoomies <i id="zoomMeter" class="zoomMeter" aria-hidden="true"></i></span></div>
-   <div id="objective" class="objective"></div>
+   <span class="hudPill"><img class="pixelIcon" data-icon="ui_paw" alt=""><span id="chapter"></span></span>
+   <div class="statusChips">
+    <span id="health" class="hudPill" role="img" aria-label="Jake has 3 of 3 hearts"><span id="healthText" class="healthText" aria-hidden="true">♥♥♥</span><span class="healthIcons" aria-hidden="true"><img class="pixelIcon heart" data-icon="ui_heart" alt=""><img class="pixelIcon heart" data-icon="ui_heart" alt=""><img class="pixelIcon heart" data-icon="ui_heart" alt=""></span></span>
+    <span class="hudPill" aria-label="Treats"><img class="pixelIcon" data-icon="strawberry_treat" alt=""><b id="treats">0</b></span>
+    <span class="hudPill">Bill <b id="bill">£0</b></span>
+    <span class="hudPill zoomLabel"><img class="pixelIcon" data-icon="ui_zoom" alt="">Zoomies <i id="zoomMeter" class="zoomMeter" aria-hidden="true"></i></span>
+   </div>
+   <div id="objective" class="objective"><img class="pixelIcon" data-icon="ui_berry" alt=""><span id="objectiveText"></span></div>
   </div>
-  <button id="pause" hidden>Pause</button>
+  <button id="pause" hidden><img class="pixelIcon" data-icon="ui_pause" alt="">Pause</button>
   <div id="guide" class="guide" hidden></div>
   <div id="toast" class="toast" role="status"></div>
   <div id="dance" class="dance" hidden>Follow George’s cue<strong id="dancePrompt"></strong><small id="danceProgress"></small></div>
@@ -237,6 +264,7 @@ canvas:focus-visible{outline-offset:-3px}
      <label>Music <input id="musicVolume" type="range" min="0" max="100" value="57"></label>
      <label>Effects <input id="effectsVolume" type="range" min="0" max="100" value="85"></label>
      <label>Screen shake <select id="screenShake"><option value="off">Off</option><option value="on">On</option></select></label>
+     <label>Decorative motion <select id="motion"><option value="system">Use device setting</option><option value="reduced">Reduced</option><option value="full">Full</option></select></label>
      <label>Frame rate <select id="frameRate"><option value="auto">Auto up to 60 FPS</option><option value="30">30 FPS</option></select></label>
     </div>
       <button id="assist" hidden>Enable checkpoint help</button>
@@ -246,7 +274,7 @@ canvas:focus-visible{outline-offset:-3px}
   </div>
   <div id="end" class="layer" hidden>
    <div class="panel endPanel">
-    <h1>Operation complete!</h1>
+    <div class="resultHeader"><img class="pixelIcon" data-icon="ui_berry" alt=""><h1>Operation complete!</h1></div>
     <img id="endJake" alt="Jake reunited with strawberry">
     <p>Strawberry recovered. Seagull defeated. Ironing ruined.</p>
     <div class="statrow">
@@ -256,8 +284,8 @@ canvas:focus-visible{outline-offset:-3px}
     </div>
     <p class="small">Adventure time including dialogue <b id="adventureTime"></b></p>
     <dl class="small" id="invoiceRows" aria-label="Itemised damage invoice" tabindex="0"></dl>
-    <p class="small" id="invoiceDiscount">Puppy-eyes discount: 100% · Amount due £0</p>
-    <p class="small">Secrets: <b id="secretTotal"></b></p>
+    <p class="small" id="invoiceDiscount">Puppy-eyes discount 100% · Amount due £0</p>
+    <p class="small"><img class="pixelIcon" data-icon="ui_paw" alt=""> Secrets found <b id="secretTotal"></b></p>
     <p class="small" id="achList"></p>
     <p class="small" id="bonusEnd" hidden>Head of Loss Prevention — Jake falls asleep on his employment contract.</p>
     <p class="small">Payment terms: unlimited puppy eyes.</p>
@@ -276,13 +304,13 @@ canvas:focus-visible{outline-offset:-3px}
  </div>
  <div id="controls" class="controls" hidden>
   <div class="controlgroup">
-   <button data-control="left" aria-label="Move left"><b>←</b><small>LEFT</small></button>
-   <button data-control="right" aria-label="Move right"><b>→</b><small>RIGHT</small></button>
+   <button data-control="left" aria-label="Move left"><img class="pixelIcon" data-icon="ui_left" alt=""><small>LEFT</small></button>
+   <button data-control="right" aria-label="Move right"><img class="pixelIcon" data-icon="ui_right" alt=""><small>RIGHT</small></button>
   </div>
   <div class="controlgroup">
-   <button data-control="bark" aria-label="Bark or interact"><b>!</b><small>BARK / USE</small></button>
-   <button data-control="dash" id="dash" aria-label="Zoomies"><b>»</b><small>ZOOMIES</small></button>
-   <button data-control="jump" aria-label="Jump"><b>↑</b><small>JUMP</small></button>
+   <button data-control="bark" aria-label="Bark or interact"><img class="pixelIcon" data-icon="ui_bark" alt=""><small>BARK / USE</small></button>
+   <button data-control="dash" id="dash" aria-label="Zoomies"><img class="pixelIcon" data-icon="ui_zoom" alt=""><small>ZOOMIES</small></button>
+   <button data-control="jump" aria-label="Jump"><img class="pixelIcon" data-icon="ui_jump" alt=""><small>JUMP</small></button>
   </div>
  </div>
  <div id="dialog" class="dialog" hidden role="dialog" aria-label="Character dialogue">
