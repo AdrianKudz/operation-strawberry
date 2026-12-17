@@ -4,19 +4,10 @@ const ROUTE_GATES=[
  ['shutter','BRIDGE CONTROL'],['foam','SOFT FOAM'],['velvet','MAIN STAGE'],
  ['oak','LANDING'],['park','PITCH GATE'],['shutter','SEAFRONT']
 ];
-const STOP_BARRIERS={
- cushion:['oak','HALL'],toolbox:['closet','TOOLS'],hall:['oak','BACK HALL'],garden:['garden','GARDEN PATH'],transit:['boarding','WAIT FOR PAUL'],
- furniture:['oak','LOUNGE'],patio:['patio','PATIO'],windowsill:['garden','DRIVEWAY'],driveway:['garden','STREET'],
- start:['course','START'],ramp:['course','RAMP RUN'],boost:['course','BOOST LANE'],tabletop:['course','STUNT LANE'],sprint:['course','FINISH'],
- curtains:['curtain','STUDIO'],bass:['curtain','LIVE ROOM'],bark:['shutter','VOCAL BOOTH'],squeak:['curtain','WINDOW BOOTH'],
- playback:['shutter','PLAYBACK'],curtainExit:['curtain','STUDIO EXIT'],
- lift:['shutter','LIFT BAY'],switch:['shutter','TROLLEY BAY'],loose:['shutter','ASSEMBLY'],bridge:['workrail','WORKBENCH'],camera:['shutter','CAMERA BAY'],
- belt:['gym','WARM-UP'],ball:['gym','TRAINING'],foam:['gym','FOAM LANE'],cardio:['gym','CARDIO'],packet:['oak','GYM EXIT'],
- rehearsal:['velvet','REHEARSAL'],rig:['shutter','LIGHTING'],bow:['velvet','STAGE EXIT'],
- phone:['oak','BEDROOM'],underbed:['closet','BEDROOM'],laundry:['closet','LAUNDRY'],door:['oak','HALL'],
- ralph:['park','PARK PATH'],practice:['park','PRACTICE'],flag:['park','CLUB PATH'],goodbye:['park','PARK EXIT'],
- remote:['closet','STORAGE'],clutter:['shutter','STORE ROOM'],scarf:['closet','COAT STORE']
-};
+// A cue can be passed. Leave collision only where a physical object
+// closes the route, with the same world position used for its artwork.
+const PHYSICAL_MAIN=new Set([2,5,6,8]);
+const STOP_BARRIERS={transit:['boarding','WAIT FOR PAUL']};
 const EXIT_STAGING=[['road','THE FLAT'],['road','STUNT COURSE'],['road','STUDIO'],['curtain','EXIT'],
  ['shutter','WORKSHOP EXIT'],['oak','GYM EXIT'],['velvet','STAGE DOOR'],['oak','HALL'],['road','BOB’S PLACE'],['road','SANDIE']];
 const STOP_PICKUPS={
@@ -33,13 +24,17 @@ function routeBarrier(id,limit,style){
 }
 function routeObstruction(stop=nextStop()){
  const local=stop&&stopBarrier(stop);
- if(!gate.done&&(!local||gate.x+26<local.limit)) return routeBarrier('main',gate.x+26,ROUTE_GATES[idx]);
+ const main=mainBarrier();
+ if(main&&(!local||main.limit<local.limit)) return main;
  if(local) return local;
  if(boss?.introduced&&!boss.dead){
   const retreat=boss.hp===1;
   return routeBarrier(retreat?'beach-end':'beach-path',boss.x+(retreat?250:110),['breakwater','BEACH PATH']);
  }
  return null;
+}
+function mainBarrier(){
+ return !gate.done&&PHYSICAL_MAIN.has(idx)?routeBarrier('main',gate.x+26,ROUTE_GATES[idx]):null;
 }
 function hintAtBarrier(barrier,blocked){
  if(!blocked||!barrier||barrier.id.startsWith('beach-')){
@@ -57,9 +52,9 @@ function openRoute(barrier){
 function openStopRoute(stop){
  openRoute(stopBarrier(stop));
 }
-function stopBarrier([id,x]){
- const limit=id==='bridge'?world.gaps[0][1]+20:id==='transit'?TRANSIT_DOOR-12:x+96;
- return routeBarrier(id,limit,STOP_BARRIERS[id]);
+function stopBarrier([id]){
+ const style=STOP_BARRIERS[id];
+ return style?routeBarrier(id,TRANSIT_DOOR-12,style):null;
 }
 function transitOpening(){
  if(!world.stops.has('transit')) return 0;

@@ -12,9 +12,11 @@ class Grounding(baseline.MilestoneOne):
         result = page.evaluate("""()=>{
             const original=paintFloor, sections=[];
             let materials=[];
-            paintFloor=(material,blend)=>{
-                if(blend) materials.push(material);
-                return original(material,blend);
+            paintFloor=(material)=>{
+                original(material);
+                const tile=floorTiles.get(material);
+                const alpha=tile.getContext('2d').getImageData(0,0,tile.width,tile.height).data;
+                materials.push([material,alpha.every((value,i)=>i%4!==3||value===255)]);
             };
             for(let n=0;n<LEVELS.length;n++){
                 __test.load(n,null,{skipIntro:true});
@@ -36,7 +38,7 @@ class Grounding(baseline.MilestoneOne):
         }""")
         self.assertEqual(len(result['sections']), 18)
         for section in result['sections']:
-            self.assertEqual(section['painted'], [section['material']])
+            self.assertEqual(section['painted'], [[section['material'],True]])
         self.assertTrue(result['supported'] and result['stillSupported'], result)
         self.assertEqual(result['height'], result['top'])
         self.assertGreater(abs(result['travel']), 1)
@@ -86,13 +88,15 @@ class Grounding(baseline.MilestoneOne):
         page.click('#start')
         geometry = """()=>{
             const c=$('game').getBoundingClientRect(), s=$('stage').getBoundingClientRect();
-            return {canvas:[c.x,c.y,c.width,c.height], below:s.bottom-c.bottom};
+            return {canvas:[c.width,c.height], above:c.y-s.y, below:s.bottom-c.bottom};
         }"""
         during = page.evaluate(geometry)
         page.click('#skip')
         playing = page.evaluate(geometry)
-        self.assertEqual(during['canvas'], playing['canvas'])
-        self.assertGreater(during['below'], 60)
+        self.assertGreater(during['above'], 90)
+        self.assertLessEqual(playing['above'], 2)
+        for view in (during,playing):
+            self.assertAlmostEqual(view['canvas'][0]/view['canvas'][1], 16/9, places=2)
         self.assertLessEqual(playing['below'], 2)
 
 

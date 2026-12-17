@@ -184,10 +184,7 @@ function drawRouteBarriers(){
   const progress=clamp((t-opening.at)/ROUTE_OPEN_TIME,0,1);
   if(progress<1) drawBarrier(opening,1-(1-progress)**2);
  }
- if(gate.done&&idx!==2&&idx!==4&&idx!==5&&Math.abs(gate.x-renderCam-W/2)<W/2+55&&
-    !(opening?.id==='main'&&t-opening.at<ROUTE_OPEN_TIME)){
-  drawBarrier(routeBarrier('main',gate.x+26,ROUTE_GATES[idx]),1);
- }
+
 }
 
 function toolbox(x,amount){
@@ -280,7 +277,6 @@ function paintFixture(stop,active){
   case 'toolbox':
    toolbox(x,completed?Math.min(1,thisEffect*3):0);
    if(active||thisEffect<1) person('Paul',x+32,FLOOR,1,thisEffect<1,p.x<at+32?-1:1);
-   if(completed&&thisEffect<1) proportional('strawberry_keys',x+6,FLOOR-18-11*Math.sin(Math.PI*thisEffect),13);
    break;
   case 'basket':{
    const reveal=world.reveal?.id===id?clamp((levelTime-world.reveal.at)/.38,0,1):1;
@@ -300,8 +296,7 @@ function paintFixture(stop,active){
    break;
   }
   case 'line':
-   for(let dx=-22;dx<29;dx+=8) rect(x+dx,FLOOR+1,7,3,dx%16===2?'#eac494':'#5a464d');
-   if(id==='start'&&!completed) proportional('def_cone_new',x-26,FLOOR,20);
+   if(id!=='start'&&active) for(let dx=-20;dx<23;dx+=9) rect(x+dx,FLOOR+2,6,2,'#e9c19d');
    break;
   case 'channel':paintRecording(x+24,arg,thisEffect<1);break;
   case 'mic':
@@ -344,8 +339,8 @@ function paintFixture(stop,active){
   case 'crate':propAt('def_crate_new',x,FLOOR,34);break;
   case 'scarf':proportional('strawberry_scarf',x-13*thisEffect*Number(completed),interactionSurface(at)+3,30);break;
  }
- if(active&&Math.abs(at-p.x)<100&&world.reveal?.id!==id&&!['land','bounce','floor','route','aerial','touch','approach'].includes(method)){
-  const mark=method==='jump'?'JUMP':method==='dash'?'ZOOMIES':method==='cardio'?'TREADMILL':id==='start'?'BARK TO START':'BARK';
+ if(id!=='start'&&active&&Math.abs(at-p.x)<100&&world.reveal?.id!==id&&!['land','bounce','floor','route','aerial','touch','approach'].includes(method)){
+  const mark=method==='jump'?'JUMP':method==='dash'?'ZOOMIES':method==='cardio'?'TREADMILL':'BARK';
   sceneSign(mark,x,FLOOR-(arg&&typeof arg==='number'?58:48));
  }
 }
@@ -363,9 +358,11 @@ function drawGateFixture(){
  const x=gate.x-renderCam;
  if(x<-95||x>W+95) return;
  if(idx===0){
-  if(!gate.done&&world.stops.has('hall')){
-   person('Paul',x+6,FLOOR,1,p.bark>0,p.x<gate.x+6?-1:1);
-   proportional('strawberry_keys',x-8,FLOOR-36,17);
+  const returned=dialog?.lines===gate.speech;
+  if(!gate.done&&world.stops.has('hall')||returned){
+   const face=p.x<gate.x+6?-1:1;
+   person('Paul',x+6,FLOOR,1,returned&&dialog.i===0,face);
+   if(returned) proportional('strawberry_keys',x+6+face*10,FLOOR-15,13);
   }
  }else if(idx===1&&!gate.done) person('Sandie',x-19,FLOOR,1,p.bark>0,p.x<gate.x-19?-1:1);
  else if(idx===3) paintRecording(x,'PLAYBACK',world.stopEffect?.id==='bark');
@@ -382,13 +379,45 @@ function drawGateFixture(){
   proportional('def_feather_new',x-9,FLOOR-33,17);
  }else if(idx===9&&(!gate.done&&world.stops.has('scarf')||dialog?.lines===gate.speech&&dialog.i===0)){
   person('Bob',x+4,FLOOR,1,p.bark>0,p.x<gate.x+4?-1:1);
-  if(!gate.done) proportional('def_binoculars',x-9,FLOOR-36,24);
+
  }
  if(!gate.done&&gate.kind==='bark'&&!nextStop()&&Math.abs(gate.x-p.x)<110)
   sceneSign(idx===4?'BARK TO DAVE':idx===3?'PLAY MIX':'BARK',x,FLOOR-65);
 }
+function smallCheckpoint(){
+ const x=checkpoint-renderCam;
+ if(checkpoint<=40||x<-15||x>W+15||gapAt(checkpoint)) return;
+ const y=FLOOR-13;
+ rect(x-1,y+4,2,9,'#533e35');
+ rect(x-5,y-4,10,8,'#5b3f40');
+ rect(x-4,y-3,8,6,'#e9bb79');
+ rect(x-3,y-1,6,4,'#8f5047');
+ rect(x-1,y-2,2,1,'#f0d6a2');
+ rect(x-2,y,1,1,'#ffe4b2');rect(x+1,y,1,1,'#ffe4b2');
+}
+function raceBanner(at,label){
+ const x=at-renderCam;
+ if(x<-86||x>W+86) return;
+ const y=FLOOR-110;
+ for(const side of [x-52,x+52]){
+  rect(side-2,y-5,4,77,'#53383c');
+  rect(side-1,y-5,1,76,'#bd9a85');
+ }
+ for(let i=0;i<20;i++) for(let row=0;row<2;row++){
+  const dy=Math.sin(i*Math.PI/20)*3;
+  rect(x-50+i*5,y+dy+row*5,5,5,(i+row)%2?'#f9e3c7':'#a64547');
+ }
+ sceneSign(label,x,y-3,'#78434b');
+ for(let i=0;i<10;i++) for(let row=0;row<2;row++)
+  rect(x-25+i*5,FLOOR+3+3*row,5,3,(i+row)%2?'#eadbc1':'#995854');
+}
 function drawStopFixtures(){
  const active=nextStop();
+ smallCheckpoint();
+ if(idx===2){
+  raceBanner(RACE_START_X,'START');
+  raceBanner(world.length-70,'FINISH');
+ }
  for(const stop of CHAPTER_STOPS[idx]) paintFixture(stop,stop===active);
  if(world.trolley?.active){
   const x=world.trolley.x-renderCam;

@@ -1,16 +1,30 @@
 /* Foreground sprites, authored walkable surfaces, and scene animation. */
+// Width, source aspect, walkable top and horizontal contact inset describe
+// the illustrated object. All widths are at the same world scale as Jake.
 const SURFACES={
- sofa:['def_sofa_new',.53,1.06], cushion:['set_cushion',.14,1.05], pillow:['set_pillow',.14,1.04],
- iron:['def_ironing_board',.30,1.08], book:['set_books',.13,1.01], box:['set_carton',.10,.96],
- crate:['def_crate_new',.08,1], junk:['set_roadcase',.10,1],
- tv:['prop_tv_cabinet',.57,.98], tyre:['def_tyre_stack_new',.10,.88], cone:['def_cone_new',.23,.58],
- keyboard:['prop_keyboard',.06,1], brick:['prop_bricks',.16,.92],
- controller:['set_roadcase',.10,1], ball:['prop_exercise_ball',.05,.64],
- weight:['prop_weights',.17,.97], stagebox:['def_stage_case_new',.08,1], log:['def_log_new',.19,1],
- laundry:['prop_laundry',.32,.78], speaker:['def_speaker_single_new',.03,.39],
- treadmill:['def_treadmill_new',.71,.95]
+ sofa:['def_sofa_new',103,85/166,.46,.08], cushion:['set_cushion',43,.495,.20,.08],
+ pillow:['set_cushion',58,.495,.20,.08], box:['set_carton',44,68/100,.08,.06],
+ crate:['def_crate_new',50,71/82,.06,.06], junk:['set_roadcase',65,60/100,.12,.06],
+ tv:['prop_tv_cabinet',70,154/192,.43,.12], tyre:['def_tyre_stack_new',43,69/70,.10,.12],
+ cone:['def_cone_new',23,49/48,.20,.21],
+ keyboard:['course_keyboard_stand',72,68/100,.10,.06], brick:['def_brick_blue_new',78,32/87,.18,.03],
+ controller:['set_roadcase',70,60/100,.12,.05], ball:['prop_exercise_ball',43,180/175,.09,.26],
+ weight:['prop_weights',47,125/192,.15,.19], stagebox:['def_stage_case_new',51,1,.07,.03],
+ log:['def_log_new',76,51/107,.18,.10], laundry:['prop_laundry',44,163/184,.34,.10],
+ speaker:['def_speaker_single_new',40,44/43,.09,.06],
+ treadmill:['def_treadmill_new',117,79/126,.71,.11],
+ footstool:['def_ottoman',50,51/65,.16,.08],
+ bookshelf:['prop_bookshelf',59,192/140,.085,.20],
+ lowcabinet:['def_coffee_table',67,56/78,.14,.08],
+ planter:['set_garden_planter',47,101/102,.24,.06],
+ stone:['def_coastal_step',42,43/60,.15,.10],
+ lowwall:['def_coastal_ledge',92,54/148,.14,.06],
+ stage:['def_wood_ledge_new',96,45/144,.09,.05],
+ sidetable:['def_side_table',49,57/81,.12,.10],
+ sideboard:['def_cabinet_new',80,88/134,.40,.12],
+ rug:['def_rug',84,45/112,.90,.05],
+ bench:['def_park_bench',98,55/139,.34,.08]
 };
-const STACKABLE=new Set(['box','crate','junk','stagebox','controller']);
 const CARRIAGE_TRAVEL=25;
 const CAST_X=[
  [84,124,166,54],[91,134],[128],[115],[103,184],[124],[96,171],[106,158],
@@ -23,30 +37,40 @@ const FLOOR_GUIDE=[
  [1230, 'Zoom past the vacuum', 'Shift', 'Tap Zoomies to zip past the vacuum']
 ];
 function arrangedPlatform(layout,theme) {
- const [x,h,w,kind,behavior,elev]=layout;
- const y=FLOOR-(elev||h);
- let [key,anchor,span]=SURFACES[kind]||[];
- if(kind==='bench') [key,anchor,span]=[theme==='gym'?'set_gym_bench':'set_bench',.13,1];
- if(kind==='shelf') [key,anchor,span]=behavior==='splash'?['set_pool',.24,1.05]
-  :behavior==='fan'?['set_roadcase',.75,.94]:['set_crate',.07,1.04];
- if(kind==='brick'){
-  if(behavior==='bridge') [key,anchor,span]=['def_brick_bridge_new',.1,1];
-  else [key,anchor,span]=[['def_brick_blue_new','def_brick_red_new','def_brick_yellow_new'][Math.floor(x/200)%3],.1,1];
+ const [x,h,w,original,behavior,elev]=layout;
+ let kind=original, profile=SURFACES[kind];
+ let base=FLOOR;
+ if(kind==='ramp') return {x,y:FLOOR-h,w,h,kind,behavior,baseX:x,baseY:FLOOR-h,
+  visualWidth:w,artOffset:w/2,slope:true,gone:false,floating:true};
+ if(kind==='shelf') {
+  kind=behavior==='splash'?'splash':theme==='teen'&&x===350?'bed':
+   theme==='bike'||theme==='beach'?'lowwall':'lowcabinet';
+  profile=SURFACES[kind];
  }
- if(kind==='shelf'&&behavior==='oneway') [key,anchor,span]=['def_wood_ledge_new',.09,1];
- if(kind==='shelf'&&behavior==='fan') [key,anchor,span]=['def_coffee_table',.1,1];
- if(theme==='teen'&&x===350) [key,anchor,span]=['set_mattress',.12,1];
- if(theme==='beach'&&x>COAST_START&&kind==='crate') [key,anchor,span]=['def_coastal_ledge',.1,1];
- if(theme==='beach'&&kind==='log') [key,anchor,span]=['def_driftwood_new',.28,1];
- if(kind==='cushion'&&theme==='beach') key='set_mattress';
- const half=w/2;
- // The narrow contact patch of balls/cones and the gaps beside laundry are
- // deliberately separate from the decorative art bounds.
- const inset=kind==='ball'?w*.22:kind==='cone'?w*.24:kind==='laundry'?w*.12:0;
- const slope=kind==='ramp';
- return {x:x+inset,y,w:w-2*inset,h,kind,behavior,baseX:x+inset,baseY:y,
-  visualWidth:w*(span??1),artOffset:half-inset,key,anchor,slope,gone:false,
-  floating:['oneway','move','bridge','splash'].includes(behavior)||slope};
+ if(kind==='bench'&&theme==='gym') profile=['set_gym_bench',96,44/104,.15,.07];
+ if(kind==='bed') profile=['bedroom_daybed',128,128/257,.21,.12];
+ if(kind==='splash') profile=['set_pool',80,24/100,.90,.03];
+ if(kind==='brick'){
+  const key=['def_brick_blue_new','def_brick_red_new','def_brick_yellow_new'][Math.floor(x/200)%3];
+  profile=[key,78,32/87,.16,.04];
+ }
+ if(behavior==='bridge') profile=['def_brick_bridge_new',w,49/242,.13,0];
+ if(theme==='studio'&&kind==='speaker'&&behavior==='oneway') profile=['def_speaker_double_new',36,73/57,.06,.07];
+ if(kind==='stagebox'&&behavior==='oneway') profile=['def_stage_case_new',48,1,.06,.04];
+ if(kind==='log'&&theme==='beach') profile=['def_driftwood_new',76,72/146,.30,.16];
+ if(theme==='beach'&&x>COAST_START&&kind==='crate') profile=SURFACES.lowwall;
+ if(kind==='stone'||kind==='stagebox'&&behavior==='oneway'&&x===1674||
+    theme==='studio'&&x===2140||theme==='studio'&&x===2226||theme==='gym'&&x===2013) base+=8;
+ if(!profile) throw new Error('Missing platform art profile: '+kind);
+ const [key,width,ratio,anchor,inset]=profile;
+ const height=width*ratio;
+ const surface=behavior==='bridge'?FLOOR-(elev||h):base-height*(1-anchor);
+ const center=x+w/2;
+ const half=width*(.5-inset);
+ const left=center-half;
+ return {x:left,y:surface,w:half*2,h:FLOOR-surface,kind,behavior,baseX:left,baseY:surface,
+  key,visualWidth:width,artOffset:half,anchor,height,gone:false,
+  floating:['oneway','move','bridge','splash'].includes(behavior)||kind==='bookshelf'||kind==='bed'};
 }
 function topOf(q,x){
  if(q.slope) return q.y + (FLOOR-q.y)*(1-clamp((x-q.x)/(q.w*.73),0,1));
@@ -84,124 +108,52 @@ function ramp(q,x) {
   line(x+crest+4+i*5,y+3,x+crest+7+i*5,y+5,'#f6da83');
  }
 }
-function supportFoot(x,top,base,metal){
- if(base<=top) return;
- rect(x-4,top,8,base-top,metal?'#443c48':'#5a3d37');
- rect(x-3,top,2,base-top,metal?'#a18e8a':'#af7d54');
- rect(x-7,base-3,14,3,metal?'#685964':'#885e47');
- rect(x-6,base-3,12,.5,metal?'#c5ad9d':'#c69666');
- if(base-top>9){
-  rect(x+.5,top+4,.5,base-top-8,metal?'#776875':'#8e6244');
-  rect(x-1,top+3,1.5,1.5,metal?'#ceb6a0':'#543b38');
- }
-}
-function supportBase(x){
- return gapAt(x+renderCam)?H-7:FLOOR;
-}
-function platformSupports(q,cx,bottom,width){
- const metal=['speaker','treadmill','keyboard','stagebox','weight'].includes(q.kind)||q.behavior==='move';
- if(q.behavior==='move'){
-  const home=q.baseX-renderCam+q.artOffset;
-  const left=home-CARRIAGE_TRAVEL-width*.29,right=home+CARRIAGE_TRAVEL+width*.29;
-  const rail=Math.min(FLOOR-6,bottom+3);
-  supportFoot(left+4,rail,supportBase(left+4),true);
-  supportFoot(right-4,rail,supportBase(right-4),true);
-  rect(left,rail,right-left,5,'#4b3c46');
-  rect(left,rail,right-left,1,'#bba38f');
-  for(const x of [cx-width*.24,cx+width*.24]){
-   rect(x-3,rail-4,7,6,'#68545a');
-   rect(x-1,rail-2,4,2,'#d4b19b');
-  }
-  return;
- }
- const left=cx-width*.33,right=cx+width*.33;
- if(FLOOR-bottom<3&&!gapAt(cx+renderCam)) return;
- supportFoot(left,bottom-2,supportBase(left),metal);
- supportFoot(right,bottom-2,supportBase(right),metal);
-}
 function platform(q){
  const x=q.x-renderCam, cx=x+q.artOffset;
  const y=topOf(q,q.x+q.w/2)+(q.behavior==='bridge'&&idx===4?brickAssemblyDrop(q):0);
  if(q.slope){ramp(q,x);return;}
  if(q.behavior==='bridge'&&!gate.done) return;
- if(!q.key) return;
- if(q.behavior==='splash'){
-  if(world.gaps.some(([a,b])=>a<q.x+q.w&&b>q.x)) return;
-  proportional(q.key,cx,FLOOR+5,q.visualWidth);
-  return;
- }
+ if(q.behavior==='splash'&&world.gaps.some(([a,b])=>a<q.x+q.w&&b>q.x)) return;
  const image=imgs[q.key];
  if(!image?.naturalWidth) return;
- const width=q.visualWidth;
- const height=width*image.naturalHeight/image.naturalWidth;
- const compression=p.support===q&&landing>0&&['sofa','cushion','pillow'].includes(q.kind) ? 1-landing*.35 : 1;
- if(!gapAt(q.x+q.w/2)) shadow(cx,FLOOR,width*.85,q.floating?.45:.8);
- if(q.kind==='speaker') {
-  const quantity=q.w>71?3:2;
-  const boxW=q.w/quantity-4;
-  const boxH=boxW*image.naturalHeight/image.naturalWidth;
-  platformSupports(q,cx,y+boxH*.96,width);
-  for(let i=0;i<quantity;i++){
-   const left=x+i*q.w/quantity+2;
-   paintArt(q.key,left,y-boxH*.04,boxW,boxH);
-   if(q.behavior==='beat'&&Math.sin(levelTime*6)>.1) rect(left+3,y+5,3,2,'#ffdb87');
-  }
- } else if(q.behavior==='bridge') {
-  platformSupports(q,cx,y+height*(1-q.anchor),width);
-  paintArt(q.key,x,y-height*q.anchor,width,height);
-  line(x,y,x+q.w-1,y,'#f8c477');
- } else if(STACKABLE.has(q.kind)&&!q.floating){
-  const depth=FLOOR-y;
-  const maxWidth=(depth+1)/(1-q.anchor)*image.naturalWidth/image.naturalHeight;
-  const n=Math.max(1,Math.ceil(width/maxWidth));
-  const cell=(width-(n-1)*1)/n;
-  const h=cell*image.naturalHeight/image.naturalWidth;
-  for(let i=0;i<n;i++){
-   const left=cx-width/2+i*(cell+1);
-   const bottom=y+h*(1-q.anchor);
-   if(bottom<FLOOR-3){
-    const remaining=FLOOR-bottom;
-    if(remaining>=h*.7){
-     const stackWidth=cell*Math.min(1,remaining/h);
-     proportional(q.key,left+cell/2,FLOOR,stackWidth);
-    }
-    const base=remaining>=h*.7?FLOOR-Math.min(remaining,h)+2:FLOOR;
-    if(base>bottom) {
-     rect(left+2,bottom,cell-4,base-bottom,'#674c45');
-     rect(left+2,bottom,cell-4,2,'#ba8e61');
-     rect(left+5,base-2,cell-10,2,'#4a383a');
-    }
-   }
-   paintArt(q.key,left,y-h*q.anchor,cell,h);
-  }
- } else {
-  const top=y-height*q.anchor, drawH=height*compression, drawW=width*compression;
-  platformSupports(q,cx,top+drawH,drawW);
-  if(q.crumble&&levelTime+0.3>q.crumble) ctx.globalAlpha=.75+(Math.sin(t*25)+1)*.12;
-  paintArt(q.key,cx-drawW/2,top,drawW,drawH);
-  if(q.kind==='tv'&&world.props.some(o=>o.name==='Television'&&o.hit)){
-   const sx=cx+width*.08,sy=top+height*.22;
-   line(sx-10,sy-7,sx,sy,'#e5c9b0');
-   line(sx,sy,sx+7,sy+8,'#e5c9b0');
-   line(sx,sy,sx+8,sy-4,'#e5c9b0');
-  }
-  ctx.globalAlpha=1;
+ const width=q.visualWidth,height=q.height,left=cx-width/2,top=y-height*q.anchor;
+ const onGround=!gapAt(q.x+q.w/2);
+ if(onGround) shadow(cx,FLOOR,width*.88,.75);
+ if(q.behavior==='move'){
+  // A flat floor track and the existing prop make a readable travelling carriage.
+  const home=q.baseX-renderCam+q.artOffset;
+  rect(home-width/2-CARRIAGE_TRAVEL,FLOOR-1,width+2*CARRIAGE_TRAVEL,2,'#a58a81');
  }
- if(q.behavior==='oneway'||q.behavior==='move'){
-  // Short inlaid markers distinguish the actual landing span from painted scenery.
-  rect(x+2,y,q.w-4,1,'#f2cf9999');
-  rect(x+2,y,3,2,'#f8d399');
-  rect(x+q.w-5,y,3,2,'#f8d399');
+ if(q.crumble&&levelTime+.3>q.crumble) ctx.globalAlpha=.73+(Math.sin(t*25)+1)*.12;
+ if(q.kind==='sofa'&&p.support===q&&landing>0){
+  // Compress only the upholstery. The frame, feet and contact shadow stay planted.
+  const cut=Math.round(image.naturalHeight*.82);
+  const seat=height*cut/image.naturalHeight;
+  const sink=landing*17;
+  ctx.drawImage(image,0,0,image.naturalWidth,cut,left,top+sink,width,seat-sink);
+  ctx.drawImage(image,0,cut,image.naturalWidth,image.naturalHeight-cut,left,top+seat,width,height-seat);
+ }else paintArt(q.key,left,top,width,height);
+ if(q.behavior==='beat'&&idx===3){
+  const lit=world.stopEffect?.id==='bass'||world.stopEffect?.id==='playback';
+  if(lit&&Math.sin(t*14)>.0) rect(cx-width*.22,top+height*.17,2,2,'#ffdf8b');
  }
+ if(q.kind==='tv'&&world.props.some(o=>o.name==='Television'&&o.hit)){
+  const sy=top+height*.22;
+  line(cx-10,sy-7,cx,sy,'#eee0c7');
+  line(cx,sy,cx+7,sy+8,'#eee0c7');
+  line(cx,sy,cx+8,sy-4,'#eee0c7');
+ }
+ ctx.globalAlpha=1;
 }
 function stageClutter(o){
+ if(['Television','Lexus paintwork','Paul’s toolbox','Bookshelf contents','Pillow'].includes(o.name)&&!o.hit) return;
  if(['Television','Lexus paintwork','Paul’s toolbox'].includes(o.name)) return;
  const x=o.x-renderCam;
  if(x<-100||x>W+100) return;
  if(o.hit){
   const settle=Math.min(1,(t-(o.hitAt??-1))/.38);
   for(let i=0;i<6;i++) {
-   const y=FLOOR-2-i%3*2-13*Math.sin(Math.PI*settle)*(i%3+1)/3;
+   const y=(o.name==='Bookshelf contents'?FLOOR-31:FLOOR)-2-i%3*2-13*Math.sin(Math.PI*settle)*(i%3+1)/3;
    rect(x-13+i*5+(i-2)*6*settle,y,3+i%3,2,['#9c6c55','#d3a780','#685360'][i%3]);
   }
   return;
@@ -225,26 +177,19 @@ function person(name,x,y,s=1,speaking=false,face=1,movementTime=null,stagedPose=
  const studioHeadphones=name==='Brendan'&&idx===3;
  const binoculars=name==='Bob'&&idx===9&&dialog?.lines===gate.speech;
  const breathing=name==='Ian'&&!speaking&&t%2.8>1.66&&t%2.8<2.36;
- const pose=stagedPose??(moving ? actor.movement[Math.floor(movementTime*10)%actor.movement.length]
+ const reading=name==='Katie'&&idx===6&&(!dance||dance.done) ? 'katie_reading' : null;
+ const pose=stagedPose??reading??(moving ? actor.movement[Math.floor(movementTime*10)%actor.movement.length]
    : name==='Franklin'&&ball?.v>60 ? actor.poses.kick
    : studioHeadphones ? 'brendan_headphones'
    : binoculars ? sceneTime<.18?'bob_binoculars_chest':'bob_binoculars_eyes'
    : breathing ? 'ian_breathe' : base);
- const hd='hd_'+pose;
- const blink=(t+actor.height*.37+x*.007)%5.15>5.01;
- const mouth=speaking&&(t*3.8+actor.height*.23)%1<.52;
- const expression=pose===base&&(blink?'_blink':mouth?'_speak':'');
- const key=expression&&imgs[hd+expression]?.naturalWidth?hd+expression:imgs[hd]?.naturalWidth?hd:pose;
- const scale=.64*s;
+ // The original hand-authored poses match the approved portraits.
+ // Ian's native cels and Josh's seated rider have their own authored art.
+ const key=imgs[pose]?.naturalWidth?pose:'hd_'+pose;
  if(!imgs[key]?.naturalWidth) return;
+ const scale=.64*s;
  shadow(x,y,actor.height*.28*s,.7);
- const actionTime=movementTime===null?actionFrame(name):null;
- const cel=actionTime===null?null:actorActionCel(name,base,actionTime);
- if(cel) paintPixels(cel,x-64*scale,y-actor.ground*scale,128*scale,128*scale,face<0);
- else paintArt(key,x-64*scale,y-actor.ground*scale,128*scale,128*scale,face<0);
- const hand=x+face*9, waist=y-actor.height*scale*.42;
- if(name==='Paul'&&openingBeat()===3&&!cel) proportional('def_tape_measure',hand+4,waist+4,13);
- if(name==='George'&&idx===6&&dialog&&!cel) proportional('prop_microphone',hand+3,waist+6,12);
+ paintArt(key,x-64*scale,y-actor.ground*scale,128*scale,128*scale,face<0);
 }
 function strawberry(x,y,s=1){
  proportional('def_plush',x,y+8*s,18*s);
@@ -278,16 +223,33 @@ function gull(x,y,pose,carry=false,king=false,width=null,face=king?-1:1,clock=nu
  }else proportional(key,x,y,size,{flip:face<0});
  if(carry) strawberry(beakX,beakY+4,king?.8:.53);
 }
+const JAKE_POSES={
+ idle0:'stand',idle1:'sit',jake_stand:'stand',jake_breathe:'stand',jake_blink:'stand',
+ jake_attentive:'stand',jake_listen:'sit',sniff:'sniff',jake_stretch:'sniff',
+ jake_skid:'sniff',jake_wag:'wag',bark:'bark',jake_bark_ready:'stand',
+ jake_bark_close:'stand',jake_land_hard:'sniff',land:'step',jake_hurt:'dazed',
+ jump0:'fall',jump1:'rise',jump2:'fall',sit:'sit',sleep:'sleep',toy:'toy',jake_toy_wag:'toy'
+};
 function dog(x,y,frame,face=1,alpha=1){
- const key=imgs[frame]?.naturalWidth?frame:'idle0';
+ const stride=Number(frame.at(-1))%4;
+ const running=frame.startsWith('run')||frame.startsWith('jake_carry');
+ const walking=frame.startsWith('jake_step');
+ const pose=running?['bound','step','fall','step'][stride]
+  :walking?['stand','step','stand','fall'][stride]:JAKE_POSES[frame]??'stand';
+ const key='approved_jake_'+pose;
+ const image=imgs[key];
+ if(!image?.naturalWidth) return;
  ctx.globalAlpha=alpha;
- // The 224×168 cels share a planted paw line 166 pixels from the top.
- paintArt(key,x-28,y-41.5,56,42,face<0);
+ const staged=pose==='sleep'||pose==='toy';
+ if(staged) proportional(key,x,y,pose==='sleep'?43:50,{flip:face<0});
+ else paintArt(key,x-28,y-41.75,56,42,face<0);
+ if(frame.startsWith('jake_carry')) proportional('def_plush',x+face*20,y-12,11,{flip:face<0});
  ctx.globalAlpha=1;
 }
 function drawRalph(x,y,pose,face=1,ground=y){
  if(ground!==null) shadow(x,ground,28,.65);
- paintArt(pose,x-20.8,y-38.2,41.6,38.8,face<0);
+ const scale=.83;
+ paintArt(pose,x-64*scale,y-118*scale,128*scale,128*scale,face<0);
 }
 function jakeIdleFrame(attentive){
  const breath=t%2.25;
@@ -302,8 +264,9 @@ function jake() {
  const opening=openingBeat();
  const ironing=opening>=0&&opening<5;
  const greeting=opening===5||opening===6;
- const x=ironing?216:greeting?89:renderX-renderCam;
- const groundY=ironing?renderY-6:renderY;
+ const greetingProgress=clamp(sceneTime/.46,0,1);
+ const x=ironing?211:greeting?169-61*greetingProgress:renderX-renderCam;
+ const groundY=ironing?FLOOR-33:greeting?FLOOR-9*Math.sin(Math.PI*greetingProgress):renderY;
  const catchAge=boss?.caughtAt===undefined?Infinity:levelTime-boss.caughtAt;
  const celebration=catchAge<.46&&p.ground&&!dialog?Math.sin(catchAge*Math.PI/.46)*8:0;
  const y=groundY-celebration;
@@ -324,15 +287,14 @@ function jake() {
  if(landing>.06&&p.ground) frame=landing>.13?'jake_land_hard':'land';
  if(p.bark>0) frame=p.bark>.22?'jake_bark_ready':p.bark<.065?'jake_bark_close':'bark';
  if(opening>=0&&opening<5) frame='sleep';
- if(greeting) frame=sceneTime<.3?'jump0':sceneTime%1.7<.76?'jake_attentive':'jake_breathe';
+ if(greeting) frame=greetingProgress<1?(sceneTime%.18<.08?'run1':'run0'):sceneTime%1.65<.8?'jake_wag':'jake_attentive';
  if(boss?.toyTaken&&p.ground&&!skidding&&landing<=.06&&p.bark<=0){
   frame=moving?'jake_carry'+step:Math.floor(t*6)%2?'jake_toy_wag':'toy';
  }
  if(framePose) frame=framePose==='land'&&p.inv>0?'jake_hurt':framePose;
  if(state==='ending'||state==='end') frame='sleep';
  if(celebration) frame='jake_toy_wag';
- if(ironing) foldedIroning(x,FLOOR);
- else if(!gapAt(renderX)||p.support) shadow(x,p.support?groundY:FLOOR,27,Math.max(.2,1-(FLOOR-y)/60));
+ if(!ironing&&(!gapAt(renderX)||p.support)) shadow(x,p.support?groundY:FLOOR,27,Math.max(.2,1-(FLOOR-y)/60));
  const crossing=y>FLOOR&&gapAt(renderX);
  if(crossing){
   ctx.save();
@@ -356,6 +318,8 @@ function jake() {
   const grip=frame==='jump1'?30:frame==='land'||frame==='jake_land_hard'?15:22;
   proportional('def_plush',x+p.face*23,y-grip+7,11,{flip:p.face<0});
  }
+ if(idx===0&&opening<0&&world.stops.has('hall')&&!gate.done)
+  proportional('strawberry_keys',x+p.face*19,y-11,11,{flip:p.face<0});
  if(p.bark>0){
   const bx=x+p.face*24;
   line(bx,y-21,bx+p.face*11,y-24,'#f9db89',2);
@@ -402,9 +366,9 @@ function hazardSprite(h){
  ctx.globalAlpha=1;
 }
 function motorcycle() {
- const x=(world.raceStart===undefined?175:raceX)-renderCam;
+ const x=(world.raceStart===undefined?RACE_START_X+29:raceX)-renderCam;
  if(x<-78||x>W+78) return;
- const active=world.raceStart!==undefined&&!world.rivalFinished;
+ const active=world.raceStart!==undefined&&levelTime>=world.raceStart&&!world.rivalFinished;
  const phase=active?(levelTime-world.raceStart)*2.7:0;
  const rise=Math.sin(phase);
  const pitch=Math.max(0,(rise-.52)/.48)*.29;
@@ -516,41 +480,45 @@ function castAndScenes() {
   let stagedPose=null,faceTarget=listener;
   if(idx===4){
    x=workshopSpot(actor.name)-renderCam;
-   stagedPose=workshopPose(actor.name);
+   stagedPose=actor.name==='Ian'?workshopPose(actor.name):null;
    if(actor.name==='Ian'&&!dialog&&renderX>1290&&renderX<1365&&p.vx>10) movement=(renderX-1290)/34;
    if(stagedPose?.startsWith('dave_')||stagedPose?.startsWith('ian_place')||stagedPose==='ian_brick'||
       dialog?.lines===gate.speech||dialog?.lines===world.intro&&dialog.i<3){
     faceTarget=workshopSpot(actor.name==='Ian'?'Dave':'Ian');
    }else faceTarget=movement!==null?x+renderCam+1:speaker&&speaker!==actor.name&&speakingActor?workshopSpot(speaker):renderX;
   }
-  if(opening>=0&&actor.name==='Grandma') x=275;
-  if((opening===5||opening===6)&&actor.name==='Emma') x=131;
-  if(opening===6&&actor.name==='Sandie') x=61;
+  if(opening>=0) {
+   const staging={Grandma:316,Emma:opening<5?139:253,Paul:408,Sandie:63};
+   x=staging[actor.name]??x;
+   faceTarget=opening<5?211:108;
+  }
   if(idx===6&&dance&&!dance.done){
    if(actor.name==='George') x=gate.x-72-renderCam;
    if(actor.name==='Katie') x=gate.x+68-renderCam;
   }
   if(opening===5&&actor.name==='Sandie'){
-   x=15+46*clamp(sceneTime*2.3,0,1);
+   x=27+36*clamp(sceneTime*2.3,0,1);
    if(sceneTime*2.3<1) movement=sceneTime;
   }
+  if(opening===6&&actor.name==='Sandie'&&sceneTime>.21) stagedPose='sandie_greeting';
   person(actor.name,x,FLOOR,1,actor.name===speaker,actor.moving?Math.sign(actor.offset):faceTarget<x+renderCam?-1:1,movement,stagedPose);
  }
  if(idx===0){
-  if(opening>=0&&opening<5){
-   ironingStation(254,FLOOR,sceneTime);
-   strawberry(236,FLOOR-3,.62);
-  } else if(opening===5||opening===6) strawberry(138,FLOOR-7,.64);
-  else if(opening<0&&p.x<340){
-   feather(306-renderCam,191);
-  }
+  if(opening>=0&&opening<7) proportional('def_coke_can',332,FLOOR-94,8);
   if(renderX>1735) paintBoardingVan();
  }
  if(idx===1){
-  const fan=872-renderCam;
+  const fan=FLAT_FAN_X-renderCam;
   if(fan>-40&&fan<W+40){
    const boost=Math.max(0,1-(t-(world.fanAt??-4))/.8);
    propAt('def_fan',fan,FLOOR,27);
+   if(boost>0){
+    const angle=t*42;
+    for(let i=0;i<3;i++){
+     const a=angle+i*Math.PI*2/3;
+     line(fan,FLOOR-25,fan+Math.cos(a)*7,FLOOR-25+Math.sin(a)*6,'#fff2c1b0',2);
+    }
+   }
    for(let i=0;i<2+(boost>0?3:0);i++){
     const drift=(levelTime*(26+boost*32)+i*8)%37;
     line(fan-4+i*4,FLOOR-34-drift,fan-2+i*4,FLOOR-39-drift,'#dfd4ef90');
@@ -599,23 +567,9 @@ function castAndScenes() {
  if(idx===9&&renderX>COAST_START) proportional('def_barrel',2144-renderCam,FLOOR,27);
 }
 
-function ironingStation(x,ground,time){
- const art=imgs.def_ironing_board;
- if(!art?.naturalWidth) return;
- // The transparent board crop starts below the baked iron.
- ctx.drawImage(art,0,57,192,111,Math.round(x-23),ground-20,46,25);
- for(let i=0;i<3;i++){
-  const rise=(time*13+i*4)%12;
-  rect(x-7+i*4,ground-28-rise,2,2,'#fff4d270');
- }
-}
-
 function foldedIroning(x,ground){
- shadow(x,ground,45,.8);
- rect(x-22,ground-7,44,7,'#815c63');
- rect(x-21,ground-11,41,5,'#c4b393');
- rect(x-19,ground-10,38,1,'#f2dfb8');
- rect(x-18,ground-5,36,1,'#b88f91');
+ shadow(x,ground,53,.8);
+ proportional('approved_folded_laundry',x,ground,51);
 }
 function feather(x,y) {
  proportional('def_feather_new',x,y+8,19);
@@ -718,10 +672,9 @@ function drawFinaleScene() {
   person('Adrian',312,ground,1.04,speaker==='Adrian',-1);
   person('Sandie',367,ground,1.04,speaker==='Sandie',-1);
   if(beat>=BEACH_DIALOGUE.length+INVOICE_DIALOGUE.length){
-   ironingStation(184,ground,sceneTime);
    foldedIroning(243,ground);
-   dog(243,ground-6,'sleep');
-   strawberry(254,ground-11,.58);
+   dog(240,ground-33,'sleep');
+   strawberry(264,ground-31,.58);
   }else{
    dog(230,ground,'toy');
    drawInvoiceProp();
@@ -1047,7 +1000,10 @@ function draw() {
  if(opening>=0){
   scenery();
   castAndScenes();
+  if(opening<5) foldedIroning(211,FLOOR);
   jake();
+  if(opening<5) strawberry(234,FLOOR-32,.62);
+  else if(opening<=6) strawberry(171,FLOOR-3,.60);
   ctx.restore();
   return;
  }
@@ -1096,7 +1052,7 @@ function draw() {
   const idle=t%8.4;
   const frame=greetingBark||celebrating&&Math.sin(levelTime*10)>.35?actor.poses.bark
    :pace>18||celebrating?`def_ralph_${gait}${step?'_'+step:''}`
-   :idle>7.29?'def_ralph_sit':idle>4.9&&idle<5.6?'def_ralph_sniff':idle%2.1>1.15?'def_ralph_breathe':actor.poses.idle;
+   :idle>7.29?'def_ralph_sit':idle>4.9&&idle<5.6?'def_ralph_sniff':actor.poses.idle;
   const direction=ralph.vx??lead;
   const face=Math.abs(direction)>6?Math.sign(direction):p.face;
   drawRalph(rx,ralph.y,frame,face,gapAt(ralph.x)?null:FLOOR);
@@ -1108,8 +1064,8 @@ function draw() {
  const exit=world.length-62-renderCam;
  if(exit>-21&&exit<W+44&&(!boss||boss.dead)){
   const [kind,label]=EXIT_STAGING[idx];
-  if(idx!==0&&kind==='road') drawOutdoorExit(exit,label);
-  else if(idx!==0) drawBarrier({x:world.length-70,style:[kind,label]},1);
+  if(idx!==0&&idx!==2&&kind==='road') drawOutdoorExit(exit,label);
+  else if(idx!==0&&idx!==2) sceneSign(label+' →',exit,FLOOR-10);
   if(idx===9&&boss.toyTaken) person('Sandie',exit-14,FLOOR,1,endingChoice,-1);
  }
  if(dialogueBubble&&dialogueBubble.until>t&&!dialog){

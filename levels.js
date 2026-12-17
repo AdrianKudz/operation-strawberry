@@ -126,7 +126,7 @@ const LEVELS=[
     460,
     36,
     66,
-    "iron"
+    "lowcabinet"
    ],
    [
     555,
@@ -145,26 +145,25 @@ const LEVELS=[
     835,
     35,
     65,
-    "cushion"
+    "footstool"
    ],
    [
     1260,
     26,
     58,
-    "box"
+    "laundry"
    ],
    [
     1500,
     24,
     100,
-    "sofa",
-    "bounce"
+    "sideboard"
    ],
    [
     1730,
     29,
     60,
-    "crate"
+    "planter"
    ]
   ],
   "secret": [
@@ -275,39 +274,40 @@ const LEVELS=[
     350,
     26,
     55,
-    "cushion"
+    "footstool"
    ],
    [
     470,
     42,
     70,
-    "book"
+    "lowcabinet"
    ],
    [
-    555,
+    528,
     65,
     55,
-    "shelf",
+    "bookshelf",
     "oneway"
    ],
    [
     685,
     26,
     62,
-    "book"
+    "sidetable"
    ],
    [
     830,
     12,
     84,
-    "shelf",
-    "fan"
+    "rug",
+    "oneway"
    ],
    [
     990,
     40,
     62,
-    "sofa"
+    "bookshelf",
+    "fanShelf"
    ],
    [
     1160,
@@ -319,7 +319,7 @@ const LEVELS=[
     1670,
     23,
     70,
-    "box"
+    "footstool"
    ]
   ],
   "secret": [
@@ -339,7 +339,7 @@ const LEVELS=[
     25
    ],
    [
-    750,
+    1021,
     "Bookshelf contents",
     20
    ],
@@ -442,7 +442,7 @@ const LEVELS=[
     700,
     68,
     90,
-    "shelf",
+    "lowwall",
     "oneway"
    ],
    [
@@ -456,7 +456,7 @@ const LEVELS=[
     1120,
     30,
     50,
-    "cone"
+    "tyre"
    ],
    [
     1300,
@@ -482,7 +482,8 @@ const LEVELS=[
     2250,
     24,
     65,
-    "cone"
+    "tyre",
+    "oneway"
    ],
    [
     2430,
@@ -592,8 +593,8 @@ const LEVELS=[
     745,
     45,
     84,
-    "speaker",
-    "move"
+    "junk",
+    "oneway"
    ],
    [
     985,
@@ -666,26 +667,82 @@ const LEVELS=[
     "kind": "bark",
     "label": "Collect three building bricks",
     "speech": [
-     ["Dave", "Blue first. Dad, press that red one down.", "calm"],
-     ["Ian", "I used to build bridges. Couldn’t get over it.", "laughing"],
-     ["Dave", "There. That should hold.", "happy"],
-     ["Ian", "Look at that, Dave. You’ve made it work. Nice one, son.", "proud"]
+     [
+      "Dave",
+      "Blue first. Dad, press that red one down.",
+      "calm"
+     ],
+     [
+      "Ian",
+      "I used to build bridges. Couldn’t get over it.",
+      "laughing"
+     ],
+     [
+      "Dave",
+      "There. That should hold.",
+      "happy"
+     ],
+     [
+      "Ian",
+      "Look at that, Dave. You’ve made it work. Nice one, son.",
+      "proud"
+     ]
     ]
    }
   ],
   "intro": [
-   ["Ian", "This wheel won’t go on. I’m following the instructions and everything.", "puzzled"],
-   ["Dave", "Dad. They’re upside down.", "concerned"],
-   ["Ian", "So’s the car. I planned that.", "cheeky"],
-   ["Ian", "Oh! All right, Jake? Where’s your strawberry?", "surprised"],
-   ["Jake", "A seagull nicked it.", "concerned"],
-   ["Ian", "Hang on, Dave. What about your garden camera?", "friendly"],
-   ["Dave", "It might’ve caught him. It’s on the other side of the bridge.", "calm"],
-   ["Dave", "Find three bricks and we’ll finish it. Blue one’s on the lift.", "happy"]
+   [
+    "Ian",
+    "This wheel won’t go on. I’m following the instructions and everything.",
+    "puzzled"
+   ],
+   [
+    "Dave",
+    "Dad. They’re upside down.",
+    "concerned"
+   ],
+   [
+    "Ian",
+    "So’s the car. I planned that.",
+    "cheeky"
+   ],
+   [
+    "Ian",
+    "Oh! All right, Jake? Where’s your strawberry?",
+    "surprised"
+   ],
+   [
+    "Jake",
+    "A seagull nicked it.",
+    "concerned"
+   ],
+   [
+    "Ian",
+    "Hang on, Dave. What about your garden camera?",
+    "friendly"
+   ],
+   [
+    "Dave",
+    "It might’ve caught him. It’s on the other side of the bridge.",
+    "calm"
+   ],
+   [
+    "Dave",
+    "Find three bricks and we’ll finish it. Blue one’s on the lift.",
+    "happy"
+   ]
   ],
   "outro": [
-   ["Dave", "Think he liked the bridge, Dad?", "happy"],
-   ["Ian", "Well, he crossed it. That’s a glowing review from Jake.", "cheeky"]
+   [
+    "Dave",
+    "Think he liked the bridge, Dad?",
+    "happy"
+   ],
+   [
+    "Ian",
+    "Well, he crossed it. That’s a glowing review from Jake.",
+    "cheeky"
+   ]
   ],
   "layout": [
    [
@@ -709,7 +766,7 @@ const LEVELS=[
     "move"
    ],
    [
-    790,
+    912,
     29,
     85,
     "controller",
@@ -729,15 +786,15 @@ const LEVELS=[
     "oneway"
    ],
    [
-    1630,
-    32,
-    90,
+    1585,
+    24,
+    95,
     "brick",
     "bridge"
    ],
    [
-    1760,
-    37,
+    1777,
+    24,
     95,
     "brick",
     "bridge"
@@ -993,14 +1050,14 @@ const LEVELS=[
     710,
     45,
     100,
-    "stagebox",
+    "stage",
     "oneway"
    ],
    [
     1320,
     24,
     80,
-    "stagebox"
+    "stage"
    ]
   ],
   "secret": [
@@ -1125,7 +1182,7 @@ const LEVELS=[
     570,
     26,
     65,
-    "laundry"
+    "footstool"
    ],
    [
     760,
@@ -1138,7 +1195,7 @@ const LEVELS=[
     950,
     42,
     85,
-    "box"
+    "lowcabinet"
    ],
    [
     1420,
@@ -1479,7 +1536,7 @@ const LEVELS=[
     2080,
     28,
     78,
-    "crate"
+    "lowwall"
    ]
   ],
   "secret": [

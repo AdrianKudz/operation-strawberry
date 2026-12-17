@@ -16,6 +16,15 @@ class MilestoneFourEight(baseline.MilestoneOne):
                 __test.load(n,null,{skipIntro:true});
                 const verify=()=>{
                     const barrier=routeObstruction();
+                    if(!barrier){
+                        const marker=nextStop();
+                        if(!marker)return;
+                        const crossing=marker[1]+96;
+                        __test.place(crossing-1,FLOOR-100,145);
+                        movePlayer(STEP,1);
+                        checked.push({id:marker[0],soft:true,passed:p.x>crossing});
+                        return;
+                    }
                     __test.place(barrier.limit-1,FLOOR-64,145);
                     movePlayer(STEP,1);
                     drawn.length=0;__test.draw();
@@ -30,10 +39,13 @@ class MilestoneFourEight(baseline.MilestoneOne):
             }
             return checked;
         }""")
-        self.assertEqual(len(results), 54)
-        self.assertEqual(sum(row['id'] == 'main' for row in results), 10)
-        self.assertTrue(all(row['blocked'] and row['painted'] for row in results), results)
-        self.assertGreaterEqual(len({row['style'] for row in results}), 10)
+        physical = [row for row in results if not row.get('soft')]
+        directions = [row for row in results if row.get('soft')]
+        self.assertEqual({row['id'] for row in physical}, {'main','transit'})
+        self.assertEqual({row['style'] for row in physical}, {'foam','velvet','park','boarding'})
+        self.assertTrue(all(row['blocked'] and row['painted'] for row in physical), physical)
+        self.assertGreater(len(directions), 20)
+        self.assertTrue(all(row['passed'] for row in directions), directions)
 
     def test_m48_keys_do_not_exist_until_revealed_and_boarding_survives_continue(self):
         page = self.open_page('portrait')
@@ -84,7 +96,7 @@ class MilestoneFourEight(baseline.MilestoneOne):
                 __test.place(target[1],interactionSurface(target[1]));__test.action('bark');
                 const drop=world.reveal;
                 __test.step(44);
-                drops.push({id,y:drop.ground,got:world.stops.has(id),gone:!world.reveal});
+                drops.push({id,y:drop.ground,surface:interactionSurface(drop.x),got:world.stops.has(id),gone:!world.reveal});
             }
             __test.load(4,null,{skipIntro:true});__test.prepareGate();
             const q=world.platforms.find(q=>q.behavior==='bridge');
@@ -97,7 +109,7 @@ class MilestoneFourEight(baseline.MilestoneOne):
             return {drops,visibleBefore,deploying,level:q.y===q.baseY,available:availableTreat(treat)};
         }""")
         self.assertTrue(all(drop['got'] and drop['gone'] for drop in result['drops']), result)
-        self.assertEqual(result['drops'][-1]['y'], 188)
+        self.assertTrue(all(drop['y']==drop['surface'] for drop in result['drops']))
         self.assertFalse(result['visibleBefore'])
         self.assertTrue(result['deploying'] and result['level'] and result['available'], result)
 

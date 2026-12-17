@@ -248,13 +248,18 @@ class MilestoneTwo(baseline.MilestoneOne):
             const samples=__test.level().platforms;
             const double=img=>img.naturalWidth*2;
             return {imageFailures:Object.values(imgs).filter(img=>!img.naturalWidth).length,
-                sofa:samples[0].key, ironing:samples[2].key, collision:samples[2].y,
+                sofa:samples[0].key, cabinet:samples[2].key,
+                contactsGround:samples[2].y+samples[2].height*(1-samples[2].anchor)===FLOOR,
+                artMatchesAspect:Math.abs(samples[2].height/samples[2].visualWidth-
+                  imgs[samples[2].key].naturalHeight/imgs[samples[2].key].naturalWidth)<.001,
+                extraBoard:samples.some(q=>q.key==='def_ironing_board'),
                 backing:document.getElementById('game').width,logical:480};
         }""")
         self.assertEqual(data['imageFailures'],0)
         self.assertEqual(data['sofa'],'def_sofa_new')
-        self.assertEqual(data['ironing'],'def_ironing_board')
-        self.assertEqual(data['collision'],190)
+        self.assertEqual(data['cabinet'],'def_coffee_table')
+        self.assertTrue(data['contactsGround'] and data['artMatchesAspect'])
+        self.assertFalse(data['extraBoard'])
         self.assertGreaterEqual(data['backing'],data['logical']*2)
 
 

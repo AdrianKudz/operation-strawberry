@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 VISUAL_MODULES = (
     'scenery.js', 'visuals.js', 'finale.js', 'chapters.js', 'interactions.js',
-    'interaction-art.js', 'terrain.js', 'actor-actions.js',
+    'interaction-art.js', 'terrain.js',
 )
 RUNTIME_FILES = (
     'index.template.html', 'game.js', 'levels.js', 'dialogue-art.js',
