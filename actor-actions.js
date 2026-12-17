@@ -38,7 +38,9 @@ function actionFrame(name){
  if(name==='Sandie'&&(openingBeat()===6||dialog?.lines===FINALE&&dialog.i===8)) return sceneTime*.85;
  if(name==='Adrian'&&dialog?.lines===FINALE&&dialog.i>=10&&dialog.i<14) return sceneTime;
  if(name==='George'&&idx===6&&dance&&!dance.done) return dance.elapsed*1.18;
- if(name==='Dev'&&idx===5&&dialog?.lines===world.intro) return sceneTime*.7;
+ if(name==='Dev'&&idx===5&&dialog?.lines===world.intro){
+  return dialog.i<2 ? 1.25+Math.min(.79,sceneTime*.72) : sceneTime*.7%1.2;
+ }
  return null;
 }
 
@@ -89,24 +91,34 @@ function drawActionProp(g,type,x,y,phase) {
    break;
   case 'pocket':
    if(phase) {
-    block(2,-6,8,7,'#75523b');
-    block(3,-5,6,5,'#dfac62');
-    block(9,-3,3,1,'#e8d6a5');
+    block(2,-7,8,9,'#473840');
+    block(3,-8,6,1,'#937253');
+    block(3,-6,6,6,'#d8a44f');
+    block(4,-5,4,1,'#f6d889');
+    block(4,-3,2,2,'#685147');
+    block(9,-1,6,2,'#e8d6a5');
+    block(10,-1,1,1,'#815c4c');block(13,-1,1,1,'#815c4c');
    }
    break;
   case 'book':
-   block(-10,-5,20,12,'#603b35');
-   block(-9,-5,18,9,'#f3d8a9');
-   block(-1,-5,2,10,'#b99172');
-   block(-7,-2,5,1,'#c3a78c');
-   block(3,0,5,1,'#b79a81');
+   block(-11,-4,22,10,'#3d3033');
+   block(-10,-5,20,10,'#87504c');
+   block(-9,-5,8,8,'#e0bc90');
+   block(1,-5,8,8,'#cfa881');
+   block(-8,-6,6,8,'#f7dcb0');
+   block(2,-6,6,8,'#ebcca1');
+   block(-1,-4,2,9,'#99735b');
+   block(-7,-4,4,1,'#bd9b77');block(-7,-2,3,1,'#c7aa84');
+   block(3,-3,4,1,'#bb9875');block(3,-1,3,1,'#c1a17d');
+   block(-9,4,8,1,'#bd8968');block(1,4,8,1,'#aa765e');
    if(phase===1) {
-    block(0,-10,4,11,'#fff0ca');
-    block(4,-8,2,6,'#dbbc8d');
+    pixelStroke(g,[x+2,y-9],[x,y+2],2,'#c7a57a');
+    pixelStroke(g,[x+4,y-10],[x+2,y+1],2,'#fff0ca');
+    block(3,-7,1,5,'#ddc394');
    }
    if(phase===2) {
-    block(-8,-7,8,5,'#ffebc4');
-    block(-9,-5,3,2,'#dbbc8d');
+    pixelStroke(g,[x-7,y-7],[x-2,y+1],3,'#ffebc4');
+    block(-8,-7,4,1,'#cba77e');
    }
    break;
   case 'calculator':
@@ -118,6 +130,12 @@ function drawActionProp(g,type,x,y,phase) {
    if(phase!==2){
     block(-3,-5,5,5,phase?'#e98972':'#f4ab7a');
     block(-2,-5,3,1,'#ffe2a7');
+   }else{
+    block(-9,-6,18,3,'#38313e');
+    block(-9,-10,5,10,'#342b39');block(5,-10,5,10,'#342b39');
+    block(-8,-9,3,7,'#706879');block(6,-9,3,7,'#706879');
+    block(-8,-9,2,1,'#c2afb0');block(6,-9,2,1,'#c2afb0');
+    block(-5,-5,10,1,'#9b8793');
    }
    break;
  }

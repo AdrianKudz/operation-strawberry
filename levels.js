@@ -30,7 +30,7 @@ const LEVELS=[
      ],
      [
       "Sandie",
-      "There it is! Paul, can you drop us off at ours?"
+      "That gull’s heading towards ours. Paul, can you drop us off?"
      ]
     ]
    }
@@ -396,7 +396,7 @@ const LEVELS=[
    ],
    [
     "Jake",
-    "Didn’t count."
+    "Right. Ears back."
    ],
    [
     "Josh",
@@ -504,7 +504,7 @@ const LEVELS=[
    [
     610,
     "Josh",
-    "Bloody hell!"
+    "Keep to the ramps, mate."
    ],
    [
     1000,
@@ -542,11 +542,11 @@ const LEVELS=[
   "intro": [
    [
     "Brendan",
-    "Oh, it’s you."
+    "Oh, is that daylight under the curtains?"
    ],
    [
     "Brendan",
-    "Hang on. I haven’t opened that since Tuesday."
+    "Nearly noon, is it?"
    ],
    [
     "Brendan",
@@ -554,11 +554,11 @@ const LEVELS=[
    ],
    [
     "Brendan",
-    "Wait. Do that again."
+    "Give me a couple of barks so I know where you are."
    ],
    [
     "Brendan",
-    "Yeah, that’s going in the track."
+    "If you’re staying, you’re doing backing vocals."
    ]
   ],
   "outro": [
@@ -646,7 +646,7 @@ const LEVELS=[
    [
     600,
     "Brendan",
-    "Leave that in, actually."
+    "Come round to the mic when you’re ready."
    ]
   ],
   "tip": "Collect three samples, then bark"
@@ -985,11 +985,11 @@ const LEVELS=[
    ],
    [
     "George",
-    "There you go!"
+    "Start on the light. I’ll count you in."
    ],
    [
     "Katie",
-    "He’s better than I thought he’d be."
+    "I’ll mark my page for this."
    ],
    [
     "George",
@@ -1198,11 +1198,6 @@ const LEVELS=[
     350,
     "Mali",
     "They’re clean."
-   ],
-   [
-    430,
-    "Mali",
-    "Were clean."
    ]
   ],
   "tip": "Find the seagull’s feather"
@@ -1236,15 +1231,15 @@ const LEVELS=[
      ],
      [
       "Bob",
-      "That’s off my roof!"
+      "That bird was on my roof earlier."
      ],
      [
       "Adam",
-      "You’ve got a flag on your roof?"
+      "Back again, is it?"
      ],
      [
       "Bob",
-      "I’ve got a few."
+      "Left something down the path."
      ],
      [
       "Bob",
@@ -1397,7 +1392,7 @@ const LEVELS=[
      ],
      [
       "Bob",
-      "Alright, alright. Come on."
+      "Come on. Through the back, down to the seafront."
      ]
     ]
    }
@@ -1421,15 +1416,15 @@ const LEVELS=[
    ],
    [
     "Bob",
-    "Ah! I wondered where that went."
+    "Have a look round the old telly."
    ],
    [
     "Bob",
-    "Television packed up years ago."
+    "It packed up years ago."
    ],
    [
     "Bob",
-    "Nothing wrong with the remote, though."
+    "I kept the remote, mind."
    ],
    [
     "Bob",
@@ -1542,7 +1537,7 @@ const LEVELS=[
    [
     760,
     "Bob",
-    "Knew I had another one."
+    "Put that by the others, would you?"
    ]
   ],
   "tip": "Find Bob’s binoculars"

@@ -211,8 +211,12 @@ function person(name,x,y,s=1,speaking=false,face=1,movementTime=null) {
  if(!actor) return;
  const base=actor.poses.sit??actor.poses.idle??actor.poses.pose_1;
  const moving=movementTime!==null&&actor.movement?.length;
+ const studioHeadphones=name==='Brendan'&&idx===3;
+ const binoculars=name==='Bob'&&idx===9&&dialog?.lines===gate.speech;
  const key=moving ? actor.movement[Math.floor(movementTime*10)%actor.movement.length]
-   : name==='Franklin'&&ball?.v>60 ? actor.poses.kick : base;
+   : name==='Franklin'&&ball?.v>60 ? actor.poses.kick
+   : studioHeadphones ? 'brendan_headphones'
+   : binoculars ? sceneTime<.18?'bob_binoculars_chest':'bob_binoculars_eyes' : base;
  const scale=.64*s;
  if(!imgs[key]?.naturalWidth) return;
  shadow(x,y,actor.height*.28*s,.7);
@@ -222,7 +226,6 @@ function person(name,x,y,s=1,speaking=false,face=1,movementTime=null) {
  else paintArt(key,x-64*scale,y-actor.ground*scale,128*scale,128*scale,face<0);
  const hand=x+face*9, waist=y-actor.height*scale*.42;
  if(name==='Paul'&&openingBeat()===3&&!cel) proportional('def_tape_measure',hand+4,waist+4,13);
- if(name==='Brendan'&&idx===3&&dialog) proportional('def_headphones_new',hand+2,waist,14);
  if(name==='Dave'&&idx===4&&dialog) proportional('def_brick_red_new',hand,waist+2,13);
  if(name==='George'&&idx===6&&dialog&&!cel) proportional('prop_microphone',hand+3,waist+6,12);
  if(speaking&&Math.floor(t*3)%2===1) rect(x+face*21*scale,y-actor.height*scale,2,2,'#f8d894');
@@ -247,10 +250,11 @@ function gull(x,y,pose,carry=false,king=false,width=null,face=king?-1:1){
  if(carry) strawberry(beakX,y-(1-v)*height+4,king?.8:.53);
 }
 function dog(x,y,frame,face=1,alpha=1){
- const image=imgs[frame];
+ const key=imgs[frame]?.naturalWidth?frame:'idle0';
+ const image=imgs[key];
  if(!image?.naturalWidth) return;
  ctx.globalAlpha=alpha;
- proportional(frame,x,y,image.naturalWidth*1.26,{flip:face<0});
+ proportional(key,x,y,image.naturalWidth*1.26,{flip:face<0});
  ctx.globalAlpha=1;
 }
 function drawRalph(x,y,pose,face=1,ground=y){
@@ -258,29 +262,47 @@ function drawRalph(x,y,pose,face=1,ground=y){
  if(ground!==null) shadow(x,ground,28,.65);
  paintArt(pose,x-64*scale,y-actor.ground*scale,128*scale,128*scale,face<0);
 }
+function jakeIdleFrame(attentive){
+ const breath=t%2.25;
+ if(attentive) return breath<.38?'sniff':'jake_attentive';
+ if(t%4.8>4.66) return 'jake_blink';
+ return breath>1.20&&breath<2.05?'jake_breathe':'jake_stand';
+}
 function jake() {
  const opening=openingBeat();
  const ironing=opening>=0&&opening<5;
  const greeting=opening===5||opening===6;
  const x=ironing?216:greeting?89:renderX-renderCam;
- const y=ironing?renderY-6:renderY;
+ const groundY=ironing?renderY-6:renderY;
+ const catchAge=boss?.caughtAt===undefined?Infinity:levelTime-boss.caughtAt;
+ const celebration=catchAge<.46&&p.ground&&!dialog?Math.sin(catchAge*Math.PI/.46)*8:0;
+ const y=groundY-celebration;
  const speed=Math.abs(p.vx);
  const moving=speed>11;
- let frame='idle'+Math.floor(t*2)%2;
- if(moving) frame='run'+Math.floor(t*(speed<90?7:13))%4;
- if(p.ground&&moving&&p.vx*p.face<0) frame='land';
+ const stop=nextStop();
+ const toyInSight=boss?.dead&&!boss.toyTaken&&Math.abs(fallenToy().x-p.x)<115;
+ const attentive=!dialog&&(toyInSight||!gate.done&&Math.abs(gate.x-p.x)<78||
+   stop&&Math.abs(stop[1]-p.x)<56&&['bark','barkTwice','touch','approach','switch'].includes(stop[2]));
+ let frame=jakeIdleFrame(attentive);
+ if(moving){
+  const stride=p.dash>0?15:speed>=88?10.8:6.8;
+  const step=Math.floor(renderX/stride)%4;
+  frame=(speed>=88?'run':'jake_step')+step;
+ }
+ const skidding=p.ground&&moving&&p.vx*p.face<0;
+ if(skidding) frame='jake_skid';
  if(world.cardio?.height>1) frame='jump1';
- if(!p.ground) frame=p.vy<-110?'jump1':p.vy<25?'jump0':'jump2';
+ if(!p.ground) frame=p.vy<-294?'land':p.vy<-110?'jump1':p.vy<25?'jump0':'jump2';
  if(landing>.06&&p.ground) frame='land';
- if(!moving&&p.ground&&!dialog&&Math.abs(gate.x-p.x)<85&&!gate.done&&Math.floor(t)%5===2) frame='sniff';
  if(p.bark>0) frame='bark';
  if(opening>=0&&opening<5) frame='sleep';
- if(opening===5||opening===6) frame=sceneTime<.3?'jump0':'idle1';
+ if(greeting) frame=sceneTime<.3?'jump0':sceneTime%1.7<.76?'jake_attentive':'jake_breathe';
  if(boss?.toyTaken&&!moving&&p.ground) frame='toy';
  if(framePose) frame=framePose;
  if(state==='ending'||state==='end') frame='sleep';
+ if(celebration) frame='toy';
  if(ironing) foldedIroning(x,FLOOR);
- else if(!gapAt(renderX)||p.support) shadow(x,p.support?y:FLOOR,27,Math.max(.2,1-(FLOOR-y)/60));
+ else if(!gapAt(renderX)||p.support) shadow(x,p.support?groundY:FLOOR,27,Math.max(.2,1-(FLOOR-y)/60));
  const crossing=y>FLOOR&&gapAt(renderX);
  if(crossing){
   ctx.save();
@@ -292,8 +314,17 @@ function jake() {
   dog(x-p.face*i*11,y,frame,p.face,.09*(4-i));
   line(x-p.face*(9+i*9),y-7-i*4,x-p.face*(24+i*8),y-7-i*4,'#f9e2aa8a');
  }
+ if(skidding&&!dialog){
+  const drift=t*26%7;
+  rect(x+p.face*(16+drift),y-2,4,1,'#d6b793a0');
+  rect(x+p.face*(21+drift),y-4,2,2,'#ead4b387');
+ }
  const board=world.boardAt===undefined?0:clamp((t-world.boardAt)/.69,0,1);
  dog(x,y,frame,greeting?-1:p.face,(p.inv>0&&Math.floor(t*12)%2?.65:1)*(1-board**3));
+ if(boss?.toyTaken&&frame!=='toy'&&frame!=='bark'&&frame!=='sleep'){
+  const muzzle=frame==='jump1'?21:22;
+  proportional('def_plush',x+p.face*muzzle,y-(frame==='land'?6:12),11,{flip:p.face<0});
+ }
  if(p.bark>0){
   const bx=x+p.face*24;
   line(bx,y-21,bx+p.face*11,y-24,'#f9db89',2);
@@ -305,55 +336,77 @@ function hazardSprite(h){
  const x=h.x-renderCam;
  if(x<-55||x>W+55) return;
  shadow(x,FLOOR,27,.8);
- if(h.stun>levelTime){
-  text('✦',x,FLOOR-42,'#ffe3a1',9,'center');
-  ctx.globalAlpha=.65;
+ const stunned=h.stun>levelTime;
+ if(stunned){
+  const spark=Math.round(Math.sin(t*8)*5);
+  text('✦',x+spark,FLOOR-34,'#ffe3a1',9,'center');
+  ctx.globalAlpha=.78;
  }
  if(h.kind==='vacuum'){
-  const chasing=gate.done&&h.stun<=levelTime;
+  const waking=!stunned&&levelTime-(h.alertAt??-5)<.32;
+  const chasing=!stunned&&h.alertAt!==undefined&&!waking;
   const face=p.x<h.x?-1:1;
   proportional('def_vacuum',x,FLOOR,33,{flip:face<0});
+  if(waking) text('!',x+face*8,FLOOR-36,'#ffc088',11,'center');
   if(chasing) for(let i=0;i<3;i++){
    const drift=(levelTime*55+i*7)%22;
    rect(x-face*(13+drift),FLOOR-2-i*2,3,1,'#ecd1a682');
   }
  }
  else if(h.kind==='squirrel'){
-  rect(x-11,FLOOR-8,18,7,'#83513c');rect(x+2,FLOOR-15,9,10,'#b5794b');
-  rect(x-13,FLOOR-22,5,17,'#a26749');rect(x+8,FLOOR-12,2,2,'#422c31');
+  const frame=stunned?0:Math.floor(levelTime*11)%3;
+  const hop=stunned?0:Math.round(Math.abs(Math.sin(levelTime*11))*3);
+  proportional('strawberry_squirrel_'+frame,x,FLOOR-hop,34,{flip:h.face<0});
  } else if(h.kind==='wave'){
   proportional('def_amp_new',x,FLOOR,26);
-  if(h.stun<=levelTime) {
+  if(!stunned) {
    const out=7+Math.floor(levelTime*6)%4*4;
    line(x+10,FLOOR-14,x+out+8,FLOOR-14-out*.32,'#dfbded');
    line(x-10,FLOOR-14,x-out-8,FLOOR-14-out*.32,'#dfbded');
   }
- } else {
-  rect(x-13,FLOOR-12,25,10,'#44384b');rect(x-9,FLOOR-15,18,11,'#75778a');
-  rect(x-6,FLOOR-10,15,3,h.kind==='robot'?'#e1bc6f':'#b3a9e6');
-  rect(x-10,FLOOR-3,5,3,'#332932');rect(x+5,FLOOR-3,5,3,'#332932');
-  if(h.kind==='robot') rect(x-2,FLOOR-21,3,6,'#e6b175');
+ } else if(h.kind==='robot'){
+  const frame=stunned?0:Math.floor(levelTime*10)%2;
+  proportional('strawberry_robot_'+frame,x,FLOOR,35,{flip:h.face<0});
  }
  ctx.globalAlpha=1;
 }
 function motorcycle() {
  const x=(world.raceStart===undefined?175:raceX)-renderCam;
  if(x<-78||x>W+78) return;
- const pitch=world.raceStart===undefined?0:Math.max(0,(Math.sin((levelTime-world.raceStart)*2.7)-.52)/.48)*.29;
- const wheelX=x-22, wheelY=FLOOR-6;
+ const active=world.raceStart!==undefined&&!world.rivalFinished;
+ const phase=active?(levelTime-world.raceStart)*2.7:0;
+ const rise=Math.sin(phase);
+ const pitch=Math.max(0,(rise-.52)/.48)*.29;
+ // The rear tyre stays planted because the wheelie pivots around its axle.
+ const wheelX=x-20.7,wheelY=FLOOR-11.7;
  shadow(x-pitch*32,FLOOR,55-pitch*65,.8);
- // The rider's saddle and grip follow the same pivot as the bike.
  ctx.save();
  ctx.translate(wheelX,wheelY);
  ctx.rotate(-pitch);
- proportional('def_yamaha',22,6,64);
+ proportional('def_yamaha',20.7,11.7,64);
+ if(active){
+  const rotation=raceX*.12;
+  for(const [axleX,axleY] of [[0,0],[43,2.5]]){
+   const dx=Math.cos(rotation)*6,dy=Math.sin(rotation)*6;
+   rect(axleX+dx-1,axleY+dy,2,1,'#dac9ceae');
+   rect(axleX-dx,axleY-dy,1,1,'#a5a2b7a2');
+  }
+ }
+ // Josh leans forward as the bike rises. The hand stays on the same grip.
  const scale=.55;
- paintArt('def_josh_rider',14-23*scale,-20-47*scale,64*scale,70*scale);
+ const gripX=33.7,gripY=-19.8;
+ ctx.translate(gripX,gripY);
+ ctx.rotate(pitch*.28);
+ paintArt('def_josh_rider',12.7-23*scale-gripX,-14.3-47*scale-gripY,64*scale,70*scale);
  ctx.restore();
- if(world.raceStart!==undefined&&!world.rivalFinished){
+ if(active){
   for(let i=0;i<3;i++){
    const drift=(levelTime*58+i*7)%24;
    line(x-26-drift,FLOOR-4-i*2,x-32-drift,FLOOR-4-i*2,'#f1d0a176');
+  }
+  if(rise>.25&&rise<.6&&Math.cos(phase)<0){
+   rect(x+18,FLOOR-2,6,1,'#ead2a17f');
+   rect(x+15,FLOOR-4,2,2,'#e5c69076');
   }
  }
 }
@@ -363,8 +416,9 @@ function castAndScenes() {
  const opening=openingBeat();
  const stop=nextStop();
  const [fixture,assistant]=STOP_FIXTURES[stop?.[0]]??[];
+ const fixtureInView=stop&&stop[1]-renderCam>=-90&&stop[1]-renderCam<=W+90;
  for(const actor of world.npcs){
-  if(opening<0&&(actor.name===fixture||actor.name===assistant)&&Math.abs(renderX-stop[1])<185) continue;
+  if(opening<0&&fixtureInView&&(actor.name===fixture||actor.name===assistant||fixture==='toolbox'&&actor.name==='Paul')) continue;
   if(idx===9&&boss.toyTaken&&actor.name==='Sandie') continue;
   if(idx===2&&actor.name==='Josh'&&!dialog) continue;
   if(actor.name==='Sandie'&&opening>=0&&opening<5) continue;
@@ -472,7 +526,7 @@ function feather(x,y) {
  proportional('def_feather_new',x,y+8,19);
 }
 function openingBeat() {
- return idx===0&&dialog?.lines===world.intro?dialog.i:-1;
+ return idx===0&&dialog&&dialog.lines===world?.intro?dialog.i:-1;
 }
 function drawComicPanel(name) {
  const art=imgs['comic_'+name];
@@ -480,27 +534,38 @@ function drawComicPanel(name) {
  if(!art?.naturalWidth) return;
  const width=W-24, height=width*art.naturalHeight/art.naturalWidth;
  const x=(W-width)/2,y=(H-height)/2-12;
+ const travel=1-(1-clamp(sceneTime/.9,0,1))**2;
+ const scale=1+travel*.048;
+ const pan=(name==='watch'?-4:4)*travel;
  rect(x-3,y-3,width+6,height+6,'#eac98b');
- paintArt('comic_'+name,x,y,width,height);
+ ctx.save();
+ ctx.beginPath();
+ ctx.rect(x,y,width,height);
+ ctx.clip();
+ paintPixels(art,x-width*(scale-1)/2+pan,y-height*(scale-1)/2,width*scale,height*scale);
+ ctx.restore();
 }
 
 function drawOpeningExterior(beat) {
  if(beat===7&&sceneTime<.7){
   rect(0,0,W,H,'#382632');
   scenePlate('house44_garden',383,.54,199);
-  const advance=clamp(sceneTime/.7,0,1);
-  strawberry(175,194,.65);
-  gull(356-171*advance,109+89*advance,advance>.82?'idle':'fly',false,false,null,-1);
+  const advance=1-(1-clamp(sceneTime/.7,0,1))**2;
+  shadow(175,199,45,.78);
+  proportional('def_coffee_table',175,199,54);
+  strawberry(179,179,.65);
+  gull(356-160*advance,109+68*advance,advance>.94?'idle':'fly',false,false,null,-1);
   dog(108,199,'idle1');
  } else {
   drawComicPanel(beat===7?'watch':beat===8?'theft':'chase');
  }
  if(beat===9){
-  rect(0,74,W,69,'#382632ea');
-  rect(0,74,W,1,'#dbb272');
-  rect(0,142,W,1,'#dbb272');
-  text('OPERATION STRAWBERRY',W/2,107,'#ffe1a1',22,'center');
-  text('A completely proportionate response.',W/2,127,'#fae0bd',9,'center');
+  const rise=10*(1-clamp(sceneTime/.23,0,1))**2;
+  rect(0,74+rise,W,69,'#382632ea');
+  rect(0,74+rise,W,1,'#dbb272');
+  rect(0,142+rise,W,1,'#dbb272');
+  text('OPERATION STRAWBERRY',W/2,107+rise,'#ffe1a1',22,'center');
+  text('A completely proportionate response.',W/2,127+rise,'#fae0bd',9,'center');
  }
 }
 
@@ -513,6 +578,16 @@ const BEACH_REUNION=[
  ['Adam',133,222,.96],['Franklin',172,224,.98],['Sandie',307,223,1.02],
  ['Amaya',341,226,.94],['Louisa',384,222,.99],['Mali',435,222,1]
 ];
+function reunionSurf(time) {
+ for(let i=0;i<17;i++){
+  const ripple=(time*.7+i*.37)%1;
+  const x=14+(i*73)%448+ripple*6;
+  const y=117+(i%4)*8+ripple*4;
+  ctx.globalAlpha=.26*Math.sin(ripple*Math.PI);
+  rect(x,y,5+i%6,1,i%4===0?'#ffe8ad':'#f8edeb');
+ }
+ ctx.globalAlpha=1;
+}
 function drawFinaleScene() {
  const beat=dialog.i;
  const ground=223;
@@ -520,11 +595,16 @@ function drawFinaleScene() {
  rect(0,0,W,H,'#382632');
  if(beat<10){
   scenePlate('coast',215,.30,ground);
-  for(const [name,x,y,scale] of BEACH_REUNION)
-   person(name,x,y,scale,name===speaker,x<240?1:-1);
+  reunionSurf(dialog.elapsed);
+  const speakerX=BEACH_REUNION.find(([name])=>name===speaker)?.[1]??219;
+  for(const [name,x,y,scale] of BEACH_REUNION){
+   const attention=name!==speaker&&Math.abs(x-speakerX)<94?speakerX:240;
+   person(name,x,y,scale,name===speaker,x<attention?1:-1);
+  }
   shadow(219,ground,29,.8);
   dog(219,ground,beat===9&&sceneTime<.32?'bark':'toy');
-  drawRalph(263,ground,APPROVED_CAST.ralph.poses.idle,-1);
+  const ralphPose=beat===7&&sceneTime<.55?APPROVED_CAST.ralph.poses.bark:APPROVED_CAST.ralph.poses.idle;
+  drawRalph(263,ground,ralphPose,-1);
  } else {
   scenePlate('house44',210,.49,ground);
   person('Grandma',205,ground,1.04,speaker==='Grandma',-1);
@@ -596,32 +676,70 @@ function drawKingReveal() {
 }
 
 function drawBinocularView() {
- rect(0,0,W,H,'#382632');
- scenePlate('coastal_promenade',361,.45,215);
- proportional('def_plush',164,158,18);
- proportional('def_sweets',199,161,19);
- proportional('def_binoculars',316,159,22);
- proportional('def_tape_measure',342,161,14);
+ const art=imgs.plate_beach_arena;
+ rect(0,0,W,H,'#2c2334');
+ if(!art?.naturalWidth) return;
+ const settle=1-(1-clamp(dialog.elapsed/.9,0,1))**2;
+ const scale=1.5+settle*.47;
+ const x=351-26*settle, y=125-10*settle;
+ const lensY=125, lensRadius=98;
  ctx.save();
- ctx.fillStyle='#241c2ce5';
  ctx.beginPath();
- ctx.rect(0,0,W,H);
- for(const x of [169,311]){
-  ctx.moveTo(x+67,114);
-  ctx.arc(x,114,67,0,Math.PI*2);
+ for(const center of [157,323]){
+  ctx.moveTo(center+lensRadius,lensY);
+  ctx.arc(center,lensY,lensRadius,0,Math.PI*2);
  }
- ctx.fill('evenodd');
+ ctx.clip();
+ paintPixels(art,x-art.naturalWidth*.943*scale,y-art.naturalHeight*.129*scale,
+             art.naturalWidth*scale,art.naturalHeight*scale);
+ proportional('def_plush',x-19,y+1,26);
+ proportional('def_sweets',x+3,y+6,21);
+ proportional('def_binoculars',x+24,y+5,24);
+ proportional('def_tape_measure',x+39,y+9,14);
+ proportional('strawberry_sock',x-32,y+3,17);
+ gull(x-2,y-15,'idle',false,true,59,-1);
  ctx.restore();
- proportional('def_binoculars',240,217,48);
+ ctx.save();
+ ctx.lineWidth=3;
+ ctx.strokeStyle='#c4a173';
+ ctx.beginPath();
+ // Trace the two outer arcs as one silhouette so the views meet naturally.
+ const join=Math.acos(83/lensRadius);
+ ctx.arc(157,lensY,lensRadius,join,Math.PI*2-join);
+ ctx.arc(323,lensY,lensRadius,Math.PI+join,Math.PI*3-join);
+ ctx.closePath();
+ ctx.stroke();
+ ctx.restore();
+ text('NEST ON THE HEADLAND',W/2,246,'#ead4ac',8,'center');
 }
 
+const footballFrames=new Map();
 function drawFootball(){
- if(ball){
-  const x=ball.x-renderCam,gx=ball.goal-renderCam;
-  shadow(x,FLOOR,15);
-  if(gx>-10&&gx<W+85) proportional('def_goal_new',gx+11,FLOOR,78,{center:1});
-  proportional('def_football_new',x,FLOOR-ball.loft,15);
+ if(!ball) return;
+ const x=ball.x-renderCam,gx=ball.goal-renderCam;
+ if(gx>-10&&gx<W+85){
+  proportional('def_goal_new',gx+11,FLOOR,78,{center:1});
+  const settle=1-(levelTime-(world.netAt??-2))/.48;
+  if(settle>0){
+   const shimmer=Math.round(Math.sin(settle*19)*4*settle);
+   line(gx-24,FLOOR-42,gx-12+shimmer,FLOOR-11,'#e9ead4af',1);
+   line(gx-17,FLOOR-44,gx-7+shimmer,FLOOR-12,'#e9ead4af',1);
+  }
  }
+ if(x<-15||x>W+15) return;
+ shadow(x,FLOOR,15,Math.max(.2,.72-ball.loft/100));
+ const sprite=imgs.def_football_new;
+ if(!sprite?.naturalWidth) return;
+ const roll=Math.round((ball.roll??0)*8/Math.PI);
+ const frame=(roll%16+16)%16;
+ if(!footballFrames.has(frame)){
+  const {canvas,g}=makePaper(20,20);
+  g.translate(10,10);
+  g.rotate(frame*Math.PI/8);
+  g.drawImage(sprite,-7.5,-7.5,15,15);
+  footballFrames.set(frame,canvas);
+ }
+ paintPixels(footballFrames.get(frame),x-10,FLOOR-ball.loft-17,20,20);
 }
 function bossScene(){
  if(!boss) return;
@@ -654,16 +772,33 @@ function bossScene(){
  }
  if(!boss.introduced) return;
  if(boss.hp===3&&boss.phase===0){
-  for(let dx=-202;dx<52;dx+=24) rect(boss.x-renderCam+dx,FLOOR-3,13,2,'#ffc287');
+  const length=Math.min(247,30+boss.time*185);
+  const edge=boss.x-renderCam+50;
+  for(let dx=0;dx<length;dx+=22){
+   const at=edge-dx;
+   line(at,FLOOR-9,at-7,FLOOR-4,'#fbc188',2);
+   line(at-7,FLOOR-4,at,FLOOR+1,'#fbc188',2);
+  }
  }
  for(const sweet of fallingSweets()){
   const sx=sweet.x-renderCam;
   if(sx<-20||sx>W+20) continue;
-  rect(sx-13,FLOOR-5,26,4,sweet.active?'#ffbc85':'#f2a7769c');
-  if(sweet.active) rect(sx-2,FLOOR-11,4,5,'#fff2b4');
+  rect(sx-13,FLOOR-5,26,4,sweet.active||sweet.warning?'#ffbc85':'#f2a77675');
+  if(sweet.active||sweet.warning){
+   const y=FLOOR-10-Math.round(Math.sin(t*9)*3);
+   line(sx-4,y-2,sx,y+2,'#fff2b4',2);
+   line(sx,y+2,sx+4,y-2,'#fff2b4',2);
+  }
   if(sweet.active) proportional('def_sweets',sx,sweet.y+6,19);
  }
- if(boss.phase===2) text(x>W-26?'BARK →':x<26?'← BARK':'BARK NOW!',clamp(x,26,W-26),king.y-68,'#fff3bd',10,'center');
+ if(boss.phase===2){
+  if(visible){
+   const gleam=Math.round(Math.sin(t*8)*4);
+   text('✦',x-21-gleam,king.y-31,'#ffdda0',9,'center');
+   text('✦',x+19+gleam,king.y-38,'#ffdda0',7,'center');
+  }
+  text(x>W-26?'BARK →':x<26?'← BARK':'BARK NOW!',clamp(x,26,W-26),king.y-68,'#fff3bd',10,'center');
+ }
  else if(boss.hp===1&&boss.phase===1) text('ZOOMIES →',clamp(x,32,W-32),king.y-48,'#fff3bd',9,'center');
  rect(178,53,124,12,'#332b3beb');
  for(let i=0;i<boss.hp;i++) rect(184+i*39,57,34,4,'#e6a087');
@@ -675,6 +810,32 @@ function drawOutdoorExit(x,label){
  line(x-11,FLOOR+3,x+17,FLOOR+3,'#ecd1a4',2);
  line(x+11,FLOOR-1,x+17,FLOOR+3,'#ecd1a4',2);
  line(x+11,FLOOR+7,x+17,FLOOR+3,'#ecd1a4',2);
+}
+function drawLocationAtmosphere(){
+ if(idx===9&&renderX>=COAST_START){
+  // Short offshore highlights move with the water plane behind the course.
+  for(let i=0;i<13;i++){
+   const drift=t*(i%3+4);
+   const x=((i*107+drift-renderCam*.36)%W+W)%W;
+   const y=(renderX>=BEACH_ARENA?137:146)+i%4*5;
+   const width=4+i%3*5+Math.round(3*Math.sin(t*1.8+i));
+   rect(x,y,width,1,i%3===0?'#ffe2b986':'#ffe9cb4f');
+  }
+ }else if(idx===8||idx===0&&renderX>1735){
+  for(let i=0;i<5;i++){
+   const x=((i*117+t*(8+i)-renderCam*.58)%W+W)%W;
+   const y=135+i*10+Math.round(Math.sin(t*1.7+i)*7);
+   line(x,y,x+3,y-2,i%2?'#c8ba6196':'#ad9c5891');
+   rect(x+2,y-2,2,2,'#dbc48680');
+  }
+ }else if(idx===6){
+  ctx.fillStyle='#f6b5730d';
+  for(const center of [W*.25,W*.72]){
+   const shift=Math.sin(t*1.4+center)*23;
+   ctx.beginPath();ctx.moveTo(center,33);ctx.lineTo(center-29+shift,FLOOR-2);
+   ctx.lineTo(center+38+shift,FLOOR-2);ctx.fill();
+  }
+ }
 }
 function draw() {
  if(state==='menu'){
@@ -693,17 +854,19 @@ function draw() {
  if(idx===5&&dialog?.lines===world.outro){
   rect(0,0,W,H,'#382632');
   scenePlate('street',218,.56,220);
-  const flight=Math.min(sceneTime*110,145);
-  gull(271+flight,142-flight*.34,'fly',false,false);
-  proportional('def_sweets',282+flight,151-flight*.34,20);
+  const flight=dialog.elapsed*110;
+  if(flight<250){
+   gull(271+flight,142-flight*.34,'fly',false,false);
+   proportional('def_sweets',282+flight,151-flight*.34,20);
+  }
   dog(161,210,'idle1');
   return;
  }
  if(idx===4&&dialog&&dialog.lines!==world.intro&&dialog.lines!==gate.speech&&dialog.lines!==world.outro&&world.stops.has('camera')){
   rect(0,0,W,H,'#382632');
   scenePlate('house44_garden',383,.62,201);
-  const x=253+Math.min(sceneTime*82,121);
-  gull(x,125-Math.min(sceneTime*35,38),'fly',true,false);
+  const x=253+dialog.elapsed*82;
+  if(x<W+48) gull(x,125-Math.min(dialog.elapsed*35,65),'fly',true,false);
   rect(15,15,109,15,'#3b2939');
   text('GARDEN CAMERA',70,26,'#ffe6ac',9,'center');
   return;
@@ -725,6 +888,7 @@ function draw() {
  }
  if(shake>0&&options.screenShake) ctx.translate(Math.round(Math.sin(t*90)*2),0);
  scenery();
+ drawLocationAtmosphere();
  drawCrossings();
  if(idx===9&&Math.abs(COAST_START-renderCam-W/2)<W/2+40){
   drawOutdoorExit(COAST_START-renderCam,'SEAFRONT');
@@ -757,10 +921,16 @@ function draw() {
   const rx=ralph.x-renderCam;
   const actor=APPROVED_CAST.ralph;
   const celebrating=levelTime-world.goalAt<1.4;
-  const frame=celebrating&&Math.sin(levelTime*10)>.35?actor.poses.bark
-   :Math.abs(p.vx)>15||celebrating?actor.movement[Math.floor(t*9)%actor.movement.length]
+  const playing=world.ralphPlayUntil>levelTime||celebrating;
+  const lead=(playing?p.x+22:p.x-48)-ralph.x;
+  const pace=Math.abs(ralph.vx??lead*5);
+  const greetingBark=playing&&Math.abs(lead)<42&&Math.sin(levelTime*10)>.22;
+  const frame=greetingBark||celebrating&&Math.sin(levelTime*10)>.35?actor.poses.bark
+   :pace>18||Math.abs(p.vx)>15||celebrating?actor.movement[Math.floor(t*9)%actor.movement.length]
    :actor.poses.idle;
-  drawRalph(rx,ralph.y,frame,p.face,gapAt(ralph.x)?null:FLOOR);
+  const direction=ralph.vx??lead;
+  const face=Math.abs(direction)>6?Math.sign(direction):p.face;
+  drawRalph(rx,ralph.y,frame,face,gapAt(ralph.x)?null:FLOOR);
   if(celebrating&&ball) text('GOAL!',clamp(ball.goal-renderCam,32,W-32),FLOOR-84,'#ffe8ab',15,'center');
  }
  bossScene();
