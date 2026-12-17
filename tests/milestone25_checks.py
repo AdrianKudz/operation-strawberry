@@ -14,13 +14,13 @@ class Milestone25(baseline.MilestoneOne):
             cast:Object.keys(APPROVED_CAST).length,
             expressions:new Set(Object.values(APPROVED_CAST).flatMap(c=>Object.values(c.expressions))).size,
             assignments:LEVELS.flatMap(level=>[level.intro,level.gates[0].speech,level.outro])
-              .concat([FINALE]).flatMap(lines=>(lines??[]).flatMap(([speaker],i)=>{
-                const mood=PORTRAIT_MOODS.get(lines)?.[i];
+              .concat([FINALE,...IAN_JOKES]).flatMap(lines=>(lines??[]).flatMap(([speaker,,override],i)=>{
+                const mood=override??PORTRAIT_MOODS.get(lines)?.[i];
                 return mood&&APPROVED_CAST[speaker.toLowerCase()].expressions[mood] ? [] : mood ? [mood] : [];
               })),
             missing:Object.values(imgs).filter(i=>!i.naturalWidth).length
         })""")
-        self.assertEqual(summary,{'cast':20,'expressions':80,'assignments':[],'missing':0})
+        self.assertEqual(summary,{'cast':21,'expressions':86,'assignments':[],'missing':0})
         for line,mood,filename in [(0,'concerned','grandma'),(5,'happy','sandie'),(9,'surprised','sandie')]:
             page.evaluate('(line)=>{dialog.i=line;showLine();__test.draw();}',line)
             portrait=page.locator('#portrait')
@@ -67,9 +67,10 @@ class Milestone25(baseline.MilestoneOne):
             }
             return seen;
         }""")
-        self.assertEqual(len(result),21)
-        self.assertEqual(len(set(result)),21)
+        self.assertEqual(len(result),22)
+        self.assertEqual(len(set(result)),22)
         self.assertEqual(result.count('Jake'),1)
+        self.assertEqual(result.count('Ian'),1)
         page.click('#skipCredits')
         self.assertTrue(page.locator('#watchCredits').evaluate('(el)=>el===document.activeElement'))
 

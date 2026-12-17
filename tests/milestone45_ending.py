@@ -102,9 +102,10 @@ class EndingPolish(baseline.MilestoneOne):
             drawRalph=(x,y,...args)=>{staged.push(['Ralph',x,y]);return drawCompanion(x,y,...args);};
         }""")
         expected = page.evaluate('Object.keys(APPROVED_CAST).sort()')
+        self.assertEqual(len(expected),21)
         first = None
         speakers = set()
-        while page.evaluate('dialog?.lines===FINALE && dialog.i<10'):
+        while page.evaluate('dialog?.lines===FINALE && dialog.i<BEACH_DIALOGUE.length'):
             speakers.add(page.locator('#speaker').inner_text())
             cast = page.evaluate('()=>{staged.length=0;__test.draw();return staged.slice();}')
             self.assertEqual(sorted(name.lower() for name,_,_ in cast), expected)
@@ -113,6 +114,7 @@ class EndingPolish(baseline.MilestoneOne):
             self.assertEqual(cast, first)
             page.locator('#next').tap()
         self.assertGreaterEqual(len(speakers), 9)
+        self.assertIn('Ian',speakers)
         self.assertEqual(page.locator('#speaker').inner_text(), 'Adrian')
         self.assertEqual(page.evaluate("""()=>{
             staged.length=0;__test.draw();return staged.map(([name])=>name);

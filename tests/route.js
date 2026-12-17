@@ -1,6 +1,6 @@
 settings => {
     function* plan() {
-        const {allSecrets=false,readDialogue=false,missCrossing=false}=settings??{};
+        const {allSecrets=false,readDialogue=false,missCrossing=false,trophyStyle=null}=settings??{};
         const chapters = [];
         let previousX = 40;
         let stuck = 0;
@@ -36,7 +36,8 @@ settings => {
             }
             if (s.state === 'end') {
                 return {passed:true, chapters, stops:visited, dialoguesSkipped, playedPages, intentionalFalls,
-                    secrets:s.secrets, seconds:+s.runSeconds.toFixed(2), damage:s.damage, treats:s.treats};
+                    secrets:s.secrets, seconds:+s.runSeconds.toFixed(2), damage:s.damage, treats:s.treats,
+                    ...(trophyStyle?{trophies:s.trophies,jokes:s.jokes}:{} )};
             }
             if (s.assist) return {passed:false, reason:'assistance enabled', s, chapters};
 
@@ -62,7 +63,38 @@ settings => {
                 yield ['step'];
                 continue;
             }
+            if(trophyStyle&&s.idx===4&&s.jokes<3&&s.x>145&&s.x<250){
+                yield ['move',''];
+                if(!level.ianNextJokeAt||level.ianNextJokeAt<=levelTime) yield ['action','bark'];
+                yield ['step'];
+                continue;
+            }
+            if(trophyStyle&&s.idx===8&&s.gate&&!s.trophies.includes('mans-best-friend')&&s.x>2472&&s.x<2550){
+                yield ['move',''];
+                if(!level.ralphGreetingAt) yield ['action','bark'];
+                yield ['step'];
+                continue;
+            }
+            if(trophyStyle&&s.idx===7&&s.x>93&&s.x<150&&!s.trophies.includes('literally-nobody-asked')){
+                for(let i=0;i<3;i++) yield ['action','bark'];
+            }
             yield ['move','right'];
+            if(trophyStyle==='careful'&&s.idx===1&&s.ground&&s.x>=548&&s.x<555){
+                // Jump off the bookshelf edge instead of dropping into the spill.
+                // The extra height carries Jake past the fragile vase.
+                yield ['action','jump',true];
+            }
+            if(trophyStyle==='damage'&&s.idx===1){
+                const tv=level.props.find(p=>p.name==='Television');
+                if(!tv.hit&&s.x>=1165&&s.x<1214){
+                    if(s.ground&&Math.abs(s.x-tv.x)<23&&s.dashCooldown===0) yield ['action','dash'];
+                    else yield ['move',s.ground&&s.x<tv.x-22?'right':''];
+                    yield ['step'];
+                    continue;
+                }
+                if(level.props.some(p=>p.name==='Lexus paintwork'&&!p.hit&&Math.abs(s.x-p.x)<35)&&
+                    s.y>=182&&s.dashCooldown===0) yield ['action','dash'];
+            }
             if (s.nextStop) {
                 const [id,x,mode]=s.nextStop;
                 const distance=x-s.x;

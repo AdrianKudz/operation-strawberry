@@ -7,6 +7,8 @@ window.__test = {
         nextStop:nextStop(), stops:[...world?.stops??[]], health:p?.health, king:boss?kingPosition():null, toy:boss?.dead&&!boss.toyTaken?fallenToy():null, danceCue:dance?.cue, danceAction:dance?.sequence?.[dance.i],
         checkpoint, clueCount, runSeconds, endingChoice, failed, assist,
         rate:frameRate(), options:{...options}, secrets:[...secrets], achievements:[...achievements],
+        trophies:Object.keys(trophyProfile.earned), jokes:trophyProfile.jokes.length,
+        dashCooldown:p?.dashCD, bossClean:boss?.cleanAttempt,
         input:[...keys.values(), ...held.values()], bubble:dialogueBubble?.line,
     }),
     skip: finishDialogue,

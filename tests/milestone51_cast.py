@@ -33,7 +33,7 @@ class DefinitiveCast(baseline.MilestoneOne):
                     choseHD:painted.some(key=>key.startsWith('hd_'+base)),blinkWidth:hdBlink.naturalWidth};
             });
         }""")
-        self.assertEqual(len(result), 18)
+        self.assertEqual(len(result), 19)
         for actor in result:
             with self.subTest(actor=actor['name']):
                 self.assertEqual(actor['size'], [256, 256])
