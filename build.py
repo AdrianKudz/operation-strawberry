@@ -43,7 +43,7 @@ def runtime_assets(cast):
 
 def build(output, *, test=False):
     cast = json.loads(CAST_MANIFEST.read_text(encoding='utf-8'))
-    assets = {key: image_uri(path) for key, path in runtime_assets(cast).items()}
+    assets = {key: image_uri(path) for key, path in sorted(runtime_assets(cast).items())}
     game = (ROOT / 'game.js').read_text(encoding='utf-8')
     hook = (ROOT / 'tests/game_hook.js').read_text(encoding='utf-8') if test else ''
     parts = {
