@@ -13,6 +13,7 @@ class FamilyTrophies(baseline.MilestoneOne):
     def test_opening_physical_keys_and_transit(self):
         page=self.open_page('portrait')
         page.tap('#start')
+        page.tap('#startAdventure')
         self.assertFalse(self.has(page,'adventure-begins'))
         page.tap('#skip')
         self.assertTrue(self.has(page,'adventure-begins'))
@@ -119,7 +120,7 @@ class FamilyTrophies(baseline.MilestoneOne):
     def test_mali_barks_and_hidden_sock(self):
         page=self.open_page();self.start(page)
         page.evaluate("""()=>{
-            __test.load(7,null,{skipIntro:true});__test.place(400,FLOOR-42);
+            __test.load(7,null,{skipIntro:true});__test.place(350,FLOOR-42);
             __test.action('bark');__test.place(30);__test.action('bark');
             __test.place(125);__test.action('bark');__test.action('bark');
         }""")
@@ -127,7 +128,7 @@ class FamilyTrophies(baseline.MilestoneOne):
         self.assertFalse(self.has(page,'sock-thief'))
         page.evaluate("__test.action('bark')")
         self.assertTrue(self.has(page,'literally-nobody-asked'))
-        page.evaluate("__test.place(405);__test.action('bark')")
+        page.evaluate("world.stops.add('phone');world.stops.add('underbed');__test.place(350);__test.action('bark');__test.step(18)")
         self.assertTrue(self.has(page,'sock-thief'))
 
     def test_valid_goal_and_optional_ralph_contact(self):
@@ -193,7 +194,7 @@ class FamilyTrophies(baseline.MilestoneOne):
             __test.prepareExit();__test.place(world.length-55);__test.step();
         }""")
         self.assertFalse(self.has(page,'model-citizen'))
-        page.evaluate('mainMenu()');page.click('#start');page.click('#confirmNewGame');page.click('#skip')
+        page.evaluate('mainMenu()');page.click('#start');page.click('#confirmNewGame');page.click('#startAdventure');page.click('#skip')
         page.evaluate("""()=>{
             __test.load(1,null,{skipIntro:true});__test.prepareGate();__test.place(gate.x);
             __test.action('bark');__test.skip();__test.prepareExit();__test.place(world.length-55);__test.step();
@@ -297,7 +298,7 @@ class FamilyTrophies(baseline.MilestoneOne):
                 self.assertFalse(self.snap(page)['paused'])
 
     def test_queued_trophies_reduced_motion_and_mute(self):
-        page=self.open_page();page.click('#start')
+        page=self.open_page();page.click('#start');page.click('#startAdventure')
         page.evaluate("""()=>{
             changeOption('motion','reduced');changeOption('muted',true);
             earnTrophy('key-investigator');earnTrophy('all-aboard');__test.step(20);

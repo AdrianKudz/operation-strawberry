@@ -49,7 +49,7 @@ class MilestoneThree(baseline.MilestoneOne):
         self.assertIn('bass',self.snap(page)['stops'])
         self.assertEqual(self.snap(page)['clueCount'],1)
         page.evaluate("""()=>{
-            __test.place(867);__test.action('bark');
+            __test.place(867);__test.action('bark');__test.action('bark');
             __test.place(1265);__test.action('bark');
             __test.place(1450);__test.action('bark');__test.skip();__test.draw();
         }""")

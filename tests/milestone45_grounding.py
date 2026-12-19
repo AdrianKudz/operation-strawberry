@@ -86,6 +86,7 @@ class Grounding(baseline.MilestoneOne):
     def test_grounding_desktop_dock_does_not_resize_the_canvas(self):
         page = self.open_page()
         page.click('#start')
+        page.click('#startAdventure')
         geometry = """()=>{
             const c=$('game').getBoundingClientRect(), s=$('stage').getBoundingClientRect();
             return {canvas:[c.width,c.height], above:c.y-s.y, below:s.bottom-c.bottom};

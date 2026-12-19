@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2b2030">
-<meta name="application-version" content="1.2">
-<meta name="application-edition" content="Artwork &amp; Gameplay Reconstruction">
+<meta name="application-version" content="1.3">
+<meta name="application-edition" content="Playtest Polish">
 <link rel="icon" type="image/png" href="/*__ICON__*/">
-<title>Jake the Dog: Operation Strawberry | Version 1.2 — Artwork &amp; Gameplay Reconstruction</title>
+<title>Jake the Dog: Operation Strawberry | Version 1.3 — Playtest Polish</title>
 <style>
 :root{color-scheme:dark;--plum:#302633;--panel:#453243;--gold:#e9bd7c;--cream:#fff0d8;--dock:64px;--dialogue-height:clamp(104px,17dvh,144px);--stage-max:1728px}
 *,*::before,*::after{box-sizing:border-box}
@@ -120,7 +120,7 @@ canvas:focus-visible{outline-offset:-3px}
  .soundSettings{gap:2px;margin-top:6px}
  .layer{padding:8px}
 }
-@media (orientation:landscape) and (max-height:365px){
+@media (orientation:landscape) and (max-height:440px){
  #paused .soundSettings{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;font-size:12px}
  #paused .soundSettings label{gap:5px;min-width:0}
  #paused .soundSettings select{max-width:67%;padding-inline:4px;font-size:11px}
@@ -167,6 +167,7 @@ canvas:focus-visible{outline-offset:-3px}
 @media (orientation:portrait){
  .stage:has(#menu:not([hidden])){width:min(100%,600px)}
  .scene:has(#menu:not([hidden])){min-height:0}
+ .scene:has(#end:not([hidden])){min-height:min(468px,calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
  .scene:has(#menu:not([hidden])) canvas{position:static;height:auto;object-fit:contain}
  .scene #menu{position:relative;background:#33273a;overflow:visible;padding:12px 10px;text-align:center;justify-content:center;border-top:1px solid #c39970}
  .scene #paused{position:relative;min-height:354px;overflow:visible}
@@ -216,8 +217,9 @@ canvas:focus-visible{outline-offset:-3px}
 }
 @media (orientation:portrait) and (any-pointer:coarse), (orientation:portrait) and (hover:none){
  body:has(.stage[data-play-dock]){
-  align-items:end;
-  padding-bottom:max(clamp(8px,7dvh,62px),env(safe-area-inset-bottom));
+  align-items:center;
+  padding-top:max(clamp(8px,9dvh,76px),env(safe-area-inset-top));
+  padding-bottom:max(8px,env(safe-area-inset-bottom));
   padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right));
  }
  .stage[data-play-dock]{width:min(100%,600px,calc((92dvh - var(--reserved-lane) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*3/2))}
@@ -231,6 +233,28 @@ canvas:focus-visible{outline-offset:-3px}
  .controlgroup{gap:4px}
  .controlgroup button{min-width:46px;padding-inline:4px}
 }
+
+.howToPlay{width:min(calc(100% - 18px),620px);max-height:calc(100dvh - 18px);overflow:auto;background:#f5dba8;color:#4c302c;padding:clamp(11px,3vw,22px)}
+.howToPlay::backdrop{background:#281d2cbd}
+.howToPlay header{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.howToPlay header img{width:74px;max-height:66px;object-fit:contain;image-rendering:pixelated}
+.howToPlay h2{color:#63303a;margin:0;font-size:clamp(22px,5vw,32px)}
+.howToPlay p{margin:4px 0;font-size:clamp(12px,2.9vw,15px);line-height:1.26}
+.howToPlay .small{color:#6b453c}
+.howToMoves{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.howToMoves li{display:flex;align-items:center;gap:6px;padding:6px;background:#eac587;border:1px solid #aa7751;border-radius:5px}
+.howToMoves strong{font-size:clamp(12px,3vw,15px)}
+.howToMoves img{width:22px;height:22px;object-fit:contain;image-rendering:pixelated}
+.howToPlay .actions{margin-top:9px}
+.howToPlay button{color:#fff5e3;background:#785044}
+.howToPlay button.primary{background:#9b4450}
+.howToPlay[data-touch] .forKeys,.howToPlay:not([data-touch]) .forTouch{display:none}
+@media (max-height:390px) and (orientation:landscape){
+ .howToPlay{padding:9px 13px}
+ .howToPlay header img{height:40px;width:55px}
+ .howToPlay header{margin-bottom:3px}
+ .howToPlay p{margin:2px 0}
+}
 </style>
 <style>/*__TROPHY_STYLE__*/</style>
 </head>
@@ -242,7 +266,7 @@ canvas:focus-visible{outline-offset:-3px}
    <div class="menuPanel">
     <img class="pixelIcon menuTitleIcon" data-icon="ui_berry" alt="">
     <h1 aria-label="Jake the Dog: Operation Strawberry"><span>Jake the Dog</span><span>Operation Strawberry</span></h1>
-    <p class="edition">Version 1.2 — Artwork &amp; Gameplay Reconstruction</p>
+    <p class="edition">Version 1.3 — Playtest Polish</p>
     <p class="tagline">Small dog. Big ego. Missing strawberry.</p>
     <div class="actions">
      <button class="primary" id="start">New game</button>
@@ -253,9 +277,10 @@ canvas:focus-visible{outline-offset:-3px}
      <button id="mute">Sound on</button>
      <button id="audioCheck">Test sound</button>
      <button id="saveBackup">Save backup</button>
+     <button id="menuControls" type="button">How to play</button>
     </div>
     <button type="button" class="cabinet-platinum" data-platinum hidden>Platinum celebration</button>
-    <p class="keysHelp"><kbd>A / ←</kbd> and <kbd>D / →</kbd> Move · <kbd>W / ↑ / Space</kbd> Jump · <kbd>E</kbd> Bark · <kbd>Shift</kbd> Zoomies · <kbd>Esc</kbd> Pause · <kbd>Enter</kbd> Dialogue</p>
+    <p class="keysHelp"><kbd>A / ←</kbd> and <kbd>D / →</kbd> Move · <kbd>W / ↑</kbd> Jump · <kbd>Space / E</kbd> Bark / Use · <kbd>Shift / X</kbd> Zoomies · <kbd>Esc</kbd> Pause · <kbd>Enter</kbd> Dialogue</p>
     <p class="small landscapeHint">Landscape gives you a larger view.</p>
     <p class="audioStatus" id="audioStatus" role="status"></p>
     <p class="small" id="storageStatus" role="status" hidden>Browser storage is unavailable. Download a backup to keep your progress after closing this page.</p>
@@ -285,9 +310,10 @@ canvas:focus-visible{outline-offset:-3px}
     <div class="actions">
      <button id="resume" class="primary">Resume</button><button id="restart">Restart chapter</button>
      <button id="home">Main menu</button><button id="pauseMute">Sound on</button>
+     <button id="pauseControls" type="button">How to play</button>
      <button type="button" id="pauseTrophies" data-open-trophies>Trophy Cabinet</button>
     </div>
-    <p class="keysHelp"><kbd>A / ←</kbd>, <kbd>D / →</kbd> Move · <kbd>W / ↑ / Space</kbd> Jump · <kbd>E</kbd> Bark · <kbd>Shift</kbd> Zoomies · <kbd>Esc</kbd> Resume · <kbd>Enter</kbd> Dialogue</p>
+    <p class="keysHelp"><kbd>A / ←</kbd>, <kbd>D / →</kbd> Move · <kbd>W / ↑</kbd> Jump · <kbd>Space / E</kbd> Bark / Use · <kbd>Shift / X</kbd> Zoomies · <kbd>Esc</kbd> Resume · <kbd>Enter</kbd> Dialogue</p>
     <div class="soundSettings">
      <label>Music <input id="musicVolume" type="range" min="0" max="100" value="57"></label>
      <label>Effects <input id="effectsVolume" type="range" min="0" max="100" value="85"></label>
@@ -350,6 +376,23 @@ canvas:focus-visible{outline-offset:-3px}
    <p id="dialogMeasure" aria-hidden="true"></p>
   </div>
  </div>
+ <dialog id="howToPlay" class="panel howToPlay" aria-labelledby="howToTitle">
+  <header><img data-icon="approved_jake_stand" alt=""><div><h2 id="howToTitle">How to play</h2><p>Help Jake recover his squeaky strawberry.</p></div></header>
+  <ul class="howToMoves">
+   <li><img data-icon="ui_right" alt=""><div><strong>Move</strong><p class="forKeys">A / D or ← / →</p><p class="forTouch">Hold Left or Right.</p></div></li>
+   <li><img data-icon="ui_jump" alt=""><div><strong>Jump</strong><p class="forKeys">W or ↑. Hold for a higher jump.</p><p class="forTouch">Tap Jump. Hold to go higher.</p></div></li>
+   <li><img data-icon="ui_bark" alt=""><div><strong>Bark / Use</strong><p class="forKeys">Space or E near people and objects.</p><p class="forTouch">Tap Bark / Use near people or objects.</p></div></li>
+   <li><img data-icon="ui_zoom" alt=""><div><strong>Zoomies</strong><p class="forKeys">Shift or X for a burst of speed.</p><p class="forTouch">Tap Zoomies for a burst of speed.</p></div></li>
+  </ul>
+  <p>Walk into sparkling pickups. Follow the objective at the top of the game.</p>
+  <p>Jake has three hearts. If they run out, he tries again from the last checkpoint.</p>
+  <p class="forKeys small">Escape to pause. Enter to advance dialogue.</p>
+  <div class="actions">
+   <button id="startAdventure" class="primary" autofocus>Start Adventure</button>
+   <button id="skipInstructions">Skip instructions</button>
+   <button id="closeInstructions">Back</button>
+  </div>
+ </dialog>
  <dialog id="newGameConfirm" class="panel saveModal" aria-labelledby="newGameTitle" aria-describedby="newGameNotice">
   <h2 id="newGameTitle">Start a new game?</h2>
   <p id="newGameNotice">Starting a new adventure replaces your current checkpoint. Your trophies carry over.</p>

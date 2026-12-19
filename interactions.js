@@ -19,8 +19,8 @@ const TRANSIT_X=2508;
 const TRANSIT_DOOR=2507;
 const TRANSIT_WIDTH=165;
 
-function routeBarrier(id,limit,style){
- return {id,limit,x:limit+p.w/2,style};
+function routeBarrier(id,limit,style,side=1){
+ return {id,limit,x:limit+side*p.w/2,style,side};
 }
 function routeObstruction(stop=nextStop()){
  const local=stop&&stopBarrier(stop);
@@ -31,7 +31,7 @@ function routeObstruction(stop=nextStop()){
   const retreat=boss.hp===1;
   return routeBarrier(retreat?'beach-end':'beach-path',boss.x+(retreat?250:110),['breakwater','BEACH PATH']);
  }
- return null;
+ return coastGate();
 }
 function mainBarrier(){
  return !gate.done&&PHYSICAL_MAIN.has(idx)?routeBarrier('main',gate.x+26,ROUTE_GATES[idx]):null;
@@ -176,7 +176,7 @@ const STOP_EFFECTS={
  cushion:'bounce',toolbox:'latch',hall:'keys',garden:'step-grit',transit:'latch',
  furniture:'step-soft',patio:'squeak',windowsill:'step-grit',driveway:'step-grit',
  start:'engine',ramp:'land',boost:'engine',tabletop:'land',sprint:'step-grit',
- curtains:'cloth',bass:'bass',bark:'remix',squeak:'squeak',playback:'remix',curtainExit:'cloth',
+ curtains:'cloth',bass:'bass',bark:'record-ready',squeak:'squeak',playback:'remix',curtainExit:'cloth',
  lift:'brick',switch:'brick',loose:'brick',bridge:'land',camera:'mechanical',
  belt:'mechanical',ball:'bounce',foam:'cardboard',cardio:'fanfare',packet:'squeak',
  rehearsal:'click',rig:'cloth',bow:'crowd',phone:'click',underbed:'cloth',laundry:'cloth',door:'latch',

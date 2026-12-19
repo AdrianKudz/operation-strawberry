@@ -137,22 +137,22 @@ class EndingPolish(baseline.MilestoneOne):
             const idle=sample();
             ralph.vx=32;
             const walk=sample();
-            ralph.vx=142;ralph.x=252;
+            ralph.vx=142;ralph.x=255;
             const run=sample();
-            ralph.x+=4.5;
+            ralph.x+=5.2;
             const runNext=sample();
-            const dimensions=[imgs.def_ralph_run.naturalWidth,imgs.def_ralph_run.naturalHeight];
+            const dimensions=[imgs.v13_ralph_run.naturalWidth,imgs.v13_ralph_run.naturalHeight];
             return {josh,rider,idle,walk,run,runNext,dimensions,
                     legacy:('npc_josh' in imgs || 'ralph_idle0' in imgs)};
         }""")
         self.assertTrue(any(key=='def_idle_josh' for key in painted['josh']))
         self.assertIn('hd_def_josh_rider', painted['rider'])
         self.assertIn('def_yamaha', painted['rider'])
-        self.assertIn('def_ralph_idle', painted['idle'])
-        self.assertIn('def_ralph_walk_3', painted['walk'])
-        self.assertIn('def_ralph_run', painted['run'])
-        self.assertIn('def_ralph_run_1', painted['runNext'])
-        self.assertEqual(painted['dimensions'], [128, 128])
+        self.assertIn('v13_ralph_idle', painted['idle'])
+        self.assertIn('v13_ralph_walk', painted['walk'])
+        self.assertIn('v13_ralph_run', painted['run'])
+        self.assertIn('v13_ralph_walk', painted['runNext'])
+        self.assertEqual(painted['dimensions'], [224, 168])
         self.assertFalse(painted['legacy'])
 
 

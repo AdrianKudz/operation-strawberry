@@ -180,6 +180,10 @@ const AUDIO=(()=>{
   v(760,.12,.025,'triangle',385,.15);
   hiss(at,.19,.017,2500);
  }
+ else if(kind==='record-ready'){v(620,.07,.045,'triangle');v(824,.09,.035,'sine',null,.09)}
+ else if(kind==='vocal-playback'){
+  v(109,.21,.046,'triangle');dogBark(at+.16,fxGain,.52);v(220,.17,.039,'triangle',156,.25);
+ }
  else if(kind==='wing-gust'){
   hiss(at,.32,.047,1030);
   hiss(at+.11,.38,.035,680);

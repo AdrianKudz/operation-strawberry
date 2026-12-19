@@ -80,7 +80,7 @@ def touch_play(page, cdp):
 def keyboard_play(page):
     page.keyboard.down('ArrowRight')
     page.evaluate('__test.step(8)')
-    page.keyboard.down('Space')
+    page.keyboard.down('w')
     page.evaluate('__test.step(8)')
     vertical = page.evaluate('__test.snapshot().y')
     assert vertical < 208, vertical
@@ -91,7 +91,7 @@ def keyboard_play(page):
         __test.step(6);
         return {dx:p.x-before, bark:p.bark, dash:p.dash};
     }""")
-    page.keyboard.up('Space')
+    page.keyboard.up('w')
     page.keyboard.up('ArrowRight')
     assert movement['dx'] > 5 and movement['bark'] > 0 and movement['dash'] > 0, movement
     assert page.evaluate('__test.snapshot().input') == []
@@ -120,6 +120,8 @@ def audit_viewport(browser, url, output, width, height, touch):
                 ]))""")
             assert all(padding[side] >= value for side, value in insets.items()), (padding, insets)
         page.locator('#start').tap() if touch else page.locator('#start').click()
+        assert_fit(page.locator('#howToPlay').bounding_box(), width, height, 'instructions')
+        page.locator('#startAdventure').tap() if touch else page.locator('#startAdventure').click()
         page.evaluate('__test.draw()')
         for name in BOX_SELECTORS:
             if name == '#pause' and page.locator(name).is_hidden():

@@ -12,7 +12,7 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-ACTIONS = {'bark': 'KeyE', 'jump': 'Space', 'dash': 'KeyX'}
+ACTIONS = {'bark': 'Space', 'jump': 'KeyW', 'dash': 'KeyX'}
 MOVEMENT = {'left': 'ArrowLeft', 'right': 'ArrowRight'}
 
 
@@ -37,6 +37,7 @@ def play(page, planner, path, all_secrets, trophy_style=None):
     page.locator('#start').click()
     if page.locator('#confirmNewGame').is_visible():
         page.locator('#confirmNewGame').click()
+    page.locator('#startAdventure').click()
     page.evaluate(planner, {'trustedInput': True, 'readDialogue': True, 'allSecrets': all_secrets,
                             'trophyStyle': trophy_style})
     counts = Counter()
@@ -56,9 +57,9 @@ def play(page, planner, path, all_secrets, trophy_style=None):
                 keyboard.down(MOVEMENT[direction])
         elif cmd == 'action':
             key = ACTIONS[item['action']]
-            if key == 'Space':
+            if cmd == 'action' and item['action'] == 'jump':
                 keyboard.up(key)
-            if item.get('hold') and key == 'Space':
+            if item.get('hold') and item['action'] == 'jump':
                 keyboard.down(key)
             else:
                 keyboard.press(key)

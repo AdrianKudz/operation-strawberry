@@ -58,6 +58,12 @@ class Milestone26(baseline.MilestoneOne):
                     button.tap()
                 else:
                     button.click()
+                if name=="keyboard":
+                    page.keyboard.press("Enter")
+                elif name=="portrait":
+                    page.locator("#startAdventure").tap()
+                else:
+                    page.locator("#startAdventure").click()
                 rms = page.wait_for_function("""()=>{
                     const rms=window.outputRms?.();
                     return __test.audio()?.track==='house' && rms>.002 && rms;
@@ -71,6 +77,7 @@ class Milestone26(baseline.MilestoneOne):
             localStorage.setItem('operation-strawberry-v3-settings', '{"music":0}');
         """)
         page.locator('#start').tap()
+        page.locator('#startAdventure').tap()
         rms = page.wait_for_function("(__test.audio()?.state==='running' && window.firstCueRms > .002) && window.firstCueRms").json_value()
         (baseline.OUT/'click-only-first-cue.json').write_text(json.dumps({'rms':rms,'music':0},indent=2))
         self.assertTrue(page.locator('#dialog').is_visible())
@@ -81,6 +88,7 @@ class Milestone26(baseline.MilestoneOne):
             with self.subTest(viewport=viewport):
                 page = self.open_page(viewport)
                 page.click('#start')
+                page.click('#startAdventure')
                 canvas = page.locator('#game').bounding_box()
                 dialog = page.locator('#dialog').bounding_box()
                 page.evaluate("notify('Checkpoint')")
@@ -104,6 +112,7 @@ class Milestone26(baseline.MilestoneOne):
         page = self.open_page()
         self.settle_art(page)
         page.click('#start')
+        page.click('#startAdventure')
         for line, name in {0:'morning',5:'arrival',7:'garden',8:'theft',9:'title'}.items():
             page.evaluate("""line=>{
                 while(dialog.i<line) __test.next();
@@ -149,7 +158,7 @@ class Milestone26(baseline.MilestoneOne):
         self.settle_art(page)
         result = page.evaluate("""()=>{
             const cels=[['stand','bound','step','fall','rise','bark','sniff'].map(key=>'approved_jake_'+key),
-                ...['def_ralph_walk','def_ralph_run'].map(prefix=>Array.from({length:8},(_,n)=>n?`${prefix}_${n}`:prefix))];
+                ['idle','walk','run','bark'].map(pose=>'v13_ralph_'+pose)];
             const unique=cels.map(keys=>new Set(keys.map(key=>ART[key])).size);
             const dimensions=cels.map(keys=>Array.from(new Set(keys.map(key=>
                 `${imgs[key].naturalWidth}×${imgs[key].naturalHeight}`))));
@@ -175,7 +184,7 @@ class Milestone26(baseline.MilestoneOne):
         }""")
         self.assertGreaterEqual(min(result['unique']), 4)
         self.assertEqual(result['unique'][0], 7)
-        self.assertEqual(result['dimensions'], [['224×168']] + [['128×128']] * 2)
+        self.assertEqual(result['dimensions'], [['224×168']] * 2)
         self.assertEqual(result['poses'], ['jake_stand', 'jump1', 'jump0', 'jump2',
                                            'jake_bark_ready', 'bark', 'jake_bark_close'])
         self.assertRegex(result['carry'], r'^jake_carry[0-7]$')
