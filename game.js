@@ -130,7 +130,7 @@ function saveProgress({finale=false, completed=false, force=false}={}) {
  if ((!force && (state!=='play'||dialog)) || !world) return;
  const saved = {version:1, trophyEdition:1, idx, ...totals({damage,treats,invoice,runSeconds,storySeconds,secrets:[...secrets],achievements:[...achievements]}),
   chapterStart, introSeen, checkpoint, finale, completed, gateDone:gate.done&&world.brickBridgeReady!==false, bossHp:boss?.hp,
-  bossIntroduced:!!boss?.introduced, bossClean:boss?.cleanAttempt===true, toyTaken:boss?.toyTaken, assist, stops:[...world.stops], returned:[...world.returned], raceStarted:world.raceStart!==undefined, rivalFinished:!!world.rivalFinished, lastEvent:world.lastEvent, reactionCount:world.reactionCount,
+  binocularsUsed:boss?world.binocularsUsed===true:undefined,bossIntroduced:!!boss?.introduced, bossClean:boss?.cleanAttempt===true, toyTaken:boss?.toyTaken, assist, stops:[...world.stops], returned:[...world.returned], raceStarted:world.raceStart!==undefined, rivalFinished:!!world.rivalFinished, lastEvent:world.lastEvent, reactionCount:world.reactionCount,
   bonusBarks, goalBarks, raceX, ballX:ball?.x, ballSkilled:ball?.skilled, failed,
   items:world.items.map(item=>item.taken), props:world.props.map(prop=>prop.hit), clues:clues.map(clue=>clue.taken)};
  storeSave(saved);
@@ -450,12 +450,19 @@ function restoreCheckpoint(saved) {
   if(Number.isFinite(saved.ballX)) ball.x=clamp(saved.ballX,gate.x-560,ball.goal);
   ball.skilled=saved.ballSkilled===true;
  }
- if (boss && gate.done) {
-  boss.introduced=saved.bossIntroduced===true;
-  if (Number.isInteger(saved.bossHp) && boss.introduced) boss.hp=clamp(saved.bossHp,0,3);
-  boss.dead=boss.hp===0;
-  boss.cleanAttempt=saved.bossClean===true;
-  boss.toyTaken=boss.dead&&saved.toyTaken!==false;
+ if(boss){
+  // 1.2 only stored gate completion. An active King is also proof that
+  // the old game had finished Bob’s binoculars interaction.
+  world.binocularsUsed=saved.binocularsUsed??(gate.done||saved.bossIntroduced===true);
+  gate.done=world.binocularsUsed===true;
+  if(gate.done){
+   for(const [id] of CHAPTER_STOPS[idx]) world.stops.add(id);
+   boss.introduced=saved.bossIntroduced===true;
+   if(Number.isInteger(saved.bossHp)&&boss.introduced) boss.hp=clamp(saved.bossHp,0,3);
+   boss.dead=boss.hp===0;
+   boss.cleanAttempt=saved.bossClean===true;
+   boss.toyTaken=boss.dead&&saved.toyTaken!==false;
+  }
  }
  checkpoint=safeCheckpoint(natural(saved.checkpoint));
  if (idx===9) world.reachedCoast=checkpoint>=COAST_START;
@@ -603,7 +610,7 @@ function showResults() {
 function completeGate(){if(gate.done)return;
  if(nextStop()?.[1]<gate.x){notify(stopObjective());return;}
  if(gate.need&&clueCount<gate.need){notify(gate.label+' · '+clueCount+'/'+gate.need);return;}
- openRoute(mainBarrier());
+ openRoute(mainBarrier()??coastGate());
  gate.done=true;
  if(idx===6&&!dance?.mistakes) discover('Natural Performer');
  if(idx===8){
@@ -619,7 +626,11 @@ function completeGate(){if(gate.done)return;
  saveProgress();
  openDialogue(gate.speech,()=>{
   if(idx===4) finishBrickAssembly();
-  if(idx===9) earnTrophy('eagle-eyes');
+  if(idx===9){
+   world.binocularsUsed=true;
+   setCheckpoint(gate.x+55);
+   earnTrophy('eagle-eyes');
+  }
  });
  hud();
 }
@@ -719,7 +730,9 @@ function barkAction(){
  else barkAtKing();
 }
 function safeCheckpoint(x) {
- const limit=!gate.done ? gate.x-120 : boss&&!boss.dead ? boss.x-236 : world.length-160;
+ if(boss?.introduced&&!boss.toyTaken) return boss.x-ARENA_RESPAWN_OFFSET;
+ if(boss?.toyTaken) x=Math.max(x,boss.x+154);
+ const limit=!gate.done ? gate.x-120 : world.length-160;
  const stop=nextStop();
  const target=clamp(x,40,stop?Math.min(limit,stop[1]-80):limit);
  for (let at=target;at>=40;at-=8) {
@@ -803,6 +816,8 @@ function movePlayer(dt,dir) {
  const obstruction=routeObstruction();
  hintAtBarrier(obstruction,dir>0&&obstruction&&oldX<=obstruction.limit&&x>=obstruction.limit);
  if(obstruction) x=Math.min(x,obstruction.limit);
+ const rear=arenaRear();
+ if(rear) x=Math.max(x,rear.limit);
  const entry=gapAt(x), oldGap=gapAt(oldX);
  if(entry&&!oldGap) p.fallBank=oldX<entry[0]?entry[0]:entry[1];
  // Once below the rim Jake cannot walk sideways through the bank.

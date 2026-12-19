@@ -19,8 +19,8 @@ const TRANSIT_X=2508;
 const TRANSIT_DOOR=2507;
 const TRANSIT_WIDTH=165;
 
-function routeBarrier(id,limit,style){
- return {id,limit,x:limit+p.w/2,style};
+function routeBarrier(id,limit,style,side=1){
+ return {id,limit,x:limit+side*p.w/2,style,side};
 }
 function routeObstruction(stop=nextStop()){
  const local=stop&&stopBarrier(stop);
@@ -31,7 +31,7 @@ function routeObstruction(stop=nextStop()){
   const retreat=boss.hp===1;
   return routeBarrier(retreat?'beach-end':'beach-path',boss.x+(retreat?250:110),['breakwater','BEACH PATH']);
  }
- return null;
+ return coastGate();
 }
 function mainBarrier(){
  return !gate.done&&PHYSICAL_MAIN.has(idx)?routeBarrier('main',gate.x+26,ROUTE_GATES[idx]):null;

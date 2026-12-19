@@ -34,7 +34,7 @@ function takeHit(from, message) {
 }
 
 function markBossDamage(){
- if(boss?.introduced&&!boss.dead&&boss.cleanAttempt&&p.x>=boss.x-222){
+ if(boss?.introduced&&!boss.dead&&boss.cleanAttempt){
   boss.cleanAttempt=false;
   saveProgress();
  }
@@ -81,6 +81,17 @@ function kingGust() {
  return Math.sin((beat-.51)*Math.PI/.65);
 }
 
+const COAST_GATE_X=1904;
+const ARENA_ENTRY_OFFSET=222, ARENA_REAR_OFFSET=250, ARENA_RESPAWN_OFFSET=229;
+
+function coastGate(){
+ return boss&&!gate.done?routeBarrier('coast-gate',COAST_GATE_X,['coast-gate','TO THE BEACH']):null;
+}
+function arenaRear(){
+ return boss?.introduced&&!boss.toyTaken
+  ?routeBarrier('beach-rear',boss.x-ARENA_REAR_OFFSET,['coast-gate','BEACH ARENA'],-1):null;
+}
+
 function updateEncounter(dt) {
  if(!boss||!gate.done) return false;
  if(boss.dead){
@@ -100,15 +111,15 @@ function updateEncounter(dt) {
   }
   return false;
  }
- if(p.x<boss.x-222) return false;
  if(!boss.introduced){
+  if(p.x<boss.x-ARENA_ENTRY_OFFSET) return false;
   boss.introduced=true;
   boss.cleanAttempt=true;
   recordKingReveal();
   dialogueBubble=null;
   toastTimer=0;
   $('toast').classList.remove('show');
-  setCheckpoint(boss.x-238);
+  setCheckpoint(boss.x-ARENA_RESPAWN_OFFSET);
   saveProgress();
   sfx('gull');
   sfx('squeak');

@@ -143,6 +143,27 @@ function drawBarrier(barrier,progress=0){
   if(progress<.1) sceneSign(label,x+12,FLOOR-92);
   return;
  }
+ if(kind==='coast-gate'){
+  const side=barrier.side??1;
+  const back=x+side*11;
+  const lift=progress*68;
+  shadow(x+side*12,FLOOR,31,.62);
+  for(const pos of [x,back+side*19]){
+   rect(pos-3,FLOOR-78,7,78,'#4a3731');
+   rect(pos-2,FLOOR-77,2,76,'#ae8862');
+   rect(pos-3,FLOOR-79,7,3,'#d3a677');
+  }
+  ctx.save();
+  ctx.beginPath();ctx.rect(Math.min(x,back+side*19)-4,FLOOR-79,38,79);ctx.clip();
+  for(let j=0;j<5;j++){
+   const y=FLOOR-68+j*12-lift;
+   line(x,y,back+side*18,y+4,'#896248',7);
+   line(x,y-2,back+side*18,y+2,'#d1a375',1);
+  }
+  if(progress<.85) sceneSign(label,x+side*14,FLOOR-85);
+  ctx.restore();
+  return;
+ }
  if(kind==='breakwater'){
   const bank=FLOOR+25*progress;
   for(const [dx,dy,w] of [[18,0,44],[39,-6,36],[26,-15,34],[43,-26,27]])
@@ -179,6 +200,7 @@ function drawBarrier(barrier,progress=0){
 function drawRouteBarriers(){
  const barrier=routeObstruction();
  drawBarrier(barrier);
+ drawBarrier(arenaRear());
  const opening=world.openingRoute;
  if(opening){
   const progress=clamp((t-opening.at)/ROUTE_OPEN_TIME,0,1);
@@ -382,7 +404,7 @@ function drawGateFixture(){
 
  }
  if(!gate.done&&gate.kind==='bark'&&!nextStop()&&Math.abs(gate.x-p.x)<110)
-  sceneSign(idx===4?'BARK TO DAVE':idx===3?'PLAY MIX':'BARK',x,FLOOR-65);
+  sceneSign(idx===4?'BARK TO DAVE':idx===3?'PLAY MIX':idx===9?'BARK BY BOB':'BARK',x,FLOOR-65);
 }
 function smallCheckpoint(){
  const x=checkpoint-renderCam;
