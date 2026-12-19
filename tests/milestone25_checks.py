@@ -10,6 +10,7 @@ class Milestone25(baseline.MilestoneOne):
         page=self.open_page()
         self.settle_art(page)
         page.click('#start')
+        page.click('#startAdventure')
         summary=page.evaluate("""() => ({
             cast:Object.keys(APPROVED_CAST).length,
             expressions:new Set(Object.values(APPROVED_CAST).flatMap(c=>Object.values(c.expressions))).size,
@@ -44,6 +45,7 @@ class Milestone25(baseline.MilestoneOne):
         page.click('#start')
         self.assertTrue(page.locator('#confirmNewGame').is_visible())
         page.click('#confirmNewGame')
+        page.click('#startAdventure')
         page.click('#skip')
         page.evaluate("""()=>{
           __test.load(9);__test.skip();

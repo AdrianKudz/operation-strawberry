@@ -41,8 +41,8 @@ class MilestoneFourEight(baseline.MilestoneOne):
         }""")
         physical = [row for row in results if not row.get('soft')]
         directions = [row for row in results if row.get('soft')]
-        self.assertEqual({row['id'] for row in physical}, {'main','transit'})
-        self.assertEqual({row['style'] for row in physical}, {'foam','velvet','park','boarding'})
+        self.assertEqual({row['id'] for row in physical}, {'main','transit','coast-gate'})
+        self.assertEqual({row['style'] for row in physical}, {'foam','velvet','park','boarding','coast-gate'})
         self.assertTrue(all(row['blocked'] and row['painted'] for row in physical), physical)
         self.assertGreater(len(directions), 20)
         self.assertTrue(all(row['passed'] for row in directions), directions)

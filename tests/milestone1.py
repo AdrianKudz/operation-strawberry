@@ -90,6 +90,7 @@ class MilestoneOne(unittest.TestCase):
     @staticmethod
     def start(page):
         page.click('#start')
+        page.click('#startAdventure')
         page.click('#skip')
 
     @staticmethod
@@ -206,8 +207,9 @@ class MilestoneOne(unittest.TestCase):
     def test_controls_dialogue_pause_and_audio_settings(self):
         page = self.open_page(live=True)
         page.click('#start')
+        page.click('#startAdventure')
         self.assertEqual(page.locator('#next').evaluate('(el)=>document.activeElement===el'), True)
-        page.keyboard.press('Space')
+        page.keyboard.press('Enter')
         self.assertEqual(self.snap(page)['line'], 1)
         page.keyboard.press('Escape')
         self.assertTrue(page.locator('#paused').is_visible())
@@ -220,9 +222,9 @@ class MilestoneOne(unittest.TestCase):
         page.wait_for_function("__test.audio()?.track==='house'")
         page.keyboard.down('ArrowRight')
         page.wait_for_function('__test.snapshot().x>65')
-        page.keyboard.down('Space')
+        page.keyboard.down('w')
         page.wait_for_function('__test.snapshot().y<205')
-        page.keyboard.up('Space')
+        page.keyboard.up('w')
         page.evaluate("dispatchEvent(new Event('blur'))")
         self.assertEqual(self.snap(page)['input'], [])
         page.wait_for_function('Math.abs(__test.snapshot().vx)<1')
@@ -416,6 +418,7 @@ class MilestoneOne(unittest.TestCase):
                 page.evaluate('__test.draw()')
                 page.screenshot(path=OUT / f'{viewport}-title.png')
                 page.click('#start')
+                page.click('#startAdventure')
                 page.evaluate('__test.draw()')
                 page.screenshot(path=OUT / f'{viewport}-dialogue.png')
                 page.click('#skip')

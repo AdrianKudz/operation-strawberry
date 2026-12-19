@@ -29,6 +29,7 @@ class MilestoneFour(baseline.MilestoneOne):
                     self.assertIsNotNone(game)
                 game.locator('#start').wait_for()
                 game.locator('#start').click()
+                game.locator('#startAdventure').click()
                 self.settle_art(game)
                 game.evaluate('__test.draw()')
                 geometry=game.evaluate("""()=>{

@@ -18,6 +18,7 @@ class ReleaseSaves(baseline.MilestoneOne):
         self.assertEqual(page.evaluate('readSave().idx'), 2)
         page.locator('#start').tap()
         page.locator('#confirmNewGame').tap()
+        page.locator('#startAdventure').tap()
         self.assertEqual(self.snap(page)['idx'], 0)
         self.assertEqual(self.snap(page)['damage'], 0)
         self.assertTrue(page.locator('#dialog').is_visible())

@@ -75,6 +75,13 @@ settings => {
                 yield ['step'];
                 continue;
             }
+            if(allSecrets&&s.idx===7&&s.stops.includes('underbed')&&s.x<420&&!s.secrets.includes('Lost Property')){
+                const distance=level.secret[0]-s.x;
+                yield ['move',Math.abs(distance)<12?'':distance>0?'right':'left'];
+                if(Math.abs(distance)<22&&!level.sockRevealed) yield ['action','bark'];
+                yield ['step'];
+                continue;
+            }
             if(trophyStyle&&s.idx===7&&s.x>93&&s.x<150&&!s.trophies.includes('literally-nobody-asked')){
                 for(let i=0;i<3;i++) yield ['action','bark'];
             }

@@ -8,6 +8,7 @@ class ReleaseStory(baseline.MilestoneOne):
     def test_release_score_keeps_its_place_through_dialogue_pause(self):
         page = self.open_page(live=True)
         page.locator('#start').click()
+        page.locator('#startAdventure').click()
         page.wait_for_function("__test.audio()?.track==='house' && __test.audio().step>=5")
         before = page.evaluate('__test.audio().step')
         page.locator('#next').click()

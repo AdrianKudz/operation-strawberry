@@ -15,7 +15,7 @@ from build import CAST_MANIFEST, ROOT, RUNTIME_FILES, build, runtime_assets
 from build_web import WEB_FILES, build_web
 
 
-TITLE = 'Operation_Strawberry_V1.2'
+TITLE = 'Operation_Strawberry_V1.3'
 HTML = f'{TITLE}.html'
 WEB = f'{TITLE}_Web.zip'
 SOURCE = f'{TITLE}_Source.zip'
@@ -159,8 +159,8 @@ def build_gallery(output, manifest, *, compare=False):
     body = ''.join(sections)
     output.write_text(f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Operation Strawberry 1.2 · {page_title}</title><style>{stylesheet}</style></head>
-<body class="{layout}"><main><header><p>Jake the Dog: Operation Strawberry · Artwork &amp; Gameplay Reconstruction</p>
+<title>Operation Strawberry 1.3 · {page_title}</title><style>{stylesheet}</style></head>
+<body class="{layout}"><main><header><p>Jake the Dog: Operation Strawberry · Playtest Polish</p>
 <h1>{page_title}</h1><button type="button" aria-pressed="false">Show images at original size</button></header>
 {body}</main>{controls}</body></html>''', encoding='utf-8')
 

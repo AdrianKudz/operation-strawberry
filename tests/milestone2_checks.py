@@ -34,6 +34,7 @@ class MilestoneTwo(baseline.MilestoneOne):
         self.assertTrue(page.locator('.keysHelp').first.is_visible())
         self.assertFalse(self.snap(page)['options']['screenShake'])
         page.click('#start')
+        page.click('#startAdventure')
         page.keyboard.press('Enter')
         self.assertEqual(self.snap(page)['line'], 1)
         page.keyboard.press('s')
@@ -51,7 +52,7 @@ class MilestoneTwo(baseline.MilestoneOne):
             page.keyboard.up(right)
             self.assertGreater(self.snap(page)['x'], 151)
 
-        for jump in ('Space','w','ArrowUp'):
+        for jump in ('w','ArrowUp'):
             page.evaluate('__test.place(50)')
             page.keyboard.down('ArrowRight')
             page.keyboard.down(jump)

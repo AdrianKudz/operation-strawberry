@@ -109,7 +109,7 @@ def capture(port,destination,has_baseline):
         picture(desktop,destination/'cabinet-desktop.webp')
         add('Cabinet on desktop','Trophy detail, progress, tier counts and spoiler controls.','cabinet-desktop.webp')
         desktop.click('#closeTrophies')
-        desktop.click('#start');desktop.click('#skip')
+        desktop.click('#start');desktop.click('#startAdventure');desktop.click('#skip')
         desktop.evaluate('__test.step(1);__test.draw()')
         ui_clip(desktop,destination/'notification-motion.webp','#trophyToast')
         picture(desktop,destination/'notification.webp')

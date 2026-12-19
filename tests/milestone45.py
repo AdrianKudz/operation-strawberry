@@ -18,6 +18,7 @@ class MilestoneFourFive(baseline.MilestoneOne):
                 page = self.open_page(viewport)
                 page.evaluate("changeOption('muted', true)")
                 page.locator('#start').tap()
+                page.locator('#startAdventure').tap()
                 result = page.evaluate(route, options)
                 print(viewport, json.dumps(result), flush=True)
                 self.assertTrue(result['passed'], result)
