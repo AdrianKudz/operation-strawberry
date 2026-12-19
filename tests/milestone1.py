@@ -376,7 +376,7 @@ class MilestoneOne(unittest.TestCase):
             dance();h.action('bark');routine();
             const wrongDance=h.snapshot().secrets.includes('Natural Performer');
             dance();routine();
-            go(7);bark(405);
+            go(7);h.prepareGate();bark(h.level().secret[0]);h.step(18);
             go(8);h.prepareGate();
             const ball=h.ball();
             h.place(ball.x-15);h.action('dash');h.action('bark');

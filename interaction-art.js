@@ -130,7 +130,6 @@ function drawBarrier(barrier,progress=0){
   drawFenceGate(x,kind,label,progress);
   return;
  }
- const [edge,shade,mid,light]=BARRIER_PALETTES[kind];
  if(kind==='foam'){
   const out=progress*progress;
   for(let i=0;i<4;i++){
@@ -160,10 +159,11 @@ function drawBarrier(barrier,progress=0){
    line(x,y,back+side*18,y+4,'#896248',7);
    line(x,y-2,back+side*18,y+2,'#d1a375',1);
   }
-  if(progress<.85) sceneSign(label,x+side*14,FLOOR-85);
   ctx.restore();
+  if(progress<.85) sceneSign(label,x+side*14,FLOOR-85);
   return;
  }
+ const [edge,shade,mid,light]=BARRIER_PALETTES[kind];
  if(kind==='breakwater'){
   const bank=FLOOR+25*progress;
   for(const [dx,dy,w] of [[18,0,44],[39,-6,36],[26,-15,34],[43,-26,27]])

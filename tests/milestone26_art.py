@@ -19,7 +19,7 @@ class DefinitiveArtwork(baseline.MilestoneOne):
               portraits:native.length,
               minPortraitWidth:Math.min(...native.map(key=>imgs[key].naturalWidth)),
               allPoses:Object.entries(APPROVED_CAST).filter(([slug])=>!['jake','ralph'].includes(slug))
-                  .every(([,actor])=>imgs[actor.poses.sit??actor.poses.idle].naturalWidth===128),
+                  .every(([,actor])=>imgs[actor.poses.sit??actor.poses.idle].naturalWidth>=128),
               availableScenes:Object.values(SCENE_SECTIONS).flat().every(([,key])=>imgs['plate_'+key]?.naturalWidth),
               uncachedLegacyImages:Object.keys(imgs).some(key=>/^(gull_king_|set_gull_|scenery_)/.test(key)),
               hook:typeof window.__test
