@@ -176,7 +176,7 @@ const STOP_EFFECTS={
  cushion:'bounce',toolbox:'latch',hall:'keys',garden:'step-grit',transit:'latch',
  furniture:'step-soft',patio:'squeak',windowsill:'step-grit',driveway:'step-grit',
  start:'engine',ramp:'land',boost:'engine',tabletop:'land',sprint:'step-grit',
- curtains:'cloth',bass:'bass',bark:'remix',squeak:'squeak',playback:'remix',curtainExit:'cloth',
+ curtains:'cloth',bass:'bass',bark:'record-ready',squeak:'squeak',playback:'remix',curtainExit:'cloth',
  lift:'brick',switch:'brick',loose:'brick',bridge:'land',camera:'mechanical',
  belt:'mechanical',ball:'bounce',foam:'cardboard',cardio:'fanfare',packet:'squeak',
  rehearsal:'click',rig:'cloth',bow:'crowd',phone:'click',underbed:'cloth',laundry:'cloth',door:'latch',

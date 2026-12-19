@@ -292,6 +292,7 @@ function paintFixture(stop,active){
  const thisEffect=world.stopEffect?.id===id?clamp((t-world.stopEffect.at)/.62,0,1):1;
  const fixtures=['toolbox','basket','mic','camera','remote','scarf','flowers','pad','sweets'];
  if(!active&&thisEffect===1&&!fixtures.includes(type)) return;
+ if(id==='phone') propAt('v13_phone',x-15,FLOOR,17);
  if(APPROVED_CAST[type.toLowerCase()]){
   const face=p.x<at+arg?-1:1;
   person(type,x+arg,FLOOR,1,thisEffect<1,face);
@@ -313,8 +314,7 @@ function paintFixture(stop,active){
    if(completed) break;
    const y=interactionSurface(at)-3;
    shadow(x,y+2,13,.55);
-   propAt('def_feather_new',x,y,18);
-   if(Math.abs(at-p.x)<95&&Math.sin(t*3)>.7) text('✦',x+8,y-13,'#ffe7bd',7,'center');
+   drawPickup('def_feather_new',x,y,18);
    break;
   }
   case 'line':
@@ -324,7 +324,10 @@ function paintFixture(stop,active){
   case 'mic':
    propAt('prop_microphone',x-8,FLOOR-16,17);
    line(x-9,FLOOR-19,x-5,FLOOR-2,'#9c8897',2);line(x-14,FLOOR-1,x+3,FLOOR-1,'#534957',3);
-   paintRecording(x+22,arg,thisEffect<1);break;
+   paintRecording(x+24,arg,(world.vocalPulse??0)>levelTime);
+   if(active&&world.vocalFirstTake&&Math.abs(p.x-at)<85)
+    text('TAKE 2',x+22,FLOOR-20,'#ffe3a9',8,'center');
+   break;
   case 'brick':{
    const q=world.platforms.find(q=>q.behavior==='move');
    const lift=id==='lift';
@@ -356,15 +359,23 @@ function paintFixture(stop,active){
    break;
   case 'bed':
    break;
-  case 'flag':if(world.reveal?.id!=='flag'&&!completed) proportional('strawberry_flag',x-15,interactionSurface(at)-2,26);break;
+  case 'flag':if(world.reveal?.id!=='flag'&&!completed) proportional('strawberry_flag',x-15,interactionSurface(at)-2,28);break;
   case 'remote':propAt('set_roadcase',x-11,FLOOR,37);break;
   case 'crate':propAt('def_crate_new',x,FLOOR,34);break;
   case 'scarf':proportional('strawberry_scarf',x-13*thisEffect*Number(completed),interactionSurface(at)+3,30);break;
  }
- if(id!=='start'&&active&&Math.abs(at-p.x)<100&&world.reveal?.id!==id&&!['land','bounce','floor','route','aerial','touch','approach'].includes(method)){
+ if(id!=='start'&&id!=='bark'&&active&&Math.abs(at-p.x)<100&&world.reveal?.id!==id&&!['land','bounce','floor','route','aerial','touch','approach'].includes(method)){
   const mark=method==='jump'?'JUMP':method==='dash'?'ZOOMIES':method==='cardio'?'TREADMILL':'BARK';
   sceneSign(mark,x,FLOOR-(arg&&typeof arg==='number'?58:48));
  }
+}
+function drawPickup(key,x,y,width,highlight=true){
+ const height=proportional(key,x,y,width);
+ if(!height||!highlight) return;
+ const bright=reducedMotion()||Math.sin(t*4+x*.023)>.24;
+ const px=x+width*.40, py=y-height-2;
+ rect(px-1,py,3,1,bright?'#fff1a9':'#d8a56f');
+ rect(px,py-1,1,3,bright?'#fff1a9':'#d8a56f');
 }
 function drawStopPickup(){
  const data=world.reveal;
@@ -373,8 +384,7 @@ function drawStopPickup(){
  const x=item.x-renderCam;
  if(x<-30||x>W+30) return;
  shadow(x,data.ground,data.w*.8,item.lift?.32:.65);
- proportional(data.key,x,item.y,data.w);
- if(item.landed&&Math.sin(t*6)>.25) text('✦',x+data.w*.45,item.y-16,'#fff1bd',8,'center');
+ drawPickup(data.key,x,item.y,data.w,item.landed);
 }
 function drawGateFixture(){
  const x=gate.x-renderCam;
@@ -422,8 +432,10 @@ function raceBanner(at,label){
  if(x<-86||x>W+86) return;
  const y=FLOOR-110;
  for(const side of [x-52,x+52]){
-  rect(side-2,y-5,4,77,'#53383c');
-  rect(side-1,y-5,1,76,'#bd9a85');
+  shadow(side,FLOOR,11,.78);
+  rect(side-2,y-5,4,FLOOR-y+4,'#53383c');
+  rect(side-1,y-5,1,FLOOR-y+3,'#bd9a85');
+  rect(side-4,FLOOR-3,8,3,'#66504c');
  }
  for(let i=0;i<20;i++) for(let row=0;row<2;row++){
   const dy=Math.sin(i*Math.PI/20)*3;
@@ -431,7 +443,7 @@ function raceBanner(at,label){
  }
  sceneSign(label,x,y-3,'#78434b');
  for(let i=0;i<10;i++) for(let row=0;row<2;row++)
-  rect(x-25+i*5,FLOOR+3+3*row,5,3,(i+row)%2?'#eadbc1':'#995854');
+  rect(x-25+i*5+row,FLOOR-7+3*row,5,3,(i+row)%2?'#eadbc1':'#995854');
 }
 function drawStopFixtures(){
  const active=nextStop();
@@ -459,7 +471,12 @@ function drawOptionalFixtures(){
  const found=secrets.has(name),y=FLOOR-height;
  if(idx===0&&!found) proportional('set_cushion',x+4,y-2,20);
  if(idx===1&&!found) proportional('strawberry_remote',x-5,FLOOR-24,15);
- if(idx===2&&!found) proportional('def_cone_new',x,y+5,18);
+ if(idx===2&&!found){
+  const shoulder=world.platforms.find(q=>q.kind==='lowwall'&&at>=q.x&&at<=q.x+q.w);
+  const base=shoulder?topOf(shoulder,at):FLOOR;
+  shadow(x,base,12,.48);
+  proportional('def_cone_new',x,base,18);
+ }
  if(idx===3&&gate.done&&!found){
   line(x-9,FLOOR-29,x-9,FLOOR-3,'#aa97a5',2);
   proportional('prop_microphone',x-9,FLOOR-22,17);
@@ -469,16 +486,15 @@ function drawOptionalFixtures(){
   proportional('def_brick_yellow_new',x-12,y-7,11);
   proportional('def_brick_red_new',x+5,y-4,9);
  }
- if(idx===5&&!found){
-  rect(x-25,FLOOR-113,50,44,'#513848');
-  rect(x-22,FLOOR-110,44,38,'#7b7889');
-  rect(x-19,FLOOR-107,38,32,'#a29aa5');
-  line(x-17,FLOOR-83,x+6,FLOOR-105,'#c9c0bc',2);
-  dog(x+1,FLOOR-77,'idle1',-p.face);
+ if(idx===5){
+  propAt('v13_phone',x,FLOOR,19);
+  if(!found&&Math.abs(p.x-at)<61) sceneSign(touchLayout.matches?'BARK FOR A PHOTO':'PHOTO · SPACE / E',x,FLOOR-42);
+  const flash=levelTime-(world.gymPhotoAt??-1);
+  if(flash>=0&&flash<.3) text('✦',x-5,FLOOR-35,'#fff6b4',16,'center');
  }
- if(idx===7&&(!found||t-(world.sockAt??-1)<.6)){
-  const progress=found?clamp((t-world.sockAt)/.6,0,1):0;
-  proportional('strawberry_sock',x+progress*12,FLOOR-Math.sin(progress*Math.PI)*14-2,found?15:9);
+ if(idx===7&&world.sockRevealed&&!found){
+  const bob=reducedMotion()?0:Math.max(0,1-(levelTime-(world.sockAt??-1))/.34)*6;
+  drawPickup('strawberry_sock',x,FLOOR-1-bob,17);
  }
  if(idx===9&&found&&t-(world.remoteAt??-1)<.62){
   const rise=Math.sin(Math.PI*clamp((t-world.remoteAt)/.62,0,1));

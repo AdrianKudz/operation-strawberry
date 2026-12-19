@@ -25,7 +25,7 @@ const CHAPTER_STOPS = [
  [
   ['curtains',176,'barkTwice','Bark twice to get Brendan’s attention','def_headphones_new','Brendan','Oh, it’s you. Hang on. I haven’t opened that since Tuesday.'],
   ['bass',281,'bounce','Bounce on the speaker to record bass','def_speaker_single_new','Brendan','Leave that in, actually.'],
-  ['bark',867,'bark','Bark into the recording mic','prop_microphone','Brendan','Yeah, that’s going in the track.'],
+  ['bark',867,'bark','Bark into the recording mic','prop_microphone','Brendan','Yeah, that’s the one. Leave that in.'],
   ['squeak',1265,'bark','Record the toy squeak at the window','def_feather_new','Brendan','That squeak’s going in there as well.'],
   ['playback',2054,'bounce','Bounce on the playback monitor','def_speaker_single_new','Brendan','That’s your squeaker on the offbeat.'],
   ['curtainExit',2450,'bark','Call to Brendan at the exit curtains','def_feather_new','Brendan','All right, I’ll get the door.'],
@@ -50,8 +50,8 @@ const CHAPTER_STOPS = [
   ['bow',2070,'jump','Take a bow in the spotlight','def_rhythm_pad','George','And that’s your bow. Lovely, mate.'],
  ],
  [
-  ['phone',208,'bark','Ask Mali about the squeak','def_feather_new','Mali','Check under the bed, if you must.'],
-  ['underbed',411,'floor','Walk under the bed to follow the trail',null,'Mali','Were clean.'],
+  ['phone',208,'bark','Bark by Mali’s phone to ask about the squeak','def_feather_new','Mali','Check under the bed, if you must.'],
+  ['underbed',344,'bark','Bark beside the bed to check underneath',null,'Mali','Were clean.'],
   ['laundry',749,'bark','Sniff the laundry for the feather','prop_laundry','Mali','Oh. I was looking for that.'],
   ['door',1895,'approach','Head for the landing door','def_feather_new','Jake','Just checking.'],
  ],
@@ -183,6 +183,7 @@ function nextStop() {
 
 function stopObjective() {
  const stop=nextStop();
+ if(stop?.[0]==='bark'&&world.vocalFirstTake) return 'Bark again for the final vocal take';
  if(stop&&world.reveal?.id===stop[0]) return ({hall:'Pick up the van keys',laundry:'Pick up the feather',flag:'Pick up Bob’s flag',scarf:'Pick up Bob’s binoculars'})[stop[0]];
  return stop?.[3];
 }
@@ -222,6 +223,9 @@ function finishStop(stop) {
   p.dash=0;
  }
  if(id==='hall') notify('Keys found · Bark by Paul');
+ if(id==='underbed'){
+  framePose='sniff';poseTime=.65;sfx('sniff');
+ }
  if(id==='packet'){
   framePose='sit';poseTime=.55;sfx('squeak');
  }
@@ -253,6 +257,18 @@ function interactStop(kind) {
  if(!stop) return false;
  const [id,x,method]=stop;
  if(Math.abs(p.x-x)>STOP_RANGES[method]) return false;
+ if(id==='bark'&&kind==='bark'){
+  world.vocalPulse=levelTime+.85;
+  if(!world.vocalFirstTake){
+   world.vocalFirstTake=true;
+   sfx('record-ready');
+   speak('Brendan','Go on, Jake. One more for the vocals.');
+   hud();
+   saveProgress();
+   return true;
+  }
+  sfx('vocal-playback');
+ }
  if(method==='bark'&&kind==='bark'&&STOP_PICKUPS[id]){
   exposeStopPickup(stop);
   return true;
@@ -329,8 +345,13 @@ function updateCardio(dt){
  const nextRound=Math.floor(exercise.elapsed/2.35);
  if(nextRound===exercise.round) return;
  exercise.round=nextRound;
- if(exercise.height>21){exercise.cleared++;sfx('treat');}
- else {sfx('bounce');speak('Dev','Soft foam, mate. Go again.');}
+ if(exercise.height>21){
+  exercise.cleared++;exercise.feedback='Clear!';sfx('treat');
+ }else{
+  exercise.feedback='Jump a little later';sfx('bounce');
+  speak('Dev','Wait for the foam to get close, then jump.');
+ }
+ exercise.feedbackUntil=exercise.elapsed+.65;
  if(exercise.cleared===4){
   world.cardio=null;
   finishStop(nextStop());
@@ -353,17 +374,19 @@ function drawCardio(){
  const sx=renderX-renderCam, ground=renderY;
  const toward=(exercise.elapsed%2.35)/2.35;
  const rollerX=sx+126*(1-toward);
+ propAt('v13_phone',sx-49,ground+6,14);
+ rect(sx-51,ground-8,6,4,toward>.82?'#b8f39c':'#e8bc7f');
  proportional('def_foam_stack_new',rollerX,ground,25);
- text('JUMP THE FOAM · '+exercise.cleared+'/4',sx+15,ground-75,'#ffecb4',10,'center');
+ const feedback=exercise.feedbackUntil>exercise.elapsed?exercise.feedback:null;
+ text(feedback??(toward>.82?'JUMP NOW!':'Watch the foam')+' · '+exercise.cleared+'/4',
+  sx+15,ground-75,'#ffecb4',10,'center');
  rect(sx-43,ground-68,88,5,'#4a3042');
- rect(sx-42,ground-67,86*toward,3,'#f8bb72');
+ rect(sx-42,ground-67,86*toward,3,toward>.82?'#d0e8a5':'#f8bb72');
 }
 
 function progressStoryObjects(kind) {
  if(kind!=='bark') return;
- if(idx===7&&Math.abs(p.x-405)<57&&p.y<FLOOR-32&&p.support?.kind==='shelf'){
-  p.y=FLOOR-28;p.vy=95;p.support=null;p.ground=false;
- }
+
  if(idx===0&&Math.abs(p.x-489)<60&&p.y<FLOOR-20){
   discover('Quality Control');
   framePose='sleep';poseTime=1.5;

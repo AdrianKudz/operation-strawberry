@@ -296,7 +296,7 @@ const LEVELS=[
     "sidetable"
    ],
    [
-    830,
+    747,
     12,
     84,
     "rug",
@@ -495,7 +495,7 @@ const LEVELS=[
   ],
   "secret": [
    742,
-   72,
+   29,
    "Four-Paw Drive"
   ],
   "objects": [],
@@ -531,7 +531,7 @@ const LEVELS=[
     "speech": [
      [
       "Brendan",
-      "Alright, mate. You’re not doing the vocals twice."
+      "Right, let’s hear it back."
      ],
      [
       "Brendan",
@@ -813,10 +813,6 @@ const LEVELS=[
   ],
   "objects": [],
   "hazardLayout": [
-   [
-    1850,
-    "robot"
-   ]
   ],
   "clueLayout": [
    [
@@ -1079,7 +1075,7 @@ const LEVELS=[
  },
  {
   "name": "Who Let the Dog In?",
-  "place": "MALI & MUM’S HOUSE",
+  "place": "MALI & PRECIOUS’S HOUSE",
   "theme": "teen",
   "length": 1850,
   "cast": [
@@ -1175,8 +1171,7 @@ const LEVELS=[
     350,
     48,
     110,
-    "shelf",
-    "oneway"
+    "bed"
    ],
    [
     570,
@@ -1205,7 +1200,7 @@ const LEVELS=[
    ]
   ],
   "secret": [
-   405,
+   350,
    0,
    "Lost Property"
   ],

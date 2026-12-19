@@ -9,7 +9,7 @@ const SURFACES={
  cone:['def_cone_new',23,49/48,.20,.21],
  keyboard:['course_keyboard_stand',72,68/100,.10,.06], brick:['def_brick_blue_new',78,32/87,.18,.03],
  controller:['set_roadcase',70,60/100,.12,.05], ball:['prop_exercise_ball',43,180/175,.09,.26],
- weight:['prop_weights',47,125/192,.15,.19], stagebox:['def_stage_case_new',51,1,.07,.03],
+ weight:['prop_weights',47,125/192,.15,.19], stagebox:['v13_flight_case',51,196/197,.07,.05],
  log:['def_log_new',76,51/107,.18,.10], laundry:['prop_laundry',44,163/184,.34,.10],
  speaker:['def_speaker_single_new',40,44/43,.09,.06],
  treadmill:['def_treadmill_new',117,79/126,.71,.11],
@@ -32,9 +32,9 @@ const CAST_X=[
 ];
 const FLOOR_GUIDE=[
  [105, 'Move right', 'A / D or ← / →', 'Use the direction buttons to move'],
- [175, 'Hold Jump to clear the sofa', 'Space / W / ↑', 'Hold Jump to clear the sofa'],
- [1000, 'Show Paul the van keys', 'E', 'Tap Bark near Paul'],
- [1230, 'Zoom past the vacuum', 'Shift', 'Tap Zoomies to zip past the vacuum']
+ [175, 'Hold Jump to clear the sofa', 'W / ↑', 'Hold Jump to clear the sofa'],
+ [1000, 'Show Paul the van keys', 'Space / E', 'Tap Bark near Paul'],
+ [1230, 'Zoom past the vacuum', 'Shift / X', 'Tap Zoomies to zip past the vacuum']
 ];
 function arrangedPlatform(layout,theme) {
  const [x,h,w,original,behavior,elev]=layout;
@@ -48,7 +48,7 @@ function arrangedPlatform(layout,theme) {
   profile=SURFACES[kind];
  }
  if(kind==='bench'&&theme==='gym') profile=['set_gym_bench',96,44/104,.15,.07];
- if(kind==='bed') profile=['bedroom_daybed',128,128/257,.21,.12];
+ if(kind==='bed') profile=['bedroom_daybed',128,114/257,.25,.12];
  if(kind==='splash') profile=['set_pool',80,24/100,.90,.03];
  if(kind==='brick'){
   const key=['def_brick_blue_new','def_brick_red_new','def_brick_yellow_new'][Math.floor(x/200)%3];
@@ -56,7 +56,7 @@ function arrangedPlatform(layout,theme) {
  }
  if(behavior==='bridge') profile=['def_brick_bridge_new',w,49/242,.13,0];
  if(theme==='studio'&&kind==='speaker'&&behavior==='oneway') profile=['def_speaker_double_new',36,73/57,.06,.07];
- if(kind==='stagebox'&&behavior==='oneway') profile=['def_stage_case_new',48,1,.06,.04];
+ if(kind==='stagebox'&&behavior==='oneway') profile=['v13_flight_case',48,196/197,.06,.05];
  if(kind==='log'&&theme==='beach') profile=['def_driftwood_new',76,72/146,.30,.16];
  if(theme==='beach'&&x>COAST_START&&kind==='crate') profile=SURFACES.lowwall;
  if(kind==='stone'||kind==='stagebox'&&behavior==='oneway'&&x===1674||
@@ -70,7 +70,7 @@ function arrangedPlatform(layout,theme) {
  const left=center-half;
  return {x:left,y:surface,w:half*2,h:FLOOR-surface,kind,behavior,baseX:left,baseY:surface,
   key,visualWidth:width,artOffset:half,anchor,height,gone:false,
-  floating:['oneway','move','bridge','splash'].includes(behavior)||kind==='bookshelf'||kind==='bed'};
+  floating:['oneway','move','bridge','splash'].includes(behavior)||kind==='bookshelf'};
 }
 function topOf(q,x){
  if(q.slope) return q.y + (FLOOR-q.y)*(1-clamp((x-q.x)/(q.w*.73),0,1));
@@ -176,13 +176,12 @@ function person(name,x,y,s=1,speaking=false,face=1,movementTime=null,stagedPose=
  const moving=movementTime!==null&&actor.movement?.length;
  const studioHeadphones=name==='Brendan'&&idx===3;
  const binoculars=name==='Bob'&&idx===9&&dialog?.lines===gate.speech;
- const breathing=name==='Ian'&&!speaking&&t%2.8>1.66&&t%2.8<2.36;
  const reading=name==='Katie'&&idx===6&&(!dance||dance.done) ? 'katie_reading' : null;
  const pose=stagedPose??reading??(moving ? actor.movement[Math.floor(movementTime*10)%actor.movement.length]
    : name==='Franklin'&&ball?.v>60 ? actor.poses.kick
    : studioHeadphones ? 'brendan_headphones'
    : binoculars ? sceneTime<.18?'bob_binoculars_chest':'bob_binoculars_eyes'
-   : breathing ? 'ian_breathe' : base);
+   : base);
  // The original hand-authored poses match the approved portraits.
  // Ian's native cels and Josh's seated rider have their own authored art.
  const key=imgs[pose]?.naturalWidth?pose:'hd_'+pose;
@@ -224,7 +223,7 @@ function gull(x,y,pose,carry=false,king=false,width=null,face=king?-1:1,clock=nu
  if(carry) strawberry(beakX,beakY+4,king?.8:.53);
 }
 const JAKE_POSES={
- idle0:'stand',idle1:'sit',jake_stand:'stand',jake_breathe:'stand',jake_blink:'stand',
+ idle0:'stand',idle1:'sit',jake_stand:'stand',
  jake_attentive:'stand',jake_listen:'sit',sniff:'sniff',jake_stretch:'sniff',
  jake_skid:'sniff',jake_wag:'wag',bark:'bark',jake_bark_ready:'stand',
  jake_bark_close:'stand',jake_land_hard:'sniff',land:'step',jake_hurt:'dazed',
@@ -248,17 +247,7 @@ function dog(x,y,frame,face=1,alpha=1){
 }
 function drawRalph(x,y,pose,face=1,ground=y){
  if(ground!==null) shadow(x,ground,28,.65);
- const scale=.83;
- paintArt(pose,x-64*scale,y-118*scale,128*scale,128*scale,face<0);
-}
-function jakeIdleFrame(attentive){
- const breath=t%2.25;
- if(attentive) return breath<.38?'sniff':breath<.74?'jake_listen':'jake_attentive';
- if(t%4.8>4.66) return 'jake_blink';
- const idle=t%11;
- if(idle>9.60&&idle<10.24) return 'jake_stretch';
- if(idle>5.34&&idle<5.86) return Math.floor(t*9)%2?'jake_wag':'jake_stand';
- return breath>1.20&&breath<2.05?'jake_breathe':'jake_stand';
+ paintArt(pose,x-26,y-38.75,52,39,face<0);
 }
 function jake() {
  const opening=openingBeat();
@@ -278,7 +267,7 @@ function jake() {
    stop&&Math.abs(stop[1]-p.x)<56&&['bark','barkTwice','touch','approach','switch'].includes(stop[2]));
  const stride=p.dash>0?7.5:speed>=88?5.4:3.4;
  const step=Math.floor(Math.max(0,renderX)/stride)%8;
- let frame=jakeIdleFrame(attentive);
+ let frame=attentive?'jake_attentive':'jake_stand';
  if(moving) frame=(speed>=88?'run':'jake_step')+step;
  const skidding=p.ground&&moving&&p.vx*p.face<0;
  if(skidding) frame='jake_skid';
@@ -409,35 +398,13 @@ function motorcycle() {
 function workshopSpot(name){
  const ian=name==='Ian';
  if(renderX>2050) return ian?2423:2330;
- if(renderX>1290) return ian?dialog?.lines===gate.speech?1551:1518+33*clamp((renderX-1290)/75,0,1):1462;
+ if(renderX>1290) return ian?1551:1462;
  if(renderX>708) return ian?1101:1035;
  return ian?WORKSHOP_START.ian:WORKSHOP_START.dave;
 }
 
-function workshopPose(name){
- const line=dialog?.lines[dialog.i];
- if(world.brickBridgeReady===false&&dialog){
-  if(name==='Dave') return dialog.elapsed<.44?'dave_brick_ready':'dave_brick_place';
-  if(dialog.i===3) return 'ian_proud';
-  if(dialog.i===1) return sceneTime%.48<.25?'ian_laugh':'ian_laugh_back';
-  if(dialog.elapsed<.30) return 'ian_brick';
-  return dialog.elapsed<.6?'ian_place_reach':'ian_place_press';
- }
- if(name==='Dave') return renderX<232||renderX>708&&renderX<1190?'dave_brick_ready':null;
- if(line?.[0]==='Ian'){
-  if(line[2]==='puzzled') return 'ian_book';
-  if(line[2]==='laughing') return sceneTime%.48<.25?'ian_laugh':'ian_laugh_back';
-  if(line[2]==='surprised') return 'ian_surprise';
-  if(dialog.lines===world.cameraScene) return 'ian_point';
-  if(line[2]==='cheeky') return 'ian_gesture';
-  return 'ian_talk';
- }
- if(renderX<284){
-  if(dialog?.lines===world.intro&&dialog.i<3) return 'ian_book';
-  return t%7<1.1?'ian_controller':t%7<1.55?'ian_controller_down':p.bark>0?'ian_look':null;
- }
- if(world.stopEffect?.id==='loose'&&t-world.stopEffect.at<1.7) return 'ian_brick';
- return null;
+function workshopPose(){
+ return world.brickBridgeReady===false&&dialog?'v13_ian_brick':null;
 }
 
 function brickAssemblyDrop(platform){
@@ -480,9 +447,8 @@ function castAndScenes() {
   let stagedPose=null,faceTarget=listener;
   if(idx===4){
    x=workshopSpot(actor.name)-renderCam;
-   stagedPose=actor.name==='Ian'?workshopPose(actor.name):null;
-   if(actor.name==='Ian'&&!dialog&&renderX>1290&&renderX<1365&&p.vx>10) movement=(renderX-1290)/34;
-   if(stagedPose?.startsWith('dave_')||stagedPose?.startsWith('ian_place')||stagedPose==='ian_brick'||
+   stagedPose=actor.name==='Ian'?workshopPose():null;
+   if(stagedPose==='v13_ian_brick'||
       dialog?.lines===gate.speech||dialog?.lines===world.intro&&dialog.i<3){
     faceTarget=workshopSpot(actor.name==='Ian'?'Dave':'Ian');
    }else faceTarget=movement!==null?x+renderCam+1:speaker&&speaker!==actor.name&&speakingActor?workshopSpot(speaker):renderX;
@@ -510,7 +476,7 @@ function castAndScenes() {
  if(idx===1){
   const fan=FLAT_FAN_X-renderCam;
   if(fan>-40&&fan<W+40){
-   const boost=Math.max(0,1-(t-(world.fanAt??-4))/.8);
+   const boost=Math.max(0,1-(t-(world.fanAt??-4))/1.1);
    propAt('def_fan',fan,FLOOR,27);
    if(boost>0){
     const angle=t*42;
@@ -519,7 +485,7 @@ function castAndScenes() {
      line(fan,FLOOR-25,fan+Math.cos(a)*7,FLOOR-25+Math.sin(a)*6,'#fff2c1b0',2);
     }
    }
-   for(let i=0;i<2+(boost>0?3:0);i++){
+   for(let i=0;i<(boost>0?5:0);i++){
     const drift=(levelTime*(26+boost*32)+i*8)%37;
     line(fan-4+i*4,FLOOR-34-drift,fan-2+i*4,FLOOR-39-drift,'#dfd4ef90');
    }
@@ -541,14 +507,6 @@ function castAndScenes() {
   const x=gate.x+127-renderCam;
   if(idx===2||idx===8) gull(x+Math.sin(t*1.4)*23,100+Math.sin(t*2.3)*7,Math.sin(t*12)>0?'fly':'dive',true);
   else feather(x,173+Math.sin(t*1.8)*3);
- }
- if(idx===5&&secrets.has('Absolute Unit')&&Math.abs(p.x-880)<120){
-  const mx=880-renderCam;
-  if(mx>-30&&mx<W+30){
-   proportional('set_mirror_jake',mx,FLOOR-72,53);
-   text('✦',mx+28,FLOOR-112,'#ffdc8e',12,'center');
-   text('ABSOLUTE UNIT',mx,FLOOR-58,'#ffe4ad',7,'center');
-  }
  }
  if(idx===1&&world.basketballUntil>levelTime){
   const sx=1198-renderCam,sy=FLOOR-41;
@@ -656,15 +614,13 @@ function drawFinaleScene() {
   const speakerX=BEACH_REUNION.find(([name])=>name===speaker)?.[1]??219;
   for(const [name,x,y,scale] of BEACH_REUNION){
    const attention=name!==speaker&&Math.abs(x-speakerX)<94?speakerX:240;
-   const pose=name==='Ian'?(name===speaker&&dialog.lines[beat][2]==='proud'?'ian_proud':name===speaker?'ian_gesture':'ian_reunion'):null;
-   person(name,x,y,scale,name===speaker,x<attention?1:-1,null,pose);
+   person(name,x,y,scale,name===speaker,x<attention?1:-1);
   }
   shadow(219,ground,29,.8);
   const jakeBarks=beat===BEACH_DIALOGUE.length-1&&sceneTime<.32;
   if(jakeBarks) strawberry(236,ground-9,.7);
   dog(219,ground,jakeBarks?'bark':Math.floor(dialog.elapsed*5)%2?'jake_toy_wag':'toy');
-  const ralphPose=speaker==='Franklin'&&sceneTime<.55?APPROVED_CAST.ralph.poses.bark:
-   speaker==='Jake'&&sceneTime<.65&&imgs.def_ralph_sniff?.naturalWidth?'def_ralph_sniff':APPROVED_CAST.ralph.poses.idle;
+  const ralphPose=speaker==='Franklin'&&sceneTime<.55?'v13_ralph_bark':'v13_ralph_idle';
   drawRalph(263,ground,ralphPose,-1);
  } else {
   scenePlate('house44',210,.49,ground);
@@ -946,13 +902,13 @@ function drawTitleGarden(){
  const retreat=returning?(beat-5.22)/1.06:0;
  const x=350+17*(carrying?1:leaping?leap:returning?1-retreat:0);
  const frame=carrying?(beat%1<.49?'jake_toy_wag':'toy'):leaping?'jump1'
-  :returning?'jake_step'+Math.floor(retreat*12)%8:beat<2.1?'jake_attentive':'jake_breathe';
+  :returning?'jake_step'+Math.floor(retreat*12)%8:'jake_stand';
  shadow(x,ground,52,.72-.34*arc);
  if(!carrying){
   shadow(393,ground,21,.82-.3*arc);
   proportional('def_plush',393,ground-arc*13,24);
  }
- proportional(frame,x,ground-arc*16,72,{flip:returning});
+ dog(x,ground-arc*16,frame,returning?-1:1);
  if(animate) for(let i=0;i<7;i++){
   const drift=(i*67+t*(5+i%3))%W;
   const y=77+i*18+Math.round(Math.sin(t*1.25+i)*6);
@@ -1025,8 +981,7 @@ function draw() {
   const q=item.support, pos=q?q.x+q.w/2:item.x;
   const x=pos-renderCam,y=q?topOf(q,pos)-4:item.y;
   if(x<-15||x>W+15) continue;
-  shadow(x,y+4,13,.45);
-  proportional('strawberry_treat',x,y+4,15);
+  drawPickup('strawberry_treat',x,y+4,15);
  }
  for(const prop of world.props) stageClutter(prop);
  const cost=world.costFloat;
@@ -1041,18 +996,15 @@ function draw() {
  drawCardio();
  if(ralph){
   const rx=ralph.x-renderCam;
-  const actor=APPROVED_CAST.ralph;
   const celebrating=levelTime-world.goalAt<1.4;
   const playing=world.ralphPlayUntil>levelTime||celebrating;
   const lead=(playing?p.x+22:p.x-48)-ralph.x;
   const pace=Math.abs(ralph.vx??lead*5);
   const greetingBark=playing&&Math.abs(lead)<42&&Math.sin(levelTime*10)>.22;
-  const gait=pace>=75||celebrating?'run':'walk';
-  const step=Math.floor(Math.max(0,ralph.x)/(gait==='run'?4.5:3.2))%8;
-  const idle=t%8.4;
-  const frame=greetingBark||celebrating&&Math.sin(levelTime*10)>.35?actor.poses.bark
-   :pace>18||celebrating?`def_ralph_${gait}${step?'_'+step:''}`
-   :idle>7.29?'def_ralph_sit':idle>4.9&&idle<5.6?'def_ralph_sniff':actor.poses.idle;
+  const stride=Math.floor(ralph.x/(pace>=75?5.2:4))%3;
+  const action=greetingBark?'bark':pace>=75||celebrating?['walk','run','walk'][stride]
+    :pace>18?['walk','idle','walk'][stride]:'idle';
+  const frame='v13_ralph_'+action;
   const direction=ralph.vx??lead;
   const face=Math.abs(direction)>6?Math.sign(direction):p.face;
   drawRalph(rx,ralph.y,frame,face,gapAt(ralph.x)?null:FLOOR);
@@ -1069,7 +1021,7 @@ function draw() {
   if(idx===9&&boss.toyTaken) person('Sandie',exit-14,FLOOR,1,endingChoice,-1);
  }
  if(dialogueBubble&&dialogueBubble.until>t&&!dialog){
-  const words=dialogueBubble.name+': '+dialogueBubble.line;
+  const words=displayName(dialogueBubble.name)+': '+dialogueBubble.line;
   const width=Math.min(468,Math.max(135,words.length*5));
   // Keep the warning clear of the King's airborne silhouette and health bar.
   const bannerY=boss?.introduced&&!boss.toyTaken?245:67;
