@@ -374,8 +374,13 @@ function drawCardio(){
  const sx=renderX-renderCam, ground=renderY;
  const toward=(exercise.elapsed%2.35)/2.35;
  const rollerX=sx+126*(1-toward);
- propAt('v13_phone',sx-49,ground+6,14);
- rect(sx-51,ground-8,6,4,toward>.82?'#b8f39c':'#e8bc7f');
+ const phoneX=sx-52;
+ shadow(phoneX,ground,17,.68);
+ rect(phoneX-6,ground-3,12,3,'#665361');
+ rect(phoneX-1,ground-23,3,22,'#706779');
+ rect(phoneX-9,ground-24,18,3,'#a199a8');
+ proportional('v13_phone',phoneX,ground-24,18);
+ rect(phoneX-7,ground-22,3,1,toward>.82?'#b8f39c':'#e8bc7f');
  proportional('def_foam_stack_new',rollerX,ground,25);
  const feedback=exercise.feedbackUntil>exercise.elapsed?exercise.feedback:null;
  text(feedback??(toward>.82?'JUMP NOW!':'Watch the foam')+' · '+exercise.cleared+'/4',

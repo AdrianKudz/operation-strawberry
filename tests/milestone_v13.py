@@ -79,7 +79,7 @@ class PlaytestPolish(baseline.MilestoneOne):
         cases=page.evaluate("""()=>{
             const restored=(data)=>{
                 __test.load(9,{version:1,idx:9,introSeen:true,checkpoint:2600,...data});
-                const value=[gate.done,boss.introduced,boss.hp,boss.toyTaken===true,p.x];
+                const value=[gate.done,boss.introduced===true,boss.hp,boss.toyTaken===true,p.x];
                 __test.step();
                 return {value,state,dialog:dialog?.lines===BOSS_INTRO};
             };

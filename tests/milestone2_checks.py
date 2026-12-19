@@ -62,7 +62,7 @@ class MilestoneTwo(baseline.MilestoneOne):
             page.keyboard.up(jump)
             page.keyboard.up('ArrowRight')
 
-        for key, action in [('ArrowRight','right'),(' ','jump')]:
+        for key, action in [('ArrowRight','right'),(' ','bark')]:
             page.evaluate("""key=>{
                 window.dispatchEvent(new KeyboardEvent('keydown',{key,code:'Unidentified',cancelable:true}));
             }""", key)
