@@ -167,6 +167,7 @@ canvas:focus-visible{outline-offset:-3px}
 @media (orientation:portrait){
  .stage:has(#menu:not([hidden])){width:min(100%,600px)}
  .scene:has(#menu:not([hidden])){min-height:0}
+ .scene:has(#end:not([hidden])){min-height:min(468px,calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
  .scene:has(#menu:not([hidden])) canvas{position:static;height:auto;object-fit:contain}
  .scene #menu{position:relative;background:#33273a;overflow:visible;padding:12px 10px;text-align:center;justify-content:center;border-top:1px solid #c39970}
  .scene #paused{position:relative;min-height:354px;overflow:visible}
