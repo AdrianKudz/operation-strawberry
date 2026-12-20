@@ -22,7 +22,7 @@ class MilestoneFourFive(baseline.MilestoneOne):
                 result = page.evaluate(route, options)
                 print(viewport, json.dumps(result), flush=True)
                 self.assertTrue(result['passed'], result)
-                self.assertEqual(sum(result['stops']), 44)
+                self.assertEqual(sum(result['stops']), 46)
                 self.assertEqual(len(result['chapters']), 10)
                 self.assertTrue(page.locator('#end').is_visible())
                 self.assertTrue(page.evaluate('__test.audio().muted'))

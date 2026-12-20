@@ -340,7 +340,8 @@ function hazardSprite(h){
  else if(h.kind==='squirrel'){
   const frame=stunned?0:Math.floor(levelTime*11)%3;
   const hop=stunned?0:Math.round(Math.abs(Math.sin(levelTime*11))*3);
-  proportional(h.stun>levelTime?'v14_squirrel':frame==='idle'?'v14_squirrel':'v14_squirrel_run',x,FLOOR-hop,32,{flip:h.face<0});
+  if(frame===0) proportional('v14_squirrel',x,FLOOR,22,{flip:h.face<0});
+  else proportional('v14_squirrel_run',x,FLOOR-hop,32,{flip:h.face<0});
  } else if(h.kind==='wave'){
   proportional('def_amp_new',x,FLOOR,26);
   if(!stunned) {
