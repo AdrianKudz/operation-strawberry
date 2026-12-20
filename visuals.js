@@ -464,10 +464,6 @@ function castAndScenes() {
    if(actor.name==='George') x=gate.x-72-renderCam;
    if(actor.name==='Katie') x=gate.x+68-renderCam;
   }
-  if(opening===5&&actor.name==='Sandie'){
-   x=27+36*clamp(sceneTime*2.3,0,1);
-   if(sceneTime*2.3<1) movement=sceneTime;
-  }
 
   person(actor.name,x,FLOOR,1,actor.name===speaker,actor.moving?Math.sign(actor.offset):faceTarget<x+renderCam?-1:1,movement,stagedPose);
  }
