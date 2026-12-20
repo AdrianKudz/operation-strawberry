@@ -11,7 +11,7 @@ const STOP_BARRIERS={transit:['boarding','WAIT FOR PAUL']};
 const EXIT_STAGING=[['road','THE FLAT'],['road','STUNT COURSE'],['road','STUDIO'],['curtain','EXIT'],
  ['shutter','WORKSHOP EXIT'],['oak','GYM EXIT'],['velvet','STAGE DOOR'],['oak','HALL'],['road','BOB’S PLACE'],['road','SANDIE']];
 const STOP_PICKUPS={
- hall:['strawberry_keys',22,-4,26,'keys'],laundry:['def_feather_new',21,0,27,'feather'],
+ hall:['strawberry_keys',22,22,26,'keys'],laundry:['def_feather_new',21,0,27,'feather'],
  flag:['strawberry_flag',22,0,45,'cloth'],scarf:['def_binoculars',27,0,32,'latch']
 };
 const ROUTE_OPEN_TIME=.46;
@@ -161,7 +161,7 @@ function updateFootball(dt){
 // by the platform renderer. These are the adjacent hand props or controls.
 const STOP_FIXTURES={
  cushion:['Paul',-39],toolbox:['toolbox'],hall:['basket','Sandie'],garden:['flowers'],transit:['Paul',18],
- furniture:['Adrian',-42],patio:['Sandie',-34],windowsill:['window'],driveway:['feather'],
+ furniture:['Adrian',76],patio:['Sandie',-34],windowsill:['window'],driveway:['feather'],
  start:['line'],ramp:['line'],boost:['line'],tabletop:['line'],sprint:['line'],
  curtains:['Brendan',19],bass:['channel','BASS'],bark:['mic','VOICE'],squeak:['channel','SQUEAK'],
  playback:['channel','PLAYBACK'],curtainExit:['Brendan',-32],

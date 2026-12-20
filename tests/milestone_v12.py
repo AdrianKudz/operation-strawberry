@@ -20,7 +20,7 @@ class Reconstruction(baseline.MilestoneOne):
                     __test.step();
                     high=Math.min(high,p.y);
                     if(p.support===top){shelf=true;break;}
-                    if(p.x>top.x+top.w)break;
+                    if(p.x-p.w/2>top.x+top.w)break;
                 }
                 return {high,shelf,top:top.y};
             };

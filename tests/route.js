@@ -106,6 +106,13 @@ settings => {
                 const [id,x,mode]=s.nextStop;
                 const distance=x-s.x;
                 if(distance < -18) yield ['move','left'];
+                if(mode==='fan'&&s.ground&&s.y>FLOOR-50&&Math.abs(s.x-FLAT_FAN_X)<15){
+                    yield ['move','right'];yield ['action','bark'];
+                }
+                if(mode==='power'){
+                    if(Math.abs(distance)<28){yield ['move',''];yield ['action','bark'];}
+                    else yield ['move',distance<0?'left':'right'];
+                }
                 if ((mode==='bark'||mode==='barkTwice')&&Math.abs(distance)<48) yield ['action','bark'];
                 if (mode==='switch') {
                     if (Math.abs(distance)<52&&!level.trolley) yield ['action','bark'];
@@ -160,6 +167,11 @@ settings => {
                 }
             }
 
+            if(s.idx===1&&s.x>2137&&s.x<2210&&s.dashCooldown===0)
+                yield ['action','dash'];
+            if(s.idx===1&&s.x>2130&&s.x<2430) {yield ['step'];continue;}
+            if(s.idx===4&&s.nextStop?.[0]==='feed'&&s.ground&&level.platforms.some(q=>!q.floating&&q.x<s.x&&s.x-(q.x+q.w)<39&&s.y>q.y))
+                yield ['action','jump',true];
             stuck = Math.abs(s.x-previousX)<.15 ? stuck+1 : 0;
             previousX = s.x;
             const blocks = level.platforms.some(q=>!q.gone&&!q.floating&&q.x>s.x&&q.x-s.x<41&&s.y>q.y);

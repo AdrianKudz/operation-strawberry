@@ -11,7 +11,7 @@ window.__test = {
         dashCooldown:p?.dashCD, bossClean:boss?.cleanAttempt,
         input:[...keys.values(), ...held.values()], bubble:dialogueBubble?.line,
     }),
-    skip: finishDialogue,
+    skip: () => finishDialogue(true),
     load: loadLevel,
     next: nextLine,
     level: () => world,

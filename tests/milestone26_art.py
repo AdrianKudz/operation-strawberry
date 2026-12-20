@@ -51,7 +51,7 @@ class DefinitiveArtwork(baseline.MilestoneOne):
             return {brick:candidate.key, supported:p.support===candidate,
                 y:p.y, walkableTop:topOf(candidate,p.x), bridge:bridge.key, gateLocked:!gate.done};
         }""")
-        self.assertEqual(result['brick'],'def_brick_red_new')
+        self.assertEqual(result['brick'],'v14_brick_car')
         self.assertTrue(result['supported'])
         self.assertEqual(result['y'],result['walkableTop'])
         self.assertEqual(result['bridge'],'def_brick_bridge_new')

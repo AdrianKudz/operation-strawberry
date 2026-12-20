@@ -58,7 +58,7 @@ const LEVELS=[
    ],
    [
     "Sandie",
-    "Where’s my baby?!"
+    "Where’s Jakey?!"
    ],
    [
     "Jake",
@@ -129,20 +129,19 @@ const LEVELS=[
     "lowcabinet"
    ],
    [
-    555,
-    52,
+    563,
+    34,
     58,
-    "shelf",
-    "oneway"
+    "sidetable"
    ],
    [
-    720,
+    722,
     24,
     76,
-    "box"
+    "toolbox"
    ],
    [
-    835,
+    810,
     35,
     65,
     "footstool"
@@ -259,6 +258,18 @@ const LEVELS=[
    [
     "Adrian",
     "So I can see."
+   ],
+   [
+    "Adrian",
+    "Come on, big boy. Let’s get you off the furniture."
+   ],
+   [
+    "Sandie",
+    "Hey, he’s fluffy! Come here, my old man."
+   ],
+   [
+    "Jake",
+    "Thank you. Someone in this flat understands upholstery."
    ]
   ],
   "outro": [],
@@ -277,17 +288,16 @@ const LEVELS=[
     "footstool"
    ],
    [
-    470,
+    458,
     42,
     70,
     "lowcabinet"
    ],
    [
-    528,
-    65,
-    55,
-    "bookshelf",
-    "oneway"
+    535,
+    28,
+    56,
+    "sidetable"
    ],
    [
     685,
@@ -303,8 +313,8 @@ const LEVELS=[
     "oneway"
    ],
    [
-    990,
-    40,
+    980,
+    108,
     62,
     "bookshelf",
     "fanShelf"
@@ -482,8 +492,7 @@ const LEVELS=[
     2250,
     24,
     65,
-    "tyre",
-    "oneway"
+    "tyre"
    ],
    [
     2430,
@@ -577,11 +586,11 @@ const LEVELS=[
     "beat"
    ],
    [
-    380,
+    405,
     58,
     80,
-    "speaker",
-    "oneway"
+    "acoustic",
+    "decor"
    ],
    [
     580,
@@ -590,11 +599,11 @@ const LEVELS=[
     "keyboard"
    ],
    [
-    745,
+    739,
     45,
     84,
-    "junk",
-    "oneway"
+    "electric",
+    "decor"
    ],
    [
     985,
@@ -613,8 +622,8 @@ const LEVELS=[
     1710,
     32,
     66,
-    "speaker",
-    "beat"
+    "bass",
+    "decor"
    ]
   ],
   "secret": [
@@ -746,17 +755,16 @@ const LEVELS=[
   ],
   "layout": [
    [
-    230,
+    260,
     24,
     75,
-    "brick"
+    "brick_car"
    ],
    [
-    370,
+    375,
     45,
     80,
-    "brick",
-    "oneway"
+    "castle"
    ],
    [
     550,
@@ -773,17 +781,16 @@ const LEVELS=[
     "boost"
    ],
    [
-    1030,
+    1017,
     31,
     77,
-    "brick"
+    "brick_bin"
    ],
    [
     1190,
     48,
     80,
-    "brick",
-    "oneway"
+    "castle"
    ],
    [
     1585,
@@ -800,10 +807,10 @@ const LEVELS=[
     "bridge"
    ],
    [
-    1920,
+    1942,
     23,
     65,
-    "brick"
+    "brick_car"
    ]
   ],
   "secret": [
@@ -812,8 +819,7 @@ const LEVELS=[
    "Piece of Cake"
   ],
   "objects": [],
-  "hazardLayout": [
-  ],
+  "hazardLayout": [],
   "clueLayout": [
    [
     325,
@@ -917,7 +923,7 @@ const LEVELS=[
     "move"
    ],
    [
-    930,
+    950,
     28,
     65,
     "weight"
@@ -1029,18 +1035,16 @@ const LEVELS=[
     "stagebox"
    ],
    [
-    390,
+    382,
     42,
     85,
-    "stagebox",
-    "move"
+    "stagebox"
    ],
    [
-    560,
+    575,
     26,
     70,
-    "stagebox",
-    "beat"
+    "stagebox"
    ],
    [
     710,
@@ -1180,11 +1184,10 @@ const LEVELS=[
     "footstool"
    ],
    [
-    760,
-    31,
-    105,
-    "pillow",
-    "bounce"
+    790,
+    26,
+    86,
+    "lowcabinet"
    ],
    [
     950,
@@ -1302,7 +1305,7 @@ const LEVELS=[
     "log"
    ],
    [
-    430,
+    427,
     18,
     80,
     "shelf",
@@ -1315,7 +1318,7 @@ const LEVELS=[
     "bench"
    ],
    [
-    880,
+    869,
     23,
     70,
     "log"
@@ -1342,7 +1345,7 @@ const LEVELS=[
   "objects": [],
   "hazardLayout": [
    [
-    970,
+    821,
     "squirrel"
    ]
   ],
@@ -1472,54 +1475,49 @@ const LEVELS=[
     180,
     25,
     80,
-    "box"
+    "books"
    ],
    [
     320,
     42,
     90,
-    "crate",
-    "crumble"
+    "box_stack"
    ],
    [
     480,
-    55,
+    40,
     75,
-    "junk",
-    "oneway"
+    "games"
    ],
    [
     650,
     32,
     76,
-    "box",
-    "crumble"
+    "books"
    ],
    [
-    810,
+    805,
     30,
     100,
-    "cushion",
-    "bounce"
+    "dollhouse"
    ],
    [
-    1020,
+    996,
     38,
     85,
-    "junk"
+    "rocking_chair"
    ],
    [
-    1200,
+    1190,
     27,
     74,
-    "crate"
+    "exercise_bike"
    ],
    [
-    1660,
+    1640,
     29,
     90,
-    "crate",
-    "crumble"
+    "box_stack"
    ],
    [
     1880,
@@ -1536,7 +1534,7 @@ const LEVELS=[
   ],
   "secret": [
    520,
-   58,
+   38,
    "Might Come in Handy"
   ],
   "objects": [],

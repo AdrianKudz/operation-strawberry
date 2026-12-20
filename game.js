@@ -33,6 +33,7 @@ const padActions = [[0,'jump'],[1,'bark'],[2,'dash'],[9,'pause']];
 let state='menu', idx=0, world=null, p=null, cam=0, t=0, levelTime=0, damage=0, treats=0;
 let dialog=null, paused=false, ac=null, toastTimer=0, checkpoint=40, gate=null, dance=null;
 let boss=null, ball=null, ralph=null, finished=false, introSeen=false, endingChoice=false;
+let treatIds=new Set();
 let secrets=new Set(), achievements=new Set(), chapterStart=null, memorySave=null;
 let landing=0, shake=0, failed=0, sceneTime=0, bonusBarks=0, raceX=0, goalBarks=0;
 let dialogueBubble=null, framePose=null, poseTime=0, creditsTime=0, creditsVisible=false, creditIndex=-1;
@@ -128,7 +129,7 @@ function storeSave(saved) {
 }
 function saveProgress({finale=false, completed=false, force=false}={}) {
  if ((!force && (state!=='play'||dialog)) || !world) return;
- const saved = {version:1, trophyEdition:1, idx, ...totals({damage,treats,invoice,runSeconds,storySeconds,secrets:[...secrets],achievements:[...achievements]}),
+ const saved = {version:1, trophyEdition:1, idx, treatIds:[...treatIds], ...totals({damage,treats,invoice,runSeconds,storySeconds,secrets:[...secrets],achievements:[...achievements]}),
   chapterStart, introSeen, checkpoint, finale, completed,
   vocalFirstTake:world.vocalFirstTake||undefined,sockRevealed:world.sockRevealed||undefined, gateDone:gate.done&&world.brickBridgeReady!==false, bossHp:boss?.hp,
   binocularsUsed:boss?world.binocularsUsed===true:undefined,bossIntroduced:!!boss?.introduced, bossClean:boss?.cleanAttempt===true, toyTaken:boss?.toyTaken, assist, stops:[...world.stops], returned:[...world.returned], raceStarted:world.raceStart!==undefined, rivalFinished:!!world.rivalFinished, lastEvent:world.lastEvent, reactionCount:world.reactionCount,
@@ -187,7 +188,7 @@ function music(){
  const toyBeat=opening===7||opening===8||boss?.dead&&!boss.toyTaken
   ||boss?.caughtAt!==undefined&&levelTime-boss.caughtAt<.9;
  const song=state==='menu'?'menu'
-  :state==='end'||state==='ending'||boss?.toyTaken?'ending'
+  :state==='end'||state==='ending'||state==='goodnight'||boss?.toyTaken?'ending'
   :boss?.introduced&&!boss.dead?'boss':world?.theme||'house';
  AUDIO.tick(song,!paused&&!document.hidden&&!toyBeat);
 }
@@ -205,7 +206,8 @@ function hud() {
   : boss?.introduced&&!boss.dead ? (boss.phase===2?'Bark near the King!':BOSS_NOTICE[3-boss.hp])
   : idx===2&&levelTime<world.raceStart?'Race starts in '+Math.ceil((world.raceStart-levelTime)*3/RACE_COUNTDOWN)
   : idx===2&&levelTime<world.raceStart+.42?'Go!'
-  : idx===1&&!world.fanAt&&Math.abs(p.x-FLAT_FAN_X)<61?'Bark at the fan for a lift to the high bookcase'
+  : idx===1&&p.x>1995&&p.x<2240?'Ramps launch Jake automatically · use Zoomies before take-off'
+  : idx===1&&!world.stops.has('furniture')&&Math.abs(p.x-FLAT_FAN_X)<92?'Bark beside the fan, then steer onto the bookcase'
   : world.cardio?'Jump when the foam reaches Jake · '+world.cardio.cleared+'/4'
   : idx===0&&world.stops.has('transit')?'Board the Transit →'
   : (stopObjective()&&p.x>nextStop()[1]+110?'← '+stopObjective():stopObjective())??(!gate.done ? gate.label+(gate.need ? ' ('+clueCount+'/'+gate.need+')' : '')
@@ -332,14 +334,14 @@ function renderDialoguePage() {
  $('lineCount').textContent=`${dialog.i+1}/${dialog.lines.length}`;
 }
 
-function finishDialogue() {
+function finishDialogue(skipped=false) {
  if (!dialog || paused) return;
  const after=dialog.after;
  dialog=null;
  clearInput();
  setControls();
  focusGame();
- after?.();
+ after?.(skipped===true);
  if (!dialog) saveProgress();
 }
 function nextLine() {
@@ -367,12 +369,13 @@ function loadLevel(n,saved=null,{skipIntro=false}={}) {
  clearInput();
  // Explicit authored layouts; every chapter has its own arrangement and rules.
  failed=0;bonusBarks=0;raceX=40;goalBarks=0;endingChoice=false;landing=0;shake=0;sceneTime=0;dialogueBubble=null;assist=false;framePose=null;poseTime=0;
- for(const row of world.layout) addPlatform(row);
+ world.layout.forEach((row,slot)=>addPlatform(row,'room',slot));
  for(const [x,kind,behavior] of world.hazardLayout)world.hazards.push({x,base:x,y:FLOOR,kind,behavior,phase:x/100,stun:0});
  for(const [x,name,amt] of world.objects)world.props.push({x,y:FLOOR,name,amt,kind:'breakable',hit:false});
  for(const [x,h] of world.clueLayout)clues.push({x,y:FLOOR-h,taken:false});if(clues.length){gate.need=clues.length;}
- for(let x of [120,world.length-120])world.items.push({x,y:FLOOR-4,taken:false});
- for(const row of [...CHAPTER_ROUTES[n][1],...CROSSINGS[n].ledges]) addPlatform(row);
+ for(const [slot,x] of [120,world.length-120].entries()) addTreat('trail',slot,{x,y:FLOOR-4},world.layout.length+slot);
+ CHAPTER_ROUTES[n][1].forEach((row,slot)=>addPlatform(row,'route',slot));
+ CROSSINGS[n].ledges.forEach((row,slot)=>addPlatform(row,'ledge',slot));
   world.secretFound=false;world.reactionCount=0;world.lastEvent=-1;
  world.stops=new Set();world.returned=new Set();
  // Keep the intro cast visible along the route and a second group at the gate.
@@ -408,12 +411,25 @@ function loadLevel(n,saved=null,{skipIntro=false}={}) {
   });
  }
 }
-// Keep the legacy ordering of item flags while anchoring them to their support.
-function addPlatform(row){
+// IDs name authored slots. Moving a piece of furniture preserves its slot.
+const treatId=(chapter,group,slot)=>`ch${chapter+1}/${group}/${slot+1}`;
+const TREAT_IDS=new Set(LEVELS.flatMap((level,chapter)=>[
+ ...[[0,1].map(slot=>['trail',slot]),
+    level.layout.flatMap((row,slot)=>row[4]==='decor'?[]:[['room',slot]]),
+    CHAPTER_ROUTES[chapter][1].map((_,slot)=>['route',slot]),
+    CROSSINGS[chapter].ledges.map((_,slot)=>['ledge',slot])].flat()
+ ].map(([group,slot])=>treatId(chapter,group,slot))));
+function addTreat(group,slot,location,legacyIndex){
+ const id=treatId(idx,group,slot);
+ world.items.push({...location,id,taken:treatIds.has(id),legacyIndex});
+}
+function addPlatform(row,group,slot){
  const q=arrangedPlatform(row,world.theme), x=q.x+q.w/2;
- const puddle=q.behavior==='splash'&&world.gaps.find(([a,b])=>a<q.x+q.w&&b>q.x);
  world.platforms.push(q);
- world.items.push(puddle?{x:puddle[0]-14,y:FLOOR-4,taken:false}:{x,y:topOf(q,x)-4,support:q,taken:false});
+ if(q.behavior==='decor') return;
+ const legacy=group==='room'?slot:world.layout.length+2+(group==='route'?slot:CHAPTER_ROUTES[idx][1].length+slot);
+ const puddle=q.behavior==='splash';
+ addTreat(group,slot,puddle?{x:q.x-16,y:FLOOR-4}:{x,y:topOf(q,x)-4,support:q},legacy);
 }
 function availableTreat(item){
  const q=item.support;
@@ -423,7 +439,15 @@ function restoreCheckpoint(saved) {
  const restoreFlags=(list,flags,field)=>{
   if (Array.isArray(flags)) list.forEach((item,i)=>{item[field]=flags[i]===true;});
  };
- restoreFlags(world.items,saved.items,'taken');
+ if(!Array.isArray(saved.treatIds)&&Array.isArray(saved.items)){
+  for(const item of world.items){
+   // Early releases stored only the active chapter, in positional order.
+   if(item.legacyIndex!==undefined&&saved.items[item.legacyIndex]===true){
+    item.taken=true;treatIds.add(item.id);
+   }
+  }
+  treats=treatIds.size;
+ }
  restoreFlags(world.props,saved.props,'hit');
  restoreFlags(clues,saved.clues,'taken');
  clueCount=clues.filter(clue=>clue.taken).length;
@@ -437,6 +461,7 @@ function restoreCheckpoint(saved) {
   const keys=idx===3?RECORDING_TYPES:idx===4?BRICK_TYPES:[];
   keys.forEach((id,i)=>{if(clues[i]?.taken) world.stops.add(id);});
  }
+ if(idx===4&&gate.done){world.stops.add('supply');world.stops.add('feed');}
  if(idx===2&&(saved.raceStarted||world.stops.has('start'))) world.raceStart=0;
  world.rivalFinished=saved.rivalFinished===true;
  if(idx===3){world.vocalFirstTake=saved.vocalFirstTake===true;AUDIO.setLayers(gate.done?3:clueCount);}
@@ -480,6 +505,8 @@ function begin(cont=false) {
  if(cont&&!saved){refreshContinue();return;}
  if(cont) importTrophyHistory(saved);
  restoreTotals(saved||{});
+ treatIds=new Set((Array.isArray(saved?.treatIds)?saved.treatIds:[]).filter(id=>TREAT_IDS.has(id)));
+ treats=treatIds.size;
  loadLevel(saved?.idx??0,saved);
 }
 function refreshContinue() {
@@ -606,15 +633,17 @@ function ending(){
  state='ending';
  saveProgress({finale:true,force:true});
  $('controls').hidden=true;$('hud').hidden=true;$('pause').hidden=true;
- openDialogue(FINALE,()=>{
+ openDialogue(FINALE,skipped=>{
   earnTrophy('very-good-boy');
-  showResults();
   saveProgress({finale:true,completed:true,force:true});
-  sfx('squeak');
+  if(skipped){showResults();return;}
+  state='goodnight';sceneTime=0;
+  $('goodnight').hidden=false;$('skipGoodnight').focus({preventScroll:true});
  });
 }
 function showResults() {
  state='end';
+ $('goodnight').hidden=true;
  $('hud').hidden=true;
  setControls();
  $('end').hidden=false;
@@ -703,17 +732,18 @@ function action(kind) {
 
 function barkAction(){
  p.bark=.25;
- sfx('bark');
+ const stop=nextStop();
+ sfx(p.dash>0?'bark-excited':stop&&Math.abs(p.x-stop[1])<62?'bark-interact':'bark');
  puff(p.x+p.face*18,p.y-17,'#fff0bc',4);
  progressStoryObjects('bark');
- if(returnBelonging()||interactStop('bark')||startIanJoke()||startRalphGreeting()) return;
+ if(returnBelonging()||resetBridgePower()||interactStop('bark')||startIanJoke()||startRalphGreeting()) return;
  for(const prop of world.props){
   if(prop.hit||prop.amt!==0||prop.name==='Paul’s toolbox'||Math.abs(p.x-prop.x)>=45) continue;
   prop.hit=true;
   puff(prop.x,FLOOR-15,'#edcf8b',14);
   sfx('click');
  }
- if(idx===1&&p.ground&&Math.abs(p.x-FLAT_FAN_X)<53){
+ if(idx===1&&p.ground&&Math.abs(p.x-FLAT_FAN_X)<60){
   p.vy=-450;p.ground=false;p.support=null;p.coyote=0;p.fanLift=true;
   world.fanAt=t;
   sfx('dash');notify('Fan boost!');
@@ -783,7 +813,7 @@ function placeAtCheckpoint() {
  clearInput();
  world.boardAt=undefined;
  Object.assign(p,{x:checkpoint,y:FLOOR,vx:0,vy:0,ground:true,coyote:0,jumpBuffer:0,
-  dash:0,dashCD:0,bark:0,inv:1.25,health:3,support:null,fallBank:null,bounceAt:-Infinity,fanLift:false,rampAt:undefined});
+  dash:0,dashCD:0,bark:0,inv:1.25,health:3,support:null,fallBank:null,bounceAt:-Infinity,fanLift:false,rampAt:undefined,rampFlight:0});
  cam=clamp(p.x-156,0,world.length-W);
  if (ralph) {ralph.x=Math.max(0,p.x-48);ralph.y=p.y;}
  landing=0;shake=0;
@@ -832,7 +862,10 @@ function movePlayer(dt,dir) {
  }
  p.jumpBuffer=Math.max(0,p.jumpBuffer-dt);
  const onSpill=idx===1&&p.ground&&!p.support&&p.x>FLAT_SPILL[0]&&p.x<FLAT_SPILL[1];
- const target=onSpill?dir*63:p.dash>0?p.face*310:dir*145;
+ const onPuddle=idx===8&&p.ground&&!p.support&&parkPuddleAt(p.x);
+ const launching=p.rampFlight>0&&!p.ground&&dir>=0;
+ p.rampFlight=Math.max(0,(p.rampFlight??0)-dt);
+ const target=onSpill?dir*63:onPuddle?dir*95:launching?p.launchSpeed:p.dash>0?p.face*310:dir*145;
  const accel=p.ground ? (dir ? 1740 : 1870) : (dir ? 1150 : 720);
  p.vx+=clamp(target-p.vx,-accel*dt,accel*dt);
  const oldX=p.x, oldY=p.y, half=p.w/2;
@@ -853,7 +886,7 @@ function movePlayer(dt,dir) {
  if(oldGap&&oldY>FLOOR+2) x=clamp(x,oldGap[0]+1,oldGap[1]-1);
  p.x=x;
  if (Math.abs(x-oldX-p.vx*dt)>.01) p.vx=0;
- const holdingJump=hasInput('jump')||padJump||testJump;
+ const holdingJump=hasInput('jump')||padJump||testJump||launching;
  p.vy+=(p.vy<0&&!holdingJump&&!p.fanLift?1180:760)*dt;
  if(p.vy>=0) p.fanLift=false;
  p.y+=p.vy*dt;
@@ -862,7 +895,7 @@ function movePlayer(dt,dir) {
  const gap=gapAt(p.x);
  let floor=gap?Infinity:FLOOR, landOn=null;
  for (const q of world.platforms) {
-  if(q.gone||!overlapsPlatform(p.x,q)||gap&&q.behavior==='splash'||!gate.done&&q.behavior==='bridge') continue;
+  if(q.gone||!overlapsPlatform(p.x,q)||(gap||idx===8)&&q.behavior==='splash'||!gate.done&&q.behavior==='bridge') continue;
   const surface=topOf(q,p.x);
   const beforeSurface=topOf(q,oldX);
   const onSlope=q.slope&&previousSupport===q&&p.vy>=0;
@@ -888,12 +921,24 @@ function movePlayer(dt,dir) {
   sfx('bounce');puff(p.x,p.y,'#f8e2aa',6);
  }
  if(kind==='boost'&&dir){
-  p.vx=dir*220;
+  if(!landOn.slope) p.vx=dir*220;
   if(landOn.slope&&floor<=landOn.y+1){
    p.rampAt=levelTime;
+   if(idx===1){
+    p.rampFlight=1.05;
+    p.launchSpeed=p.dash>0||p.vx>218?316:211;
+    p.vx=p.launchSpeed;
+   }
    p.vy=-278;p.ground=false;p.support=null;p.coyote=0;
    sfx('land');puff(p.x,p.y,'#edc38c',5);
   }
+ }
+ if(idx===3&&landOn?.kind==='keyboard'){
+  if(previousSupport!==landOn) world.lastKeyboard=null;
+  playStudioKey(landOn);
+ }
+ if(idx===8&&parkPuddleAt(p.x)&&(!wasGround||levelTime-(world.wetAt??-1)>.46)&&Math.abs(p.vx)>20){
+  world.wetAt=levelTime;sfx('splash');puff(p.x,FLOOR,'#a7cdd0',5);
  }
  if (kind==='crumble'&&!landOn.crumble) landOn.crumble=levelTime+.75;
  if (kind==='splash'&&!wasGround) {puff(p.x,p.y,'#8ac7d5',12);sfx('splash');}
@@ -909,6 +954,7 @@ function update(dt) {
  if(idx===4&&world?.brickBridgeReady===false) updateBrickAssembly();
  poseTime=Math.max(0,poseTime-dt);
  if (!poseTime&&!dialog) framePose=null;
+ if(state==='goodnight'&&sceneTime>=5.6) showResults();
  if (creditsVisible) {creditsTime+=dt;renderCredit();}
  landing=Math.max(0,landing-dt);shake=Math.max(0,shake-dt);
  if (toastTimer>0) {
@@ -976,19 +1022,25 @@ function update(dt) {
   discover('Lost Property');
   sfx('treat');speak('Mali','Oh. I was looking for that.');
  }
+ let collectedTreat=false;
  for(const item of world.items){
   if(!availableTreat(item)) continue;
   const q=item.support;
   const x=q?q.x+q.w/2:item.x,y=q?topOf(q,x)-4:item.y;
   if(Math.hypot(p.x-x,p.y-p.h/2-y)>=25) continue;
-  item.taken=true;treats++;
+  item.taken=true;treatIds.add(item.id);treats=treatIds.size;collectedTreat=true;
   sfx('treat');puff(x,y,'#f5d18a',6);
+ }
+ if(collectedTreat){
+  if(treatIds.size===TREAT_IDS.size) earnTrophy('every-last-crumb');
+  saveProgress();
  }
 
  for(const prop of world.props){
   if(prop.hit||prop.name==='Paul’s toolbox'||Math.abs(p.x-prop.x)>=25) continue;
-  const force=p.dash>0||levelTime===world.propImpactAt;
-  if(prop.amt&&(!force||(prop.name==='Bookshelf contents'?p.y>FLOOR-57:p.y<FLOOR-46))) continue;
+  const books=prop.name==='Bookshelf contents';
+  const force=p.dash>0||!books&&levelTime===world.propImpactAt;
+  if(prop.amt&&(!force||(books?p.y>FLOOR-57:p.y<FLOOR-46))) continue;
   if(!prop.amt&&p.y<=FLOOR-24) continue;
   prop.hit=true;
   prop.hitAt=t;
@@ -1197,6 +1249,7 @@ function restartChapter() {
  const n=idx;
  const skipIntro=introSeen;
  restoreTotals(chapterStart);
+ treats=treatIds.size;
  loadLevel(n,null,{skipIntro});
 }
 function mainMenu() {
@@ -1249,7 +1302,7 @@ window.addEventListener('keydown',event=>{
  if(kind==='skip'||kind==='advance'){
   if(!dialog) return;
   event.preventDefault();
-  if(!event.repeat) (kind==='skip'?finishDialogue:nextLine)();
+  if(!event.repeat) (kind==='skip'?()=>finishDialogue(true):nextLine)();
   return;
  }
  event.preventDefault();
@@ -1352,7 +1405,8 @@ $('backupFile').onchange=selectSaveBackup;
 $('restoreBackup').onclick=restoreSaveBackup;
 $('next').onclick=nextLine;
 $('dialog').addEventListener('click',event=>{if(!event.target.closest('button')) nextLine();});
-$('skip').onclick=finishDialogue;
+$('skip').onclick=()=>finishDialogue(true);
+$('skipGoodnight').onclick=showResults;
 $('pause').onclick=togglePause;
 $('resume').onclick=togglePause;
 $('assist').onclick=()=>{assist=true;saveProgress();togglePause();notify('Help on · Higher jumps and longer recovery windows');};
@@ -1406,5 +1460,6 @@ importTrophyHistory(readSave());
 resizeSurface();
 refreshContinue();
 $('endJake').src=ART.approved_jake_toy;
+for(const total of document.querySelectorAll('[data-treat-total]'))total.textContent=TREAT_IDS.size;
 /*__TEST__*/
 requestAnimationFrame(loop);

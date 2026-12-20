@@ -11,8 +11,8 @@ function trophyText(tag,text,className=''){
 
 function updateTrophyIndicators(){
  const unlocked=Object.keys(trophyProfile.earned).length;
- $('trophyMenuCount').textContent=`${unlocked}/25`;
- $('trophyResultsCount').textContent=`${unlocked} of 25 trophies earned`;
+ $('trophyMenuCount').textContent=`${unlocked}/${TROPHY_CATALOGUE.length}`;
+ $('trophyResultsCount').textContent=`${unlocked} of ${TROPHY_CATALOGUE.length} trophies earned`;
  for(const element of document.querySelectorAll('[data-platinum]')) element.hidden=!Object.hasOwn(trophyProfile.earned,PLATINUM_ID);
  $('trophyStorageStatus').hidden=trophyStorageAvailable;
  $('storageStatus').hidden=memorySave===null&&trophyStorageAvailable;
@@ -30,6 +30,7 @@ function trophyImage(entry){
 }
 
 function trophyProgressLabel(entry){
+ if(entry.id==='every-last-crumb') return trophyAwarded(entry)?'Earned':`${treatIds.size}/${TREAT_IDS.size} this adventure`;
  if(!entry.progress) return trophyAwarded(entry)?'Earned':'Locked';
  return `${trophyProgress(entry)}/${entry.max} · ${trophyAwarded(entry)?'Earned':'In progress'}`;
 }
