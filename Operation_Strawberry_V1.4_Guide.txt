@@ -106,7 +106,7 @@ archives, run "python package_release.py releases". From a Git checkout, add
 The Source ZIP works independently of the Cloud workspace. The private
 GitHub repository AdrianKudz/operation-strawberry is another source backup
 for signed-in collaborators. Download the development branch
-codex/family-trophies-1-1 from the repository's Code menu, or keep the precise
+codex/level-design-1-4 from the repository's Code menu, or keep the precise
 version recorded in the Version 1.4 Report.
 
 VERSION 1.4 ROUTE TIPS

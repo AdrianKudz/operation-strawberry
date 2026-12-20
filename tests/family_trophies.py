@@ -231,18 +231,18 @@ class FamilyTrophies(baseline.MilestoneOne):
             self.assertEqual(self.has(page,'super-sniffer'),chapter==9)
         page.evaluate("""()=>{
             const all=freshTrophyProfile();
-            for(const {id} of TROPHY_CATALOGUE) if(id!=='model-citizen') all.earned[id]=null;
+            for(const {id} of TROPHY_CATALOGUE) if(!['model-citizen','operation-complete'].includes(id)) all.earned[id]=null;
             Object.assign(all,{secrets:SECRET_IDS,recordings:RECORDING_IDS,jokes:IAN_JOKE_IDS.slice(0,3)});
             importTrophyHistory(null,all);
         }""")
         self.assertFalse(self.has(page,'operation-complete'))
-        self.assertEqual(page.evaluate("trophyProgress(TROPHY_INDEX.get('operation-complete'))"),23)
+        self.assertEqual(page.evaluate("trophyProgress(TROPHY_INDEX.get('operation-complete'))"),24)
         page.evaluate("""()=>{
             __test.load(1,null,{skipIntro:true});__test.prepareGate();__test.place(gate.x);
             __test.action('bark');__test.skip();__test.prepareExit();__test.place(world.length-55);__test.step();
         }""")
         self.assertTrue(self.has(page,'operation-complete'))
-        self.assertEqual(len(self.snap(page)['trophies']),25)
+        self.assertEqual(len(self.snap(page)['trophies']),26)
         self.assertIsNotNone(page.evaluate("trophyProfile.earned['operation-complete']"))
 
     def test_old_backups_merge_without_losing_new_progress_or_inventing_dates(self):
@@ -275,8 +275,8 @@ class FamilyTrophies(baseline.MilestoneOne):
             with self.subTest(size=size):
                 page=self.open_page(size)
                 page.click('#menuTrophies')
-                self.assertEqual(page.locator('.trophy-entry').count(),25)
-                self.assertEqual(page.locator('#trophySummary').inner_text(),'0 / 25 earned · 0%')
+                self.assertEqual(page.locator('.trophy-entry').count(),26)
+                self.assertEqual(page.locator('#trophySummary').inner_text(),'0 / 26 earned · 0%')
                 page.locator('[data-trophy="flawless-fur"]').scroll_into_view_if_needed()
                 self.assertIn('Hidden trophy',page.locator('[data-trophy="flawless-fur"]').inner_text())
                 page.check('#trophySpoilers')
@@ -352,7 +352,7 @@ class FamilyTrophies(baseline.MilestoneOne):
         self.assertEqual(result['portraits'],[[218,252]]*6)
         self.assertGreaterEqual(result['frames'],22)
         self.assertTrue(result['valid'] and result['badges'])
-        self.assertEqual(result['distinct'],25)
+        self.assertEqual(result['distinct'],26)
         self.assertEqual(result['cast'],21)
         self.assertEqual(result['workshop'],['Dave','Ian'])
         self.assertEqual(result['theatre'][:2],['George','Katie'])

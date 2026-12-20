@@ -309,7 +309,7 @@ function paintFixture(stop,active){
    if(arg&&(active||thisEffect<1)) person(arg,x+36,FLOOR,1,thisEffect<1,p.x<at+36?-1:1);
    break;
   }
-  case 'flowers':propAt('set_plant',x-14,FLOOR,27);break;
+  case 'flowers':break;
   case 'window':propAt('def_feather_new',x+7,FLOOR-47,17);break;
   case 'feather':{
    if(completed) break;

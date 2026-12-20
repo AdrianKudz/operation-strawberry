@@ -113,7 +113,7 @@ function platform(q){
   return;
  }
  if(q.behavior==='bridge'&&!gate.done) return;
- if(q.behavior==='splash'&&world.gaps.some(([a,b])=>a<q.x+q.w&&b>q.x)) return;
+ if(q.behavior==='splash'&&(idx===8||world.gaps.some(([a,b])=>a<q.x+q.w&&b>q.x))) return;
  const image=imgs[q.key];
  if(!image?.naturalWidth) return;
  const width=q.visualWidth,height=q.height,left=cx-width/2,top=y-height*q.anchor;

@@ -895,7 +895,7 @@ function movePlayer(dt,dir) {
  const gap=gapAt(p.x);
  let floor=gap?Infinity:FLOOR, landOn=null;
  for (const q of world.platforms) {
-  if(q.gone||!overlapsPlatform(p.x,q)||gap&&q.behavior==='splash'||!gate.done&&q.behavior==='bridge') continue;
+  if(q.gone||!overlapsPlatform(p.x,q)||(gap||idx===8)&&q.behavior==='splash'||!gate.done&&q.behavior==='bridge') continue;
   const surface=topOf(q,p.x);
   const beforeSurface=topOf(q,oldX);
   const onSlope=q.slope&&previousSupport===q&&p.vy>=0;
@@ -933,7 +933,10 @@ function movePlayer(dt,dir) {
    sfx('land');puff(p.x,p.y,'#edc38c',5);
   }
  }
- if(idx===3&&landOn?.kind==='keyboard') playStudioKey(landOn);
+ if(idx===3&&landOn?.kind==='keyboard'){
+  if(previousSupport!==landOn) world.lastKeyboard=null;
+  playStudioKey(landOn);
+ }
  if(idx===8&&parkPuddleAt(p.x)&&(!wasGround||levelTime-(world.wetAt??-1)>.46)&&Math.abs(p.vx)>20){
   world.wetAt=levelTime;sfx('splash');puff(p.x,FLOOR,'#a7cdd0',5);
  }
@@ -1035,8 +1038,9 @@ function update(dt) {
 
  for(const prop of world.props){
   if(prop.hit||prop.name==='Paul’s toolbox'||Math.abs(p.x-prop.x)>=25) continue;
-  const force=p.dash>0||levelTime===world.propImpactAt;
-  if(prop.amt&&(!force||(prop.name==='Bookshelf contents'?p.y>FLOOR-57:p.y<FLOOR-46))) continue;
+  const books=prop.name==='Bookshelf contents';
+  const force=p.dash>0||!books&&levelTime===world.propImpactAt;
+  if(prop.amt&&(!force||(books?p.y>FLOOR-57:p.y<FLOOR-46))) continue;
   if(!prop.amt&&p.y<=FLOOR-24) continue;
   prop.hit=true;
   prop.hitAt=t;
