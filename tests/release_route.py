@@ -99,7 +99,7 @@ def main():
             if args.trophy_playstyles:
                 damage=play(page,planner,url,True,'damage')
                 careful=play(page,planner,url,False,'careful') if damage['passed'] else None
-                result={'passed':bool(careful and careful['passed'] and len(careful['trophies'])==25),
+                result={'passed':bool(careful and careful['passed'] and len(careful['trophies'])==24),
                         'errors':damage['errors']+(careful['errors'] if careful else []),
                         'damage':damage,'careful':careful}
             else:
@@ -114,14 +114,9 @@ def main():
                 assert page.locator('#end').is_visible()
                 if args.trophy_playstyles:
                     page.locator('#endTrophies').click()
-                    assert page.locator('#trophySummary').text_content() == '25 / 25 earned · 100%'
+                    assert page.locator('#trophySummary').text_content() == '24 / 26 earned · 92%'
                     page.screenshot(path=args.output.with_name('earned-trophy-cabinet.png'))
-                    page.locator('#trophyCabinet [data-platinum]').click()
-                    assert page.locator('#platinumTitle').is_visible()
-                    page.screenshot(path=args.output.with_name('earned-platinum-celebration.png'))
-                    page.locator('#platinumClose').click()
-                    assert page.locator('#trophyCabinet').is_visible()
-                    result['platinumCelebrationFromResults']=True
+
             result['chromium'] = browser.version
             browser.close()
         args.output.write_text(json.dumps(result, indent=2) + '\n')

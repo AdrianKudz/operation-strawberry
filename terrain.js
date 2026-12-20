@@ -3,15 +3,15 @@
 const FLAT_SPILL=[585,671];
 const CROSSINGS=[
  {gaps:[[1980,2060,'water']],ledges:[[1998,14,44,'stone','oneway']]},
- {gaps:[],ledges:[[610,22,51,'footstool','oneway']]},
+ {gaps:[[2240,2424,'drain']],ledges:[]},
  {gaps:[[2520,2600,'drain']],ledges:[[2559,19,52,'tyre','oneway']]},
- {gaps:[[2110,2265,'cables']],ledges:[[2140,24,58,'stagebox','oneway'],[2226,29,55,'speaker','oneway']]},
+ {gaps:[],ledges:[]},
  {gaps:[[1585,1872,'workbench']],ledges:[[1680,24,97,'brick','bridge']]},
  {gaps:[[1955,2049,'drain']],ledges:[[2013,19,56,'weight','oneway']]},
  {gaps:[[1620,1764,'stage']],ledges:[[1674,22,48,'stagebox','oneway']]},
  {gaps:[[1908,1994,'laundry']],ledges:[[1943,20,48,'laundry','oneway']]},
  {gaps:[[435,509,'water'],[2361,2445,'water']],ledges:[[471,16,31,'log','oneway'],[2398,18,43,'log','oneway']]},
- {gaps:[[1743,1818,'workbench'],[2174,2253,'water']],ledges:[[1778,19,48,'crate','oneway'],[2191,19,45,'stone','oneway']]}
+ {gaps:[[1743,1818,'workbench'],[2174,2253,'water']],ledges:[[1778,19,48,'planks','oneway'],[2191,19,45,'stone','oneway']]}
 ];
 
 function gapAt(x, margin=0){
@@ -133,6 +133,7 @@ const CUT_MATERIAL={
 };
 function drawCrossings(){
  if(idx===1) drawFlatSpill();
+ if(idx===8) drawParkPuddles();
  for(const [left,right,type] of world.gaps){
   const x=left-renderCam,width=right-left;
   if(x>W+4||x+width<-4) continue;
@@ -180,5 +181,24 @@ function drawCrossings(){
     rect(x+dx+1,y+2,4,2,wall);
    }
   }
+ }
+}
+
+const PARK_PUDDLES=[[1094,1176],[2678,2737]];
+function parkPuddleAt(x){return PARK_PUDDLES.some(([left,right])=>x>left&&x<right);}
+function drawParkPuddles(){
+ for(const [left,right] of PARK_PUDDLES){
+  const x=left-renderCam,width=right-left;
+  if(x>W||x+width<0) continue;
+  const edge=[0,.07,.17,.29,.44,.62,.76,.88,.95,1];
+  const rim=[1,4,7,6,8,9,7,7,4,1];
+  ctx.beginPath();ctx.moveTo(x,FLOOR);
+  edge.forEach((offset,i)=>ctx.lineTo(x+offset*width,FLOOR+rim[i]));
+  [...edge].reverse().forEach((offset,j)=>ctx.lineTo(x+offset*width,FLOOR-rim[rim.length-1-j]*.73));
+  ctx.closePath();ctx.fillStyle='#5f7766';ctx.fill();
+  ctx.save();ctx.clip();
+  rect(x,FLOOR-2,width,8,'#648d87');
+  for(let n=0;n<7;n++){const offset=n*13%67;rect(x+offset,FLOOR+(n%4)-3,6+n%4,1,'#d9e1b797');}
+  ctx.restore();
  }
 }

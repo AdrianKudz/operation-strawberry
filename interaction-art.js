@@ -287,7 +287,8 @@ function paintFixture(stop,active){
  const [id,at,method]=stop;
  const x=at-renderCam;
  if(x<-90||x>W+90) return;
- const [type,arg]=STOP_FIXTURES[id];
+ const [type,arg]=STOP_FIXTURES[id]??[];
+ if(!type) return;
  const completed=world.stops.has(id);
  const thisEffect=world.stopEffect?.id===id?clamp((t-world.stopEffect.at)/.62,0,1):1;
  const fixtures=['toolbox','basket','mic','camera','remote','scarf','flowers','pad','sweets'];
@@ -298,7 +299,7 @@ function paintFixture(stop,active){
   person(type,x+arg,FLOOR,1,thisEffect<1,face);
  }else switch(type){
   case 'toolbox':
-   toolbox(x,completed?Math.min(1,thisEffect*3):0);
+   // The physical toolbox draws its own rotating lid.
    if(active||thisEffect<1) person('Paul',x+32,FLOOR,1,thisEffect<1,p.x<at+32?-1:1);
    break;
   case 'basket':{
@@ -337,10 +338,13 @@ function paintFixture(stop,active){
    break;
   }
   case 'trolley':if(!world.trolley) {
-   propAt('set_roadcase',x-21,FLOOR,33);proportional('def_brick_red_new',x-21,FLOOR-16,17);
+   propAt('v14_brick_car',x-21,FLOOR,33);proportional('def_brick_red_new',x-21,FLOOR-16,17);
   }break;
   case 'bridge':break;
-  case 'camera':propAt('strawberry_camera',x,FLOOR-11,24);line(x,FLOOR-12,x,FLOOR-2,'#d3ad80',2);break;
+  case 'camera':
+   line(x+13,FLOOR,x+13,FLOOR-99,'#4e3c37',6);
+   line(x+11,FLOOR,x+11,FLOOR-99,'#958071',1);
+   proportional('v14_camera',x,FLOOR-76,33);break;
   case 'lane':
    for(let i=0;i<3;i++) rect(x-21+i*17,FLOOR+3,9,2,'#f1bf8999');
    break;
@@ -360,8 +364,8 @@ function paintFixture(stop,active){
   case 'bed':
    break;
   case 'flag':if(world.reveal?.id!=='flag'&&!completed) proportional('strawberry_flag',x-15,interactionSurface(at)-2,28);break;
-  case 'remote':propAt('set_roadcase',x-11,FLOOR,37);break;
-  case 'crate':propAt('def_crate_new',x,FLOOR,34);break;
+  case 'remote':break;
+  case 'crate':break;
   case 'scarf':proportional('strawberry_scarf',x-13*thisEffect*Number(completed),interactionSurface(at)+3,30);break;
  }
  if(id!=='start'&&id!=='bark'&&active&&Math.abs(at-p.x)<100&&world.reveal?.id!==id&&!['land','bounce','floor','route','aerial','touch','approach'].includes(method)){
@@ -399,7 +403,7 @@ function drawGateFixture(){
  }else if(idx===1&&!gate.done) person('Sandie',x-19,FLOOR,1,p.bark>0,p.x<gate.x-19?-1:1);
  else if(idx===3) paintRecording(x,'PLAYBACK',world.stopEffect?.id==='bark');
  else if(idx===4){
-  propAt('set_roadcase',x+4,FLOOR,34);
+  propAt('v14_brick_bin',x-62,FLOOR,40);
   ['def_brick_blue_new','def_brick_red_new','def_brick_yellow_new'].forEach((key,i)=>{
    if(!clues[i]?.taken) return;
    const progress=gate.done?clamp((levelTime-(world.bridgeTime??-3))/.62,0,1):0;
@@ -455,7 +459,7 @@ function drawStopFixtures(){
  for(const stop of CHAPTER_STOPS[idx]) paintFixture(stop,stop===active);
  if(world.trolley?.active){
   const x=world.trolley.x-renderCam;
-  propAt('set_roadcase',x,FLOOR,36);
+  propAt('v14_brick_car',x,FLOOR,36);
   proportional('def_brick_red_new',x,FLOOR-17,17);
   const wheel=t*18%3;
   rect(x-13+wheel,FLOOR-2,3,1,'#d6bd98');rect(x+10-wheel,FLOOR-2,3,1,'#d6bd98');
@@ -469,7 +473,7 @@ function drawOptionalFixtures(){
  const x=at-renderCam;
  if(x<-40||x>W+40) return;
  const found=secrets.has(name),y=FLOOR-height;
- if(idx===0&&!found) proportional('set_cushion',x+4,y-2,20);
+
  if(idx===1&&!found) proportional('strawberry_remote',x-5,FLOOR-24,15);
  if(idx===2&&!found){
   const shoulder=world.platforms.find(q=>q.kind==='lowwall'&&at>=q.x&&at<=q.x+q.w);

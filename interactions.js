@@ -11,7 +11,7 @@ const STOP_BARRIERS={transit:['boarding','WAIT FOR PAUL']};
 const EXIT_STAGING=[['road','THE FLAT'],['road','STUNT COURSE'],['road','STUDIO'],['curtain','EXIT'],
  ['shutter','WORKSHOP EXIT'],['oak','GYM EXIT'],['velvet','STAGE DOOR'],['oak','HALL'],['road','BOB’S PLACE'],['road','SANDIE']];
 const STOP_PICKUPS={
- hall:['strawberry_keys',22,-4,26,'keys'],laundry:['def_feather_new',21,0,27,'feather'],
+ hall:['strawberry_keys',22,22,26,'keys'],laundry:['def_feather_new',21,0,27,'feather'],
  flag:['strawberry_flag',22,0,45,'cloth'],scarf:['def_binoculars',27,0,32,'latch']
 };
 const ROUTE_OPEN_TIME=.46;

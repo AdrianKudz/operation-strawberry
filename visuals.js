@@ -23,12 +23,21 @@ const SURFACES={
  sidetable:['def_side_table',49,57/81,.12,.10],
  sideboard:['def_cabinet_new',80,88/134,.40,.12],
  rug:['def_rug',84,45/112,.90,.05],
- bench:['def_park_bench',98,55/139,.34,.08]
+ bench:['def_park_bench',98,55/139,.34,.08],
+ toolbox:['prop_toolbox',40,149/191,.05,.05],
+ acoustic:['v14_acoustic',30,2.10,.10,.17],electric:['v14_electric',26,2.19,.09,.15],
+ bass:['v14_bass',31,2.38,.08,.15],
+ brick_bin:['v14_brick_bin',65,.67,.15,.07],castle:['v14_castle',59,.97,.33,.09],
+ brick_car:['v14_brick_car',49,.72,.22,.08],
+ books:['v14_books',55,.99,.30,.08],games:['v14_games',59,.89,.21,.08],
+ box_stack:['v14_box_stack',51,1.19,.045,.09],dollhouse:['v14_dollhouse',65,1.18,.22,.08],
+ rocking_chair:['v14_rocking_chair',49,1.12,.20,.10],exercise_bike:['v14_bike',51,1.05,.24,.10],
+ planks:['def_wood_ledge_new',49,.31,.14,.07]
 };
 const CARRIAGE_TRAVEL=25;
 const CAST_X=[
  [84,124,166,54],[91,134],[128],[115],[103,184],[124],[96,171],[106,158],
- [94,149,0,1536,1590,1800],[95,2920,0]
+ [101,153,0,1565,1635,1848],[95,2920,0]
 ];
 const FLOOR_GUIDE=[
  [105, 'Move right', 'A / D or ← / →', 'Use the direction buttons to move'],
@@ -50,6 +59,7 @@ function arrangedPlatform(layout,theme) {
  if(kind==='bench'&&theme==='gym') profile=['set_gym_bench',96,44/104,.15,.07];
  if(kind==='bed') profile=['bedroom_daybed',128,114/257,.25,.12];
  if(kind==='splash') profile=['set_pool',80,24/100,.90,.03];
+ if(behavior==='fanShelf') profile=['prop_bookshelf',76,192/140,.08,.14];
  if(kind==='brick'){
   const key=['def_brick_blue_new','def_brick_red_new','def_brick_yellow_new'][Math.floor(x/200)%3];
   profile=[key,78,32/87,.16,.04];
@@ -70,10 +80,10 @@ function arrangedPlatform(layout,theme) {
  const left=center-half;
  return {x:left,y:surface,w:half*2,h:FLOOR-surface,kind,behavior,baseX:left,baseY:surface,
   key,visualWidth:width,artOffset:half,anchor,height,gone:false,
-  floating:['oneway','move','bridge','splash'].includes(behavior)||kind==='bookshelf'};
+  floating:['oneway','move','bridge','splash','decor'].includes(behavior)};
 }
 function topOf(q,x){
- if(q.slope) return q.y + (FLOOR-q.y)*(1-clamp((x-q.x)/(q.w*.73),0,1));
+ if(q.slope) return FLOOR-(FLOOR-q.y)*clamp((x-q.x)/(q.w*.75),0,1)**1.55;
  if(q.behavior==='splash') return FLOOR-2;
  return q.y;
 }
@@ -85,33 +95,23 @@ function shadow(x,y,w,alpha=1){
  ctx.globalAlpha=1;
 }
 function ramp(q,x) {
- const y=q.y,w=q.w,crest=Math.round(w*.73);
- shadow(x+w/2,FLOOR,w);
- ctx.fillStyle='#52353d';
- ctx.beginPath();ctx.moveTo(Math.round(x),FLOOR);
- ctx.lineTo(Math.round(x)+crest,y);ctx.lineTo(Math.round(x+w),y);
- ctx.lineTo(Math.round(x+w),FLOOR);ctx.closePath();ctx.fill();
- for(let dx=5;dx<w;dx+=11){
-  const top=topOf(q,q.x+dx);
-  rect(x+dx,top+2,5,FLOOR-top-3,'#9b6546');
-  rect(x+dx+4,top+3,2,FLOOR-top-4,'#663f3d');
-  if(FLOOR-top>12){
-   rect(x+dx+.5,top+4.5,.5,FLOOR-top-10,'#c08a596d');
-   rect(x+dx+2,top+5,1,1,'#503b3d');
-   rect(x+dx+2,FLOOR-7,1,1,'#d9a66f');
-  }
- }
- line(x,FLOOR,x+w*.73,y,'#ddaa6b',2);
- line(x+w*.73,y,x+w-1,y,'#eec285',2);
- line(x+5,FLOOR-4,x+w-2,FLOOR-4,'#8c5d46',2);
- if(q.behavior==='boost') for(let i=0;i<3;i++) {
-  line(x+crest+4+i*5,y+3,x+crest+7+i*5,y+5,'#f6da83');
- }
+ shadow(x+q.w/2,FLOOR,q.w);
+ paintArt('v14_ramp',x,q.y,q.w,FLOOR-q.y);
 }
 function platform(q){
  const x=q.x-renderCam, cx=x+q.artOffset;
  const y=topOf(q,q.x+q.w/2)+(q.behavior==='bridge'&&idx===4?brickAssemblyDrop(q):0);
  if(q.slope){ramp(q,x);return;}
+ if(q.kind==='toolbox'){
+  const elapsed=world.stopEffect?.id==='toolbox'?t-world.stopEffect.at:1;
+  toolbox(cx,world.stops.has('toolbox')?clamp(elapsed*4,0,1):0);
+  return;
+ }
+ if(idx===4&&q.behavior==='move'){
+  const height=FLOOR-y+4;
+  paintArt('v14_lift',cx-28,y-4,56,height);
+  return;
+ }
  if(q.behavior==='bridge'&&!gate.done) return;
  if(q.behavior==='splash'&&world.gaps.some(([a,b])=>a<q.x+q.w&&b>q.x)) return;
  const image=imgs[q.key];
@@ -180,7 +180,7 @@ function person(name,x,y,s=1,speaking=false,face=1,movementTime=null,stagedPose=
  const pose=stagedPose??reading??(moving ? actor.movement[Math.floor(movementTime*10)%actor.movement.length]
    : name==='Franklin'&&ball?.v>60 ? actor.poses.kick
    : studioHeadphones ? 'brendan_headphones'
-   : binoculars ? sceneTime<.18?'bob_binoculars_chest':'bob_binoculars_eyes'
+   : binoculars ? actor.poses.binoculars
    : base);
  // The original hand-authored poses match the approved portraits.
  // Ian's native cels and Josh's seated rider have their own authored art.
@@ -340,7 +340,7 @@ function hazardSprite(h){
  else if(h.kind==='squirrel'){
   const frame=stunned?0:Math.floor(levelTime*11)%3;
   const hop=stunned?0:Math.round(Math.abs(Math.sin(levelTime*11))*3);
-  proportional('strawberry_squirrel_'+frame,x,FLOOR-hop,34,{flip:h.face<0});
+  proportional(h.stun>levelTime?'v14_squirrel':frame==='idle'?'v14_squirrel':'v14_squirrel_run',x,FLOOR-hop,32,{flip:h.face<0});
  } else if(h.kind==='wave'){
   proportional('def_amp_new',x,FLOOR,26);
   if(!stunned) {
@@ -397,9 +397,9 @@ function motorcycle() {
 }
 function workshopSpot(name){
  const ian=name==='Ian';
- if(renderX>2050) return ian?2423:2330;
- if(renderX>1290) return ian?1551:1462;
- if(renderX>708) return ian?1101:1035;
+ if(renderX>2050) return ian?2474:2314;
+ if(renderX>1290) return ian?1558:1412;
+ if(renderX>708) return ian?1165:991;
  return ian?WORKSHOP_START.ian:WORKSHOP_START.dave;
 }
 
@@ -436,6 +436,7 @@ function castAndScenes() {
  const [fixture,assistant]=STOP_FIXTURES[stop?.[0]]??[];
  const fixtureInView=stop&&stop[1]-renderCam>=-90&&stop[1]-renderCam<=W+90;
  if(idx===4) workshopProps();
+ if(idx===8) for(const x of [590,2090]) propAt('v14_park_bin',x-renderCam,FLOOR,26);
  for(const actor of world.npcs){
   if(opening<0&&fixtureInView&&(actor.name===fixture||actor.name===assistant||fixture==='toolbox'&&actor.name==='Paul')) continue;
   if(idx===9&&boss.toyTaken&&actor.name==='Sandie') continue;
@@ -466,7 +467,7 @@ function castAndScenes() {
    x=27+36*clamp(sceneTime*2.3,0,1);
    if(sceneTime*2.3<1) movement=sceneTime;
   }
-  if(opening===6&&actor.name==='Sandie'&&sceneTime>.21) stagedPose='sandie_greeting';
+
   person(actor.name,x,FLOOR,1,actor.name===speaker,actor.moving?Math.sign(actor.offset):faceTarget<x+renderCam?-1:1,movement,stagedPose);
  }
  if(idx===0){
@@ -474,7 +475,9 @@ function castAndScenes() {
   if(renderX>1735) paintBoardingVan();
  }
  if(idx===1){
-  const fan=FLAT_FAN_X-renderCam;
+  const table=493-renderCam;
+ propAt('v14_plant',table,FLOOR-42,20);
+ const fan=FLAT_FAN_X-renderCam;
   if(fan>-40&&fan<W+40){
    const boost=Math.max(0,1-(t-(world.fanAt??-4))/1.1);
    propAt('def_fan',fan,FLOOR,27);
@@ -577,14 +580,17 @@ function drawOpeningExterior(beat) {
 }
 
 // Two staggered rows keep the full cast readable in the same shot on phones.
-const BEACH_REUNION=[
- ['Grandma',29,183,.81],['Paul',70,185,.82],['Brendan',112,184,.79],
- ['Dev',154,184,.85],['George',198,183,.80],['Ian',240,185,.84],['Dave',282,183,.79],
- ['Emma',323,184,.82],['Josh',364,185,.82],['Adrian',407,183,.82],
- ['Mum',449,187,.82],['Bob',36,221,.94],['Adam',84,222,.96],
- ['Franklin',129,224,.98],['Katie',176,222,.93],['Sandie',307,223,1.02],
- ['Amaya',341,226,.94],['Louisa',384,222,.99],['Mali',435,222,1]
-];
+const REUNION_POSITIONS={
+ grandma:[27,192,.79],paul:[63,191,.78],dev:[103,186,.77],brendan:[139,190,.78],
+ katie:[183,184,.77],ian:[225,185,.81],dave:[266,185,.77],george:[302,184,.76],
+ emma:[359,193,.77],josh:[399,192,.78],mum:[449,204,.81],
+ bob:[37,224,.88],mali:[82,226,.89],adrian:[145,226,.90],sandie:[189,226,.92],
+ jake:[236,228,1],ralph:[278,228,1],adam:[324,225,.91],
+ franklin:[363,226,.94],amaya:[395,229,.94],louisa:[427,226,.89],
+};
+const BEACH_REUNION=Object.keys(APPROVED_CAST).map(id=>[
+ id[0].toUpperCase()+id.slice(1),...REUNION_POSITIONS[id]
+]).sort((a,b)=>a[2]-b[2]);
 function reunionSurf(time) {
  for(let i=0;i<17;i++){
   const ripple=(time*.7+i*.37)%1;
@@ -611,17 +617,15 @@ function drawFinaleScene() {
  if(beat<BEACH_DIALOGUE.length){
   scenePlate('coast',215,.30,ground);
   reunionSurf(dialog.elapsed);
-  const speakerX=BEACH_REUNION.find(([name])=>name===speaker)?.[1]??219;
+  const speakerX=REUNION_POSITIONS[speaker.toLowerCase()]?.[0]??236;
   for(const [name,x,y,scale] of BEACH_REUNION){
-   const attention=name!==speaker&&Math.abs(x-speakerX)<94?speakerX:240;
-   person(name,x,y,scale,name===speaker,x<attention?1:-1);
+   const attention=name!==speaker&&Math.abs(x-speakerX)<94?speakerX:236;
+   if(name==='Jake'){
+    shadow(x,y,32,.76);dog(x,y,'toy',1);
+   }else if(name==='Ralph'){
+    drawRalph(x,y,speaker==='Franklin'&&sceneTime<.38?'v13_ralph_bark':'v13_ralph_idle',-1);
+   }else person(name,x,y,scale,name===speaker,x<attention?1:-1);
   }
-  shadow(219,ground,29,.8);
-  const jakeBarks=beat===BEACH_DIALOGUE.length-1&&sceneTime<.32;
-  if(jakeBarks) strawberry(236,ground-9,.7);
-  dog(219,ground,jakeBarks?'bark':Math.floor(dialog.elapsed*5)%2?'jake_toy_wag':'toy');
-  const ralphPose=speaker==='Franklin'&&sceneTime<.55?'v13_ralph_bark':'v13_ralph_idle';
-  drawRalph(263,ground,ralphPose,-1);
  } else {
   scenePlate('house44',210,.49,ground);
   person('Grandma',205,ground,1.04,speaker==='Grandma',-1);
@@ -915,6 +919,21 @@ function drawTitleGarden(){
   rect(drift,y,2+(i%2),1,i%2?'#f2ca816b':'#a9be6796');
  }
 }
+function drawGoodnight(time){
+ const settle=reducedMotion()?0:Math.min(1,time/4);
+ const room=imgs.v14_night_room;
+ const h=H+22+settle*8,w=h*room.naturalWidth/room.naturalHeight;
+ const x=-(w-W)*.55-settle*3,y=-(h-H)*.68;
+ paintArt('v14_night_room',x,y,w,h);
+ const cel=reducedMotion()?0:[0,1,2,1][Math.floor(time*1.65)%4];
+ proportional('v14_sleep_'+cel,318+settle*2,242,116+settle*2);
+ if(state==='goodnight'){
+  const darkness=1-clamp((time-.55)/1.4,0,1);
+  ctx.globalAlpha=darkness;rect(0,0,W,H,'#201627');ctx.globalAlpha=1;
+  if(time>3.4) text('Home, at last.',W/2,37,'#fff0c9',16,'center');
+ }
+}
+
 function draw() {
  if(state==='menu'){
   drawTitleGarden();
@@ -922,6 +941,7 @@ function draw() {
  }
  if(!world) return;
  if(creditsVisible&&creditIndex===CREDIT_SCENES.length){drawGullGag();return;}
+ if(state==='goodnight'||creditsVisible){drawGoodnight(state==='goodnight'?sceneTime:creditsTime);return;}
  if(dialog?.lines===FINALE){drawFinaleScene();return;}
  if(dialog?.lines===BOSS_INTRO){drawKingReveal();return;}
  if(idx===9&&dialog?.lines===gate.speech&&dialog.i>0){drawBinocularView();return;}

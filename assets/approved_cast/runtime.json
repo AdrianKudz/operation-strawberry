@@ -27,13 +27,7 @@
       "idle": "def_idle_sandie"
     },
     "ground": 118,
-    "height": 86,
-    "movement": [
-      "def_move_sandie_0",
-      "def_move_sandie_1",
-      "def_move_sandie_2",
-      "def_move_sandie_3"
-    ]
+    "height": 86
   },
   "adrian": {
     "portrait": "cast_adrian",
@@ -316,7 +310,7 @@
       "determined": "full_franklin_concerned"
     },
     "poses": {
-      "kick": "actor_franklin_kick",
+      "kick": "v14_franklin_kick",
       "idle": "def_idle_franklin"
     },
     "ground": 118,
@@ -334,7 +328,8 @@
       "amused": "full_bob_laughing"
     },
     "poses": {
-      "idle": "def_idle_bob"
+      "idle": "def_idle_bob",
+      "binoculars": "v14_bob_binoculars"
     },
     "ground": 118,
     "height": 92

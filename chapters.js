@@ -1,6 +1,6 @@
 /* Local chapter objectives reuse standard player actions and the save checkpoint.
    A stop belongs to the room around it; the player never has to revisit an earlier room. */
-const RACE_START_X=165, RACE_COUNTDOWN=1.8, FLAT_FAN_X=884;
+const RACE_START_X=165, RACE_COUNTDOWN=1.8, FLAT_FAN_X=922;
 const CHAPTER_STOPS = [
  [
   ['cushion',372,'bounce','Bounce on the loose cushion','def_sofa_new','Paul','Did that just jingle?'],
@@ -10,7 +10,7 @@ const CHAPTER_STOPS = [
   ['transit',2415,'bark','Bark to Paul to open the Transit','def_transit','Paul','Side door’s open, Jake. Mind the step.'],
  ],
  [
-  ['furniture',712,'route','Cross the rug and check the bookcase','def_katie_books','Adrian','Mind the books. Or at least mind the expensive ones.'],
+  ['furniture',1011,'fan','Bark beside the fan, then steer onto the bookcase','def_katie_books','Adrian','Mind the books. Or at least mind the expensive ones.'],
   ['patio',1200,'bark','Follow the squeak to the patio','def_feather_new','Sandie','That’s his squeaky strawberry. I’d know that noise anywhere.'],
   ['windowsill',1590,'aerial','Look outside from the patio ledge','def_feather_new','Sandie','There he is. By the car.'],
   ['driveway',2490,'touch','Follow the feather at the end of the driveway','def_feather_new','Jake','Need to be faster.'],
@@ -34,6 +34,8 @@ const CHAPTER_STOPS = [
   ['lift',603,'land','Ride the moving lift to the blue brick','def_brick_blue_new','Dave','That one IS attached. Probably.'],
   ['switch',781,'switch','Bark at the toy trolley and follow it to the red brick','def_brick_red_new','Ian','Now it’s all clicking into place.'],
   ['loose',1016,'dash','Zoom into the loose yellow brick','def_brick_yellow_new','Dave','That’s all three. Dad, meet me at the bridge.'],
+  ['supply',1090,'power','Bark at the yellow supply box to power the bridge',null,'Dave','Supply’s on. Follow the cable back to the blue switch.'],
+  ['feed',822,'power','Follow the cable left to the blue switch and bark',null,'Ian','That’s both connections. Bring the bricks to the bench.'],
   ['bridge',1722,'aerial','Cross the raised brick bridge','def_brick_blue_new','Dave','Even Jake-tested. That’s a first.'],
   ['camera',2360,'bark','Check Dave’s garden camera','def_binoculars','Dave','He’s over by the gym now!'],
  ],
@@ -73,27 +75,27 @@ const CHAPTER_STOPS = [
 // Additional authored stretches extend the natural exit of each existing map.
 const CHAPTER_ROUTES = [
  [2630,[[1795,20,82,'planter','oneway'],[1940,32,70,'lowwall','oneway'],[2115,28,75,'lowwall'],[2250,22,80,'planter','oneway']]],
- [2850,[[1530,43,107,'lowcabinet','oneway'],[1975,28,85,'planter'],[2130,27,99,'ramp','bounce'],[2320,44,94,'lowwall','oneway'],[2600,21,75,'planter']]],
+ [2850,[[1530,43,107,'lowcabinet','oneway'],[1975,28,85,'planter'],[2120,43,127,'ramp','boost'],[2452,24,86,'planter'],[2600,21,75,'planter']]],
  [3700,[[2148,45,130,'ramp','boost'],[2655,35,76,'tyre'],[2760,27,127,'ramp','boost'],[3020,57,105,'shelf','oneway'],[3355,35,103,'ramp','boost']]],
- [2780,[[1950,39,70,'keyboard'],[2020,32,75,'speaker','beat'],[2200,60,85,'junk','oneway'],[2285,28,78,'keyboard'],[2530,25,80,'speaker']]],
- [2730,[[2050,33,92,'brick','move'],[2165,49,88,'brick','bridge'],[2260,26,75,'controller','boost'],[2450,32,78,'brick']]],
+ [2780,[[1890,39,70,'keyboard'],[2020,32,75,'speaker','beat'],[2190,60,85,'stagebox'],[2320,28,78,'keyboard'],[2560,25,80,'speaker']]],
+ [2730,[[2040,33,92,'brick_car'],[2165,49,88,'brick','bridge'],[2260,26,75,'brick_bin'],[2450,32,78,'brick']]],
  [2650,[[1730,23,106,'treadmill','move'],[1930,28,82,'ball','bounce'],[2115,32,79,'weight'],[2380,31,106,'treadmill','boost']]],
- [2410,[[1580,35,82,'stage','oneway'],[1730,53,90,'stage','oneway'],[1870,29,90,'stagebox','beat'],[2180,25,86,'stage']]],
+ [2410,[[1580,35,82,'stage','oneway'],[1730,53,90,'stage','oneway'],[1860,29,90,'stagebox'],[2180,25,86,'stage']]],
  [2290,[[1610,24,87,'pillow','bounce'],[1740,52,100,'shelf','oneway'],[2040,23,78,'laundry']]],
- [2990,[[2182,27,95,'log'],[2355,22,90,'shelf','splash'],[2530,34,100,'bench'],[2770,25,93,'log']]],
+ [2990,[[2182,27,95,'log'],[2355,22,90,'shelf','splash'],[2500,34,100,'bench'],[2770,25,93,'log']]],
  [3100,[]]
 ];
 
-const STOP_RANGES={cardio:72,switch:68,bounce:64,land:65,aerial:58,jump:55,route:67,floor:39,dash:61,bark:65,barkTwice:65,touch:25,approach:39};
+const STOP_RANGES={fan:44,power:58,cardio:72,switch:68,bounce:64,land:65,aerial:58,jump:55,route:67,floor:39,dash:61,bark:65,barkTwice:65,touch:25,approach:39};
 const RECORDING_TYPES=['bass','bark','squeak'];
 const BRICK_TYPES=['lift','switch','loose'];
 const WORKSHOP_START={dave:103,ian:184};
 const PAW_GREETING_X=2512;
 const IAN_JOKES=[
- [['Ian','What do you call a dog that builds things?','cheeky'],['Jake','Do I get a biscuit if I guess?','calm'],['Ian','A labra-contractor.','laughing'],['Dave','I’m so sorry, Jake.','concerned']],
- [['Ian','I told Dave I’d made a brick wall with no gaps.','cheeky'],['Jake','Sounds impressive.','calm'],['Ian','He saw right through it.','laughing']],
+ [['Dave','Dad, can you find me the small grey bit?'],['Ian','Is it definitely a small grey bit?','puzzled'],['Dave','Well, it was. You’ve just sat on it.'],['Ian','Right. Found two.','laughing']],
+ [['Ian','The box said four to six years.','cheeky'],['Dave','And?'],['Ian','Finished it in a weekend.','laughing']],
  [['Ian','I lost the pause button on my controller.','puzzled'],['Jake','Is he waiting for me to ask?','calm'],['Ian','I haven’t had a break since.','laughing'],['Dave','Try putting it down, Dad.','laughing']],
- [['Ian','What did the floppy-eared builder put on his head?','cheeky'],['Jake','I’m not wearing a hat.','calm'],['Ian','A hard bark helmet.','laughing']]
+ [['George','Can you help with the lights at rehearsal?'],['Ian','Of course. Leave it with me.','proud'],['George','You switched the kettle on last time.'],['Ian','Well, everybody perked up.','cheeky']]
 ];
 
 function startIanJoke(){
@@ -273,6 +275,9 @@ function interactStop(kind) {
   exposeStopPickup(stop);
   return true;
  }
+ if(method==='power'&&kind==='bark'){
+  finishStop(stop);sfx('switch');return true;
+ }
  if(method==='switch'&&kind==='bark'){
   if(world.trolley===undefined){
    world.trolley={x:x-21,goal:x+84,active:true};
@@ -326,7 +331,7 @@ function updateStops(dt){
  const zoomContact=method==='dash'&&p.dash>0&&(!['loose','foam'].includes(id)||Math.abs(p.x-x)<24);
  const featherContact=method==='touch'&&Math.abs(p.y-interactionSurface(x))<23;
  const reachedActor=method==='approach'&&p.y>FLOOR-40;
- if(method==='bounce'&&launch || method==='land'&&p.ground&&onRaisedSurface ||
+ if(method==='fan'&&p.support?.behavior==='fanShelf'||method==='bounce'&&launch || method==='land'&&p.ground&&onRaisedSurface ||
     method==='aerial'&&onRaisedSurface&&rampLaunch || method==='jump'&&p.vy<-140 ||
     method==='floor'&&p.ground&&p.y===FLOOR || method==='route' ||
     zoomContact||featherContact||reachedActor){
@@ -428,6 +433,7 @@ function returnBelonging(){
 
 function drawChapterStops(){
  drawStopFixtures();
+ if(idx===4) drawBridgePower();
  if(boss?.toyTaken){
   for(const item of RETURN_ITEMS){
    const x=item.x-renderCam;
@@ -437,4 +443,38 @@ function drawChapterStops(){
    }
   }
  }
+}
+
+function resetBridgePower(){
+ if(idx!==4||gate.done||!world.stops.has('supply')||Math.abs(p.x-1090)>34||p.y<FLOOR-22) return false;
+ if(nextStop()?.[0]==='supply') return false;
+ world.stops.delete('supply');world.stops.delete('feed');
+ sfx('switch');notify('Power off · bark here to reconnect it');
+ hud();saveProgress();return true;
+}
+
+function drawBridgePower(){
+ const supply=world.stops.has('supply'),feed=world.stops.has('feed');
+ const wires=[[822,1090,supply],[1090,1480,supply&&feed]];
+ for(const [start,end,lit] of wires){
+  const left=Math.max(-1,start-renderCam),right=Math.min(W+1,end-renderCam);
+  if(left<right){line(left,FLOOR+3,right,FLOOR+3,'#31293b',3);line(left,FLOOR+2,right,FLOOR+2,lit?'#e7c68a':'#77605e',1);}
+ }
+ for(const [position,label,on] of [[822,'RELAY',feed],[1090,'SUPPLY',supply]]){
+  const x=position-renderCam;
+  if(x<-35||x>W+35) continue;
+  propAt('v14_bridge_power',x,FLOOR,36);
+  rect(x+3,FLOOR-32,3,2,on?'#c8fb96':'#665541');
+  sceneSign(label+(on?' · ON':' · OFF'),x,FLOOR-38);
+ }
+ if(p.x>1360&&p.x<1540&&!gate.done) sceneSign(feed?'BRIDGE READY':'CONNECT SUPPLY AND RELAY',1480-renderCam,FLOOR-59);
+}
+
+function playStudioKey(keyboard){
+ const key=clamp(Math.floor((p.x-keyboard.x)/keyboard.w*7),0,6);
+ if(world.lastKeyboard===keyboard&&world.lastPianoKey===key&&p.support===keyboard) return;
+ if(levelTime-(world.pianoAt??-1)<.09) return;
+ world.lastKeyboard=keyboard;world.lastPianoKey=key;world.pianoAt=levelTime;
+ AUDIO.keyboard([261.63,293.66,329.63,349.23,392,440,493.88][key]);
+ puff(p.x,p.y-5,'#f2c481',3);
 }

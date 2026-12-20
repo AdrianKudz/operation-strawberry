@@ -24,7 +24,8 @@ const TROPHY_CATALOGUE = [
  ['flawless-fur','Flawless Fur','Defeat the Seagull King without taking damage during a full boss attempt.','gold',10,null,1,true],
  ['very-good-boy','A Very Good Boy','Complete the adventure and reunite with the family.','gold',10,null,1,true],
  ['super-sniffer','Super Sniffer','Discover all ten different chapter secrets across your adventures.','gold',null,'secrets',10],
- ['operation-complete','Operation Complete','Unlock all other 24 trophies.','platinum',null,'collection',24]
+ ['every-last-crumb','Every Last Crumb','Collect every dog treat in all ten chapters during a single adventure.','gold'],
+ ['operation-complete','Operation Complete','Unlock all other 25 trophies.','platinum',null,'collection',25]
 ].map(([id,title,description,tier,chapter,progress=null,max=1,spoiler=false])=>
  Object.freeze({id,title,description,tier,chapter,progress,max,spoiler,icon:`trophy_${id}`}));
 const TROPHY_INDEX = new Map(TROPHY_CATALOGUE.map(trophy=>[trophy.id,trophy]));
@@ -117,7 +118,7 @@ function reconcileTrophies(profile,when=null,unlocked=[]){
   if(reached&&!Object.hasOwn(profile.earned,entry.id)){
    profile.earned[entry.id]=when;
    unlocked.push(entry.id);
-  }else if(!reached) delete profile.earned[entry.id];
+  }else if(!reached&&entry.id!==PLATINUM_ID) delete profile.earned[entry.id];
  }
 }
 
