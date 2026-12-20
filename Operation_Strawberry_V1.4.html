@@ -90,7 +90,7 @@ canvas:focus-visible{outline-offset:-3px}
 #invoiceRows{display:grid;grid-template-columns:1fr auto;text-align:left;gap:2px 12px;max-height:4.2em;overflow:auto;margin:5px auto;padding:4px 9px;width:min(100%,300px);background:#342837;border-radius:5px}
 #invoiceRows dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
  .nightLayer{background:transparent;align-items:flex-end;justify-content:flex-start}
- #goodnight{justify-content:flex-end;align-items:flex-start}
+ #goodnight{justify-content:flex-start;align-items:flex-end}
  #skipGoodnight{background:#302332b8}
  .creditsPanel{text-align:left;width:min(52%,450px);background:#2e2135df;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;align-items:center}
  .creditsPanel h2,.creditsPanel p{grid-column:2}
@@ -3062,7 +3062,8 @@ function hazardSprite(h){
  else if(h.kind==='squirrel'){
   const frame=stunned?0:Math.floor(levelTime*11)%3;
   const hop=stunned?0:Math.round(Math.abs(Math.sin(levelTime*11))*3);
-  proportional(h.stun>levelTime?'v14_squirrel':frame==='idle'?'v14_squirrel':'v14_squirrel_run',x,FLOOR-hop,32,{flip:h.face<0});
+  if(frame===0) proportional('v14_squirrel',x,FLOOR,22,{flip:h.face<0});
+  else proportional('v14_squirrel_run',x,FLOOR-hop,32,{flip:h.face<0});
  } else if(h.kind==='wave'){
   proportional('def_amp_new',x,FLOOR,26);
   if(!stunned) {
@@ -3184,10 +3185,6 @@ function castAndScenes() {
   if(idx===6&&dance&&!dance.done){
    if(actor.name==='George') x=gate.x-72-renderCam;
    if(actor.name==='Katie') x=gate.x+68-renderCam;
-  }
-  if(opening===5&&actor.name==='Sandie'){
-   x=27+36*clamp(sceneTime*2.3,0,1);
-   if(sceneTime*2.3<1) movement=sceneTime;
   }
 
   person(actor.name,x,FLOOR,1,actor.name===speaker,actor.moving?Math.sign(actor.offset):faceTarget<x+renderCam?-1:1,movement,stagedPose);

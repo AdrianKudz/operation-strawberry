@@ -20,6 +20,7 @@ The reunion is driven by the 21-character registry, with both dogs and each fami
 Every Last Crumb tracks 145 distinct pickups and brings the catalogue to 26 trophies. Earlier Platinum awards stay earned. A new Platinum needs all 25 other trophies. Legacy saves only prove the individual treats collected in their active chapter. Start a new adventure to attempt a full count from chapter one.
 
 ## Verification
+100 distinct Chromium regressions passed across the main runs and focused reruns. All 14 viewport checks passed.
 
 - Two complete trusted Chromium keyboard routes finished all ten chapters using ordinary player actions. The routes found all ten secrets, included a £0 finish, and produced zero JavaScript or console errors.
 - Focused Chromium tests independently checked the two required flat mechanics, the switch backtrack and reload, each of the 145 physical pickup contacts, trophy migration, musical contacts and the 21-member reunion. The separate viewport checks exercised trusted touch input and safe areas in portrait and landscape.
