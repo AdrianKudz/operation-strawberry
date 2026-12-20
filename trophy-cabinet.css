@@ -75,7 +75,7 @@
 .trophy-toast strong{display:block;color:#fff2d9;font:bold 18px/1.05 Georgia,serif;margin:2px 0 3px}
 .trophy-toast p{font-size:11px;margin:0 0 1px;line-height:1.24;color:#ffdfc3}
 .trophy-toast[data-leaving]{animation:trophy-leave .26s ease-in both}
-.stage:has(#paused:not([hidden])) .trophy-toast,.stage:has(#dialog:not([hidden])) .trophy-toast{visibility:hidden}
+.stage:has(#paused:not([hidden])) .trophy-toast,.stage:has(#dialog:not([hidden])) .trophy-toast,.stage:has(#goodnight:not([hidden])) .trophy-toast{visibility:hidden}
 @keyframes trophy-enter{from{opacity:0;transform:translate(20px,-4px)}to{opacity:1;transform:translate(0,0)}}
 @keyframes trophy-leave{to{opacity:0;transform:translateX(17px)}}
 @keyframes medal-glint{from{transform:translateX(-78%)}to{transform:translateX(78%)}}

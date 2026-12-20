@@ -161,7 +161,7 @@ function updateFootball(dt){
 // by the platform renderer. These are the adjacent hand props or controls.
 const STOP_FIXTURES={
  cushion:['Paul',-39],toolbox:['toolbox'],hall:['basket','Sandie'],garden:['flowers'],transit:['Paul',18],
- furniture:['Adrian',-42],patio:['Sandie',-34],windowsill:['window'],driveway:['feather'],
+ furniture:['Adrian',76],patio:['Sandie',-34],windowsill:['window'],driveway:['feather'],
  start:['line'],ramp:['line'],boost:['line'],tabletop:['line'],sprint:['line'],
  curtains:['Brendan',19],bass:['channel','BASS'],bark:['mic','VOICE'],squeak:['channel','SQUEAK'],
  playback:['channel','PLAYBACK'],curtainExit:['Brendan',-32],

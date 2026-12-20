@@ -930,7 +930,10 @@ function drawGoodnight(time){
  if(state==='goodnight'){
   const darkness=1-clamp((time-.55)/1.4,0,1);
   ctx.globalAlpha=darkness;rect(0,0,W,H,'#201627');ctx.globalAlpha=1;
-  if(time>3.4) text('Home, at last.',W/2,37,'#fff0c9',16,'center');
+  if(time>3.4){
+   rect(W/2-68,18,136,24,'#332530c5');
+   text('Home, at last.',W/2,35,'#fff0c9',16,'center');
+  }
  }
 }
 
