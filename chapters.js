@@ -95,7 +95,7 @@ const IAN_JOKES=[
  [['Dave','Dad, can you find me the small grey bit?'],['Ian','Is it definitely a small grey bit?','puzzled'],['Dave','Well, it was. You’ve just sat on it.'],['Ian','Right. Found two.','laughing']],
  [['Ian','The box said four to six years.','cheeky'],['Dave','And?'],['Ian','Finished it in a weekend.','laughing']],
  [['Ian','I lost the pause button on my controller.','puzzled'],['Jake','Is he waiting for me to ask?','calm'],['Ian','I haven’t had a break since.','laughing'],['Dave','Try putting it down, Dad.','laughing']],
- [['George','Can you help with the lights at rehearsal?'],['Ian','Of course. Leave it with me.','proud'],['George','You switched the kettle on last time.'],['Ian','Well, everybody perked up.','cheeky']]
+ [['George','Can you help with the lights at rehearsal?'],['Ian','Of course. Leave it with me.','proud'],['George','You switched the kettle on last time.'],['Ian','Well, everybody perked up.','laughing']]
 ];
 
 function startIanJoke(){
@@ -112,9 +112,10 @@ function startIanJoke(){
 }
 
 function noteIanJokeLine(lines,index){
- if(index!==2) return;
  const joke=IAN_JOKES.indexOf(lines);
- if(joke!==-1) recordTrophyToken('jokes',IAN_JOKE_IDS[joke]);
+ if(joke<0) return;
+ const punchline=[3,2,2,3][joke];
+ if(index===punchline) recordTrophyToken('jokes',IAN_JOKE_IDS[joke]);
 }
 
 function beginBrickAssembly(){

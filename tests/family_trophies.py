@@ -211,7 +211,7 @@ class FamilyTrophies(baseline.MilestoneOne):
         self.assertFalse(self.snap(page)['dialog'])
         spoken=[]
         for number in range(1,5):
-            page.evaluate("__test.step(167);__test.action('bark');__test.next();__test.next()")
+            page.evaluate("__test.step(167);__test.action('bark');while(dialog&&$('portrait').dataset.mood!=='laughing')__test.next()")
             self.assertEqual(page.locator('#speaker').inner_text(),'Ian')
             self.assertEqual(page.locator('#portrait').get_attribute('data-mood'),'laughing')
             spoken.append(page.locator('#words').inner_text())

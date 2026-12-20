@@ -109,6 +109,31 @@ class LevelDesign(baseline.MilestoneOne):
         self.assertGreater(result['total'],100,result)
         self.assertTrue(all(result[k] for k in ('waits','inherited','earned','platinum')),result)
 
+    def test_v14_each_authored_treat_has_a_collectible_contact(self):
+        page = self.open_page()
+        self.start(page)
+        result=page.evaluate("""()=>{
+         const misses=[];
+         for(let chapter=0;chapter<LEVELS.length;chapter++){
+          __test.load(chapter,null,{skipIntro:true});__test.prepareExit();gate.done=true;
+          if(boss)Object.assign(boss,{introduced:true,dead:true,toyTaken:true});
+          world.stops.delete('transit');
+          for(const item of world.items){
+           const support=item.support;
+           const x=support?support.x+support.w/2:item.x;
+           const y=support?topOf(support,x):FLOOR;
+           __test.place(x,y);
+           __test.step(4);
+           if(!item.taken)misses.push([item.id,x,y,p.x,p.y,support?.kind]);
+          }
+         }
+         return {misses,total:TREAT_IDS.size,count:treatIds.size,
+           award:Object.hasOwn(trophyProfile.earned,'every-last-crumb')};
+        }""")
+        self.assertEqual(result['misses'],[],result)
+        self.assertEqual(result['count'],result['total'])
+        self.assertTrue(result['award'])
+
     def test_v14_canonical_beach_cast_and_skip_night(self):
         page = self.open_page('portrait')
         self.start(page)
