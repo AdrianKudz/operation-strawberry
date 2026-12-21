@@ -124,7 +124,7 @@ function updateEncounter(dt) {
   sfx('gull');
   sfx('squeak');
   openDialogue(BOSS_INTRO,()=>{
-   speak('Sandie','Mind yourself, Jake!');
+   react('arena');
    saveProgress();
   });
   return true;
@@ -184,8 +184,7 @@ function barkAtKing() {
   notify('Catch the strawberry!');
  } else {
   boss.struckAt=levelTime;
-  if(boss.hp===2) speak('Jake','Found that.');
-  else speak('Sandie','He’s getting away!');
+  react(boss.hp===2?'firstHit':'secondHit');
   notify(BOSS_NOTICE[3-boss.hp]);
   sfx(boss.hp===2?'mechanical':'remix');
  }
@@ -206,7 +205,7 @@ function recoverStrawberry(){
  boss.caughtAt=levelTime;
  framePose='toy';poseTime=.95;
  sfx('squeak');
- speak('Jake','Mine.');
+ react('recovered');
  puff(p.x,p.y-17,'#f9d791',17);
  setCheckpoint(boss.x+165);
  saveProgress();

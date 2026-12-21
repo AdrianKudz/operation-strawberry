@@ -1,0 +1,122 @@
+JAKE THE DOG: OPERATION STRAWBERRY
+Version 1.5 — Narrative Edition
+
+PLAY ON WINDOWS OR MAC
+
+1. Download Operation_Strawberry_V1.5.html and put it somewhere you can find
+   it again, such as Documents. You can play without an internet connection.
+2. Double-click the file or use Open With to choose a current desktop browser.
+   Chrome, Edge, Firefox and Safari are suitable modern browsers. If you see
+   text or a file preview, open the HTML in the browser itself.
+3. Choose New game for the illustrated controls or Continue to resume.
+   Your first click lets the browser play sound.
+
+Move with the arrow keys or A and D. Jump with W or Up. Hold Jump for
+more height. Bark or interact with Space or E. Use Zoomies with Shift or X. Press
+Escape to pause and Enter to advance dialogue. Press S to skip a conversation.
+You can skip the sleeping scene and the credits separately. Pause has separate
+Music and Effects settings and a 30 FPS option.
+
+PLAY ON IPHONE
+
+Open the game's private web address in Safari. Use the touch controls at the
+bottom, holding a direction with one thumb and jumping or barking with the
+other. Rotate sideways if you want more room. iPhone Files provides an HTML
+preview. For full gameplay, load the game in Safari from a private web host
+or use the local Wi-Fi method below.
+
+PLAY OVER YOUR TRUSTED LOCAL WI-FI
+
+1. On a Windows or Mac computer, extract the Complete ZIP into a folder.
+   Keep Operation_Strawberry_V1.5.html with the three phone launcher files.
+2. On Windows, double-click PLAY_ON_PHONE.cmd. Allow access on private
+   networks if Windows Firewall asks. The launcher can run with Python 3 or
+   with the supplied PowerShell fallback.
+3. On Mac, open Terminal, type "cd " (including the space), drag the extracted
+   folder into Terminal and press Return. Enter "python3 phone_server.py".
+   This step uses Python 3 already installed on the Mac.
+4. Connect the phone to the same trusted Wi-Fi. In Safari, enter the address
+   shown by the launcher, including http:// and :8080. Keep the computer and
+   launcher running during play. Stop the launcher with Ctrl+C when finished.
+
+The launcher serves the game to devices on your local network. Use it on a
+trusted private network. If Safari cannot connect, confirm both devices are
+on the same Wi-Fi and that it allows devices to communicate.
+
+HOST PRIVATELY IN FUTURE
+
+Extract Operation_Strawberry_V1.5_Web.zip. Put its five files together on a
+static web host that restricts access to the people you choose. Open that
+folder's index page through the host's private HTTPS address. The files work
+in a subfolder as well as at the top level. The manifest and icons support
+adding the private page to the Home Screen when the browser allows it.
+Normal play uses the host and works without optional service-worker caching.
+
+KEEP AND TRANSFER YOUR PROGRESS
+
+Continue loads your last checkpoint. Settings stay in the current browser
+profile. The browser can keep separate saves for different web addresses,
+profiles, devices or local file locations. Some browsers limit storage for
+local HTML pages, and browser privacy settings can also remove local saves.
+
+From the title screen, open Save backup and choose Download backup. Keep
+Operation_Strawberry_Save.json somewhere you control. To transfer or recover
+progress, open Save backup in the new installation, choose Select a backup file, pick
+that JSON file, then choose Restore backup. Choose Continue after restoring.
+Version 1.5 accepts Version 1.4 and earlier supported backups, including the
+Definitive Edition. New
+backups include the trophy collection. Restoring a backup combines its trophies
+with those you have already earned. Start a new adventure whenever you like.
+The Trophy Cabinet at the title screen, in Pause and in the results keeps
+progress across adventures. The optional jokes near Ian count once each.
+To move progress between downloaded HTML files, open the earlier file, export
+your save, then import it into the new file. A browser can keep a separate
+save for each file path.
+Download a backup before moving the HTML, clearing browser data or changing
+hosts. Your browser's sound and display options are stored separately.
+
+KEEP THESE FILES
+
+Operation_Strawberry_V1.5.html is the entire desktop game. Keep the Web ZIP
+if you may host it privately later. Keep the Source ZIP so you can rebuild it.
+The Complete ZIP includes those files, the launchers, this guide, the complete
+dialogue script, a short screenshot gallery and the final report.
+SHA256SUMS.txt lists fingerprints you can use to check your downloads.
+
+REBUILD IN FUTURE
+
+Extract the Source ZIP. Install Python 3.10 or later. Open a command prompt or
+Terminal in the extracted folder and run "python build.py" on Windows or
+"python3 build.py" on Mac. This creates index.html, the full desktop game.
+Run build_web.py the same way to create the static website in the dist folder.
+The build uses Python's standard library and can run offline. It uses the
+included prepared artwork, game code and original audio score. The separate
+soundtrack.mp3 is a listening copy. Regenerating it requires NumPy and FFmpeg.
+The provided native-resolution sprite files are ready to build. The optional
+art authoring scripts use Pillow to regenerate their sprite cels.
+
+Developers can install the optional test dependencies with
+"python -m pip install -r requirements-test.txt" and install a test browser
+with "python -m playwright install chromium". Run the checks with
+"python -m unittest discover -s tests -p 'milestone*.py' -v" and
+"python -m unittest discover -s tests -p 'family_trophies.py' -v". On Mac,
+use python3 in place of python where appropriate. To rebuild the downloadable
+archives, run "python package_release.py releases". From a Git checkout, add
+"--revision HEAD" to build from the committed files.
+
+The Source ZIP works independently of the Cloud workspace. The private
+GitHub repository AdrianKudz/operation-strawberry is another source backup
+for signed-in collaborators. Download the development branch
+codex/narrative-1-5 from the repository's Code menu, or keep the precise
+version recorded in the Version 1.5 Report.
+
+ROUTE TIPS
+
+* In the flat, bark beside the fan and steer right to land on the tall bookcase.
+* On the driveway, use Zoomies on the wooden ramp before the take-off edge.
+* In the workshop, collect the three bricks. Power the yellow supply, follow its
+  cable back to the relay and bark again. Then bring the bricks to Dave.
+* Every Last Crumb tracks unique treats in one adventure. The HUD shows your
+  collected number and the total. Start a new adventure for a full collection
+  attempt. Older saves only recorded individual pickups in their current
+  chapter. Earned trophies and older Platinum awards stay in the cabinet.

@@ -928,8 +928,8 @@ function drawGoodnight(time){
   const darkness=1-clamp((time-.55)/1.4,0,1);
   ctx.globalAlpha=darkness;rect(0,0,W,H,'#201627');ctx.globalAlpha=1;
   if(time>3.4){
-   rect(W/2-68,18,136,24,'#332530c5');
-   text('Home, at last.',W/2,35,'#fff0c9',16,'center');
+   rect(W/2-76,18,152,24,'#332530c5');
+   text(NIGHT_TITLE,W/2,35,'#fff0c9',16,'center');
   }
  }
 }
@@ -1041,7 +1041,7 @@ function draw() {
   if(idx===9&&boss.toyTaken) person('Sandie',exit-14,FLOOR,1,endingChoice,-1);
  }
  if(dialogueBubble&&dialogueBubble.until>t&&!dialog){
-  const words=displayName(dialogueBubble.name)+': '+dialogueBubble.line;
+  const words=speechName(dialogueBubble.name)+': '+dialogueBubble.line;
   const width=Math.min(468,Math.max(135,words.length*5));
   // Keep the warning clear of the King's airborne silhouette and health bar.
   const bannerY=boss?.introduced&&!boss.toyTaken?245:67;

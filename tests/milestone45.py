@@ -89,7 +89,7 @@ class MilestoneFourFive(baseline.MilestoneOne):
         self.start(page)
         result = page.evaluate("""()=>{
             addDamage(25,'Television');addDamage(6,'Pillow');addDamage(5,'Television');
-            ending();__test.skip();
+            ending();__test.skip();showResults();
             return {bills:[...$('invoiceRows').children].map(item=>item.textContent),
                 total:$('finalBill').textContent,card:CREDIT_SECONDS};
         }""")

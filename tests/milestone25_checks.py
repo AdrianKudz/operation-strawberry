@@ -15,8 +15,7 @@ class Milestone25(baseline.MilestoneOne):
             cast:Object.keys(APPROVED_CAST).length,
             expressions:new Set(Object.values(APPROVED_CAST).flatMap(c=>Object.values(c.expressions))).size,
             assignments:LEVELS.flatMap(level=>[level.intro,level.gates[0].speech,level.outro])
-              .concat([FINALE,...IAN_JOKES]).flatMap(lines=>(lines??[]).flatMap(([speaker,,override],i)=>{
-                const mood=override??PORTRAIT_MOODS.get(lines)?.[i];
+              .concat([FINALE,...IAN_JOKES]).flatMap(lines=>(lines??[]).flatMap(([speaker,,mood])=>{
                 return mood&&APPROVED_CAST[speaker.toLowerCase()].expressions[mood] ? [] : mood ? [mood] : [];
               })),
             missing:Object.values(imgs).filter(i=>!i.naturalWidth).length
@@ -57,6 +56,7 @@ class Milestone25(baseline.MilestoneOne):
         page.reload();page.click('#continue')
         self.assertEqual(page.evaluate('world.reachedCoast'),True)
         page.evaluate('ending();__test.skip()')
+        page.click('#skipGoodnight')
         page.click('#watchCredits')
         self.assertIn('Starring',page.locator('#creditLine').text_content())
         page.evaluate('__test.step(250)')

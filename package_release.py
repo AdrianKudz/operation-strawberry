@@ -15,12 +15,13 @@ from build import CAST_MANIFEST, ROOT, RUNTIME_FILES, build, runtime_assets
 from build_web import WEB_FILES, build_web
 
 
-TITLE = 'Operation_Strawberry_V1.4'
+TITLE = 'Operation_Strawberry_V1.5'
 HTML = f'{TITLE}.html'
 WEB = f'{TITLE}_Web.zip'
 SOURCE = f'{TITLE}_Source.zip'
 COMPLETE = f'{TITLE}_Complete.zip'
 GUIDE = f'{TITLE}_Guide.txt'
+DIALOGUE = f'{TITLE}_Dialogue.md'
 REVIEW = f'{TITLE}_Report.md'
 GALLERY = f'{TITLE}_Gallery.html'
 COMPARISON = f'{TITLE}_Comparison.html'
@@ -30,7 +31,7 @@ SOURCE_DOCUMENTS = (
     'AGENTS.md', 'APPROVED_RELEASE_SPEC.md', 'NARRATIVE_BEATS.md', 'CURRENT_DIALOGUE.md',
     'GAME_DESIGN.md', 'ART_AND_REFERENCES.md', 'SOUNDTRACK_TRACKLIST.json', GUIDE,
     'HANDOFF_STATUS.md', 'QA_MATRIX.md',
-    'requirements-test.txt',
+    'requirements-test.txt', 'design/NARRATIVE_VOICES.md', 'export_dialogue.js', 'README.md',
 )
 ART_AUTHORS = ('author_hd_cast.py', 'author_hd_props.py', 'redraw_dogs.py',
                'author_ian.py', 'author_trophy_badges.py')
@@ -89,9 +90,10 @@ def build_packages(output):
         make_zip(output / WEB, {name: web / name for name in WEB_FILES})
     make_zip(output / SOURCE, source_files())
     copyfile(ROOT / GUIDE, output / GUIDE)
+    copyfile(ROOT / 'CURRENT_DIALOGUE.md', output / DIALOGUE)
     for name in LAN_FILES:
         copyfile(ROOT / name, output / name)
-    checksums(output, (HTML, WEB, SOURCE, GUIDE))
+    checksums(output, (HTML, WEB, SOURCE, GUIDE, DIALOGUE))
 
 
 def review_media(directory, filename, label):
@@ -120,7 +122,7 @@ def build_gallery(output, manifest, *, compare=False):
             frames = ''.join(
                 f'<figure><figcaption>{label}</figcaption><div class="frame">'
                 f'{review_media(directory, entry[key], f"{title}, {label}")}</div></figure>'
-                for key, label in [('before', '1.3 Playtest Polish'), ('after', '1.4 Level Design and Final Polish')]
+                for key, label in [('before', '1.4 Level Design and Final Polish'), ('after', '1.5 Narrative Edition')]
             )
         else:
             frames = f'<div class="frame">{review_media(directory, entry["image"], title)}</div>'
@@ -159,8 +161,8 @@ def build_gallery(output, manifest, *, compare=False):
     body = ''.join(sections)
     output.write_text(f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Operation Strawberry 1.4 · {page_title}</title><style>{stylesheet}</style></head>
-<body class="{layout}"><main><header><p>Jake the Dog: Operation Strawberry · Level Design and Final Polish</p>
+<title>Operation Strawberry 1.5 · {page_title}</title><style>{stylesheet}</style></head>
+<body class="{layout}"><main><header><p>Jake the Dog: Operation Strawberry · Narrative Edition</p>
 <h1>{page_title}</h1><button type="button" aria-pressed="false">Show images at original size</button></header>
 {body}</main>{controls}</body></html>''', encoding='utf-8')
 
@@ -172,7 +174,7 @@ def finish_packages(output, review, evidence, gallery, comparison):
     build_gallery(output / GALLERY, gallery)
     if comparison:
         build_gallery(output / COMPARISON, comparison, compare=True)
-    names = (HTML, WEB, SOURCE, GUIDE, REVIEW, GALLERY, *LAN_FILES)
+    names = (HTML, WEB, SOURCE, GUIDE, DIALOGUE, REVIEW, GALLERY, *LAN_FILES)
     if comparison:
         names += (COMPARISON,)
     files = {name: output / name for name in names}

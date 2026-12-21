@@ -72,8 +72,14 @@ function renderParticles(){
  ctx.globalAlpha=1;
 }
 function speak(name,line){dialogueBubble={name,line,until:t+3.5};}
+function react(key){speak(...NARRATIVE_REACTIONS[idx+1][key]);}
+function speechName(name){
+ if(name==='Jake') return 'Jake — thoughts';
+ if(name==='Seagull King') return 'Seagull King — squawks';
+ return displayName(name);
+}
 function discover(name){
- if(world.secret[2]!==name||secrets.has(name)) return;
+ if(world.secret[2]!==name||secrets.has(name)) return false;
  secrets.add(name);
  recordTrophyToken('secrets',SECRET_IDS[idx]);
  if(idx===7) earnTrophy('sock-thief');
@@ -81,6 +87,7 @@ function discover(name){
  sfx('checkpoint');
  puff(p.x,p.y-18,'#f6cf72',18);
  saveProgress();
+ return true;
 }
 function addDamage(amt,name){
  damage+=amt;name=name||invoiceNames[world.theme];invoice[name]=(invoice[name]||0)+amt;
@@ -274,12 +281,11 @@ function openDialogue(lines,after) {
  $('next').focus({preventScroll:true});
 }
 function showLine(){
- const [name,words,override]=dialog.lines[dialog.i];
- const mood=override??PORTRAIT_MOODS.get(dialog.lines)?.[dialog.i];
+ const [name,,mood]=dialog.lines[dialog.i];
  const approved=APPROVED_CAST[name.toLowerCase()];
  const face=approved?.expressions[mood];
  sceneTime=0;framePose=null;poseTime=0;
- $('speaker').textContent=name==='Jake'?'Jake — thoughts':displayName(name);
+ $('speaker').textContent=speechName(name);
  dialog.pageStart=0;
  $('portrait').src=face ? ART[face] : portrait(name);
  $('portrait').dataset.mood=face ? mood : 'neutral';
@@ -297,13 +303,13 @@ function showLine(){
   if(opening&&lineIndex===0) sfx('iron-start');
   if(opening&&[7,8].includes(lineIndex)) sfx('squeak');
   if(opening&&lineIndex===9) sfx('title');
-  if(name==='Sandie'&&words.includes('baby')) sfx('checkpoint');
-  if(words.includes('That was a full bag!')) sfx('squeak');
-  if(name==='Adrian'&&words.includes('calculations')) sfx('cash');
+  if(opening&&lineIndex===5) sfx('checkpoint');
+  if(idx===5&&currentDialog.lines===world.outro&&lineIndex===0) sfx('squeak');
+  if(currentDialog.lines===FINALE&&lineIndex===BEACH_DIALOGUE.length) sfx('cash');
  };
  AUDIO.cue(playCue);
- if(name==='Jake'&&words==='Didn’t count.') framePose='land';
- if(name==='Jake'&&['Finished.','That was the show.'].includes(words)) framePose='sleep';
+ if(idx===5&&currentDialog.lines===gate.speech&&name==='Jake') framePose='sleep';
+ if(idx===6&&[gate.speech,DANCE_RECOVERY].includes(currentDialog.lines)&&name==='Jake') framePose='sleep';
 }
 // Measure candidate pages outside the live region. A resize reflows from the
 // current page's first character, so rotating keeps the same reading position.
@@ -605,15 +611,16 @@ function advance(){
  finished=true;
  let lines=world.outro;
  if(idx===1){
-  if(damage>chapterStart.damage) lines=[['Adrian','I’ll send you the invoice, Jake.','unimpressed'],['Sandie','Adrian, he’s only little.','gentle'],['Adrian','The repair bill isn’t.','concerned'],['Sandie','Look at him. He’s had a horrible morning.','gentle'],['Adrian','Fine. I’ll write it off.','happy']];
-  else {
-   lines=[['Adrian','Nothing broken? That’s a first.','surprised']];
-   earnTrophy('model-citizen');
-  }
+  const damaged=damage>chapterStart.damage;
+  lines=damaged?FLAT_DAMAGE_OUTRO:FLAT_CAREFUL_OUTRO;
+  if(!damaged) earnTrophy('model-citizen');
  }
  if(idx===2&&world.raceStart!==undefined){
   earnTrophy('two-wheels-good');
-  if(!world.rivalFinished) earnTrophy('born-to-be-wild');
+  if(!world.rivalFinished){
+   earnTrophy('born-to-be-wild');
+   lines=RACE_WIN_OUTRO;
+  }
  }
  openDialogue(lines,()=>{if(idx<LEVELS.length-1)loadLevel(idx+1);else ending();});
 }
@@ -633,10 +640,9 @@ function ending(){
  state='ending';
  saveProgress({finale:true,force:true});
  $('controls').hidden=true;$('hud').hidden=true;$('pause').hidden=true;
- openDialogue(FINALE,skipped=>{
+ openDialogue(FINALE,()=>{
   earnTrophy('very-good-boy');
   saveProgress({finale:true,completed:true,force:true});
-  if(skipped){showResults();return;}
   state='goodnight';sceneTime=0;
   $('goodnight').hidden=false;$('skipGoodnight').focus({preventScroll:true});
  });
@@ -673,7 +679,8 @@ function completeGate(){if(gate.done)return;
  sfx(gate.kind==='football'?'goal':gate.kind==='dash'?'cardboard':'latch');
  puff(gate.x+26,FLOOR-20,'#ffe298',10);
  saveProgress();
- openDialogue(gate.speech,()=>{
+ const speech=idx===6&&dance?.mistakes?DANCE_RECOVERY:idx===8&&ball?.skilled?FOOTBALL_SKILLED:gate.speech;
+ openDialogue(speech,()=>{
   if(idx===4) finishBrickAssembly();
   if(idx===9){
    world.binocularsUsed=true;
@@ -687,7 +694,7 @@ function danceStep(key){
  if(!dance||dance.done||dance.cue>0) return;
  if(key!==dance.sequence[dance.i]){
   dance.mistakes=(dance.mistakes||0)+1;tone(190,.07,.025);
-  notify('George: Almost! Give that another go.');
+  if(dance.mistakes===1) react('danceRetry');
   return;
  }
  framePose=key==='jump'?'jump1':key==='bark'?'bark':'run2';poseTime=.45;
@@ -748,17 +755,20 @@ function barkAction(){
   world.fanAt=t;
   sfx('dash');notify('Fan boost!');
  }
- if(idx===3&&gate.done&&Math.abs(p.x-gate.x)<110&&++bonusBarks>=3) discover('Platinum Recording Artist');
+ if(idx===3&&gate.done&&Math.abs(p.x-gate.x)<110&&++bonusBarks>=3&&discover('Platinum Recording Artist')) react('encore');
  if(idx===7&&Math.abs(p.x-126)<=69&&p.y>FLOOR-30&&bonusBarks<3){
-  if(++bonusBarks===3) earnTrophy('literally-nobody-asked');
+  if(++bonusBarks===3){
+   earnTrophy('literally-nobody-asked');
+   react('barking');
+  }
   saveProgress();
  }
  if(idx===1&&Math.abs(p.x-1190)<110&&++bonusBarks>=3){
-  discover('TV Time');world.basketballUntil=levelTime+6;
-  speak('Adrian','Can you at least leave it on the basketball?');
+  if(discover('TV Time')) react('basketball');
+  world.basketballUntil=levelTime+6;
  }
  if(idx===5&&Math.abs(p.x-880)<62&&!secrets.has('Absolute Unit')){
-  world.gymPhotoAt=levelTime;discover('Absolute Unit');framePose='sit';poseTime=1;sfx('fanfare');
+  world.gymPhotoAt=levelTime;discover('Absolute Unit');framePose='sit';poseTime=1;sfx('fanfare');react('gymPhoto');
  }
  if(idx===7&&Math.abs(p.x-world.secret[0])<57&&p.y>FLOOR-24&&
     !world.sockRevealed&&!secrets.has('Lost Property')){
@@ -833,7 +843,8 @@ function resetPlayer() {
   if(boss.hp===3&&boss.introduced) boss.cleanAttempt=true;
  }
  sfx('hurt');
- notify(failed>=3&&!assist?'Three hearts restored. Optional help is in Pause.':'Three hearts restored. Try again!');
+ notify(failed>=3&&!assist?'Three hearts restored. Optional help is in Pause.':'Three hearts restored · Checkpoint');
+ if(failed===1) speak(...CHECKPOINT_RETRY);
  hud();
  saveProgress();
 }
@@ -1020,7 +1031,7 @@ function update(dt) {
     Math.abs(p.x-world.secret[0])<19&&p.y>FLOOR-16){
   world.sockRevealed=false;
   discover('Lost Property');
-  sfx('treat');speak('Mali','Oh. I was looking for that.');
+  sfx('treat');react('sock');
  }
  let collectedTreat=false;
  for(const item of world.items){
@@ -1049,9 +1060,9 @@ function update(dt) {
    world.costFloat={x:prop.x,amount:prop.amt,until:levelTime+1.2};
    world.reactionCount++;
    sfx('cash');
-   if(world.reactionCount===1)speak('Adrian','That better have been something cheap.');
-   else if(world.reactionCount===2)speak('Adrian','Right. I’m starting a spreadsheet.');
-   else speak('Sandie','Adrian, he’s only little.');
+   if(world.reactionCount===1) react(prop.amt>=250?'expensiveDamage':'lightDamage');
+   else if(world.reactionCount===2) react('secondDamage');
+   else if(world.reactionCount===3) react('sandieDamage');
   }else sfx('click');
   puff(prop.x,FLOOR-10,'#bd8a68',8);
  }
@@ -1099,7 +1110,6 @@ function update(dt) {
  hud();
 }
 
-const CREDIT_SCENES=[['Jake','Starring as himself, strawberry recovered.'],['Sandie','Taking another photo of Jake.'],['Adrian','Updating the spreadsheet.'],['Josh','One more wheelie.'],['Brendan','Uploading Jake’s new track.'],['Dave','Building a brick strawberry.'],['Ian','Head of Construction and Unlicensed Dad Jokes.'],['Dev','Lifting weights. Eating sweets.'],['George','Teaching Ralph to dance.'],['Mali','Definitely not looking at Jake photos.'],['Paul','Looking for his keys. Again.'],['Emma','Finally having a Coke.'],['Grandma','Still ironing.'],['Bob','Bringing the abandoned collection home.'],['Katie','Reading one more chapter.'],['Mum','Enjoying the peace and quiet.'],['Adam','Packing his Pompey shirt.'],['Franklin','Scoring into a suitcase.'],['Louisa','Out for another walk.'],['Amaya','Waving goodbye.'],['Ralph','Chasing his tail.']];
 const CREDIT_SECONDS=4.5;
 function renderCredit(){
  const i=Math.floor(creditsTime/CREDIT_SECONDS);
@@ -1118,8 +1128,8 @@ function renderCredit(){
   $('creditLine').textContent=line;
   $('creditPortrait').src=portrait(name);
  } else if(gag){
-  $('creditName').textContent='One last visitor…';
-  $('creditLine').textContent='The seagull lands outside. A growl from inside sends it flying.';
+  $('creditName').textContent=CREDIT_GAG[0];
+  $('creditLine').textContent=CREDIT_GAG[1];
  } else endCredits();
 }
 let creditGrowled=false;

@@ -23,6 +23,11 @@ settings => {
                 }
                 continue;
             }
+            if (s.state === 'goodnight') {
+                yield ['move',''];
+                yield ['step'];
+                continue;
+            }
             if(missCrossing&&s.idx===8&&s.x<570&&
                 (s.health<previousHearts||s.failed>previousFailures)) intentionalFalls++;
             previousHearts=s.health;
