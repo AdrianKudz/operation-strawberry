@@ -1074,8 +1074,8 @@ function draw() {
  if(dialogueBubble&&dialogueBubble.until>t&&!dialog){
   const words=speechName(dialogueBubble.name)+': '+dialogueBubble.line;
   const width=Math.min(468,Math.max(135,words.length*5));
-  // Keep the warning clear of the King's airborne silhouette and health bar.
-  const bannerY=boss?.introduced&&!boss.toyTaken?245:67;
+  // Leave room for the wrapping portrait HUD and the King's health bar.
+  const bannerY=boss?.introduced&&!boss.toyTaken?245:104;
   rect((W-width)/2,bannerY,width,17,'#432e3de8');
   rect((W-width)/2,bannerY,width,1,'#d8a774');
   text(words,W/2,bannerY+11,'#fff1d2',8,'center');
