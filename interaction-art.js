@@ -342,9 +342,9 @@ function paintFixture(stop,active){
   }break;
   case 'bridge':break;
   case 'camera':
-   line(x+13,FLOOR,x+13,FLOOR-99,'#4e3c37',6);
-   line(x+11,FLOOR,x+11,FLOOR-99,'#958071',1);
-   proportional('v14_camera',x,FLOOR-76,33);break;
+   line(x+35,FLOOR,x+35,FLOOR-99,'#4e3c37',6);
+   line(x+33,FLOOR,x+33,FLOOR-99,'#958071',1);
+   proportional('v14_camera',x+22,FLOOR-76,33);break;
   case 'lane':
    for(let i=0;i<3;i++) rect(x-21+i*17,FLOOR+3,9,2,'#f1bf8999');
    break;
@@ -411,8 +411,11 @@ function drawGateFixture(){
   });
  }else if(idx===6&&!gate.done) propAt('def_rhythm_pad',x,FLOOR,36);
  else if(idx===7&&!gate.done&&world.stops.has('laundry')){
-  person('Mali',x+5,FLOOR,1,p.bark>0,p.x<gate.x+5?-1:1);
-  proportional('def_feather_new',x-9,FLOOR-33,17);
+  person('Mali',x+22,FLOOR,1,p.bark>0,p.x<gate.x+22?-1:1);
+  if(!gate.done){
+   const drop=gate.x-38;
+   drawPickup('def_feather_new',drop-renderCam,interactionSurface(drop)-2,17);
+  }
  }else if(idx===9&&(!gate.done&&world.stops.has('scarf')||dialog?.lines===gate.speech&&dialog.i===0)){
   person('Bob',x+4,FLOOR,1,p.bark>0,p.x<gate.x+4?-1:1);
 

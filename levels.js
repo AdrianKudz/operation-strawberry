@@ -508,7 +508,7 @@ const LEVELS=[
     "boost"
    ],
    [
-    2250,
+    2299,
     24,
     65,
     "tyre"
@@ -799,8 +799,7 @@ const LEVELS=[
     912,
     29,
     85,
-    "controller",
-    "boost"
+    "trail"
    ],
    [
     1017,
@@ -926,7 +925,7 @@ const LEVELS=[
     20,
     120,
     "treadmill",
-    "boost"
+    "belt"
    ],
    [
     365,
@@ -946,7 +945,7 @@ const LEVELS=[
     26,
     90,
     "treadmill",
-    "move"
+    "belt"
    ],
    [
     950,
@@ -968,7 +967,7 @@ const LEVELS=[
     "weight"
    ],
    [
-    1690,
+    1615,
     35,
     78,
     "bench"
@@ -1333,7 +1332,7 @@ const LEVELS=[
    ],
    [
     "Louisa",
-    "Ask Jake. Ralph’s coming with me before there’s a second half.",
+    "Ralph, this way. You can both tell me what happened when you see each other later.",
     "happy"
    ]
   ],

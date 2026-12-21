@@ -4,7 +4,7 @@ const FLAT_SPILL=[585,671];
 const CROSSINGS=[
  {gaps:[[1980,2060,'water']],ledges:[[1998,14,44,'stone','oneway']]},
  {gaps:[[2240,2424,'drain']],ledges:[]},
- {gaps:[[2520,2600,'drain']],ledges:[[2559,19,52,'tyre','oneway']]},
+ {gaps:[[2520,2600,'drain']],ledges:[[2559,19,52,'planks','oneway']]},
  {gaps:[],ledges:[]},
  {gaps:[[1585,1872,'workbench']],ledges:[[1680,24,97,'brick','bridge']]},
  {gaps:[[1955,2049,'drain']],ledges:[[2013,19,56,'weight','oneway']]},
@@ -67,7 +67,8 @@ function recoverFall(gap){
  clearInput();
  Object.assign(p,{x:bank,y:FLOOR,vx:0,vy:0,ground:true,coyote:0,inv:1.25,
   health:p.health-1,dash:0,support:null,fallBank:null,bounceAt:-Infinity});
- if(ralph){ralph.x=Math.max(0,bank-48);ralph.y=FLOOR;}
+ p.ballLift=false;p.rebound=0;p.sideBall=null;
+ resetRalph(bank);
  cam=clamp(bank-156,0,world.length-W);
  snapRender();
  sfx(wet?'splash':'hurt');

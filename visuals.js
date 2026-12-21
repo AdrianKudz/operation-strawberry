@@ -4,15 +4,15 @@
 const SURFACES={
  sofa:['def_sofa_new',103,85/166,.46,.08], cushion:['set_cushion',43,.495,.20,.08],
  pillow:['set_cushion',58,.495,.20,.08], box:['set_carton',44,68/100,.08,.06],
- crate:['def_crate_new',50,71/82,.06,.06], junk:['set_roadcase',65,60/100,.12,.06],
- tv:['prop_tv_cabinet',70,154/192,.43,.12], tyre:['def_tyre_stack_new',43,69/70,.10,.12],
+ crate:['def_crate_new',50,71/82,.06,.06],
+ tv:['prop_tv_cabinet',70,154/192,.43,.12], tyre:['course_tyres',44,134/128,.08,.085],
  cone:['def_cone_new',23,49/48,.20,.21],
  keyboard:['course_keyboard_stand',72,68/100,.10,.06], brick:['def_brick_blue_new',78,32/87,.18,.03],
- controller:['set_roadcase',70,60/100,.12,.05], ball:['prop_exercise_ball',43,180/175,.09,.26],
+ ball:['gym_stability_ball',46,109/112,.07,.15],
  weight:['prop_weights',47,125/192,.15,.19], stagebox:['v13_flight_case',51,196/197,.07,.05],
  log:['def_log_new',76,51/107,.18,.10], laundry:['prop_laundry',44,163/184,.34,.10],
  speaker:['def_speaker_single_new',40,44/43,.09,.06],
- treadmill:['def_treadmill_new',117,79/126,.71,.11],
+ treadmill:['gym_treadmill_belt',149,134/232,.71,.055],
  footstool:['def_ottoman',50,51/65,.16,.08],
  bookshelf:['prop_bookshelf',59,192/140,.085,.20],
  lowcabinet:['def_coffee_table',67,56/78,.14,.08],
@@ -56,7 +56,7 @@ function arrangedPlatform(layout,theme) {
    theme==='bike'||theme==='beach'?'lowwall':'lowcabinet';
   profile=SURFACES[kind];
  }
- if(kind==='bench'&&theme==='gym') profile=['set_gym_bench',96,44/104,.15,.07];
+ if(kind==='bench'&&theme==='gym') profile=['gym_bench_padded',83,88/192,.035,.035];
  if(kind==='bed') profile=['bedroom_daybed',128,114/257,.25,.12];
  if(kind==='splash') profile=['set_pool',80,24/100,.90,.03];
  if(behavior==='fanShelf') profile=['prop_bookshelf',76,192/140,.08,.14];
@@ -78,13 +78,18 @@ function arrangedPlatform(layout,theme) {
  const center=x+w/2;
  const half=width*(.5-inset);
  const left=center-half;
- return {x:left,y:surface,w:half*2,h:FLOOR-surface,kind,behavior,baseX:left,baseY:surface,
+ const contactWidth=kind==='treadmill'?width*.735:half*2;
+ return {x:left,y:surface,w:contactWidth,h:FLOOR-surface,kind,behavior,baseX:left,baseY:surface,
   key,visualWidth:width,artOffset:half,anchor,height,gone:false,
   floating:['oneway','move','bridge','splash','decor'].includes(behavior)};
 }
 function topOf(q,x){
  if(q.slope) return FLOOR-(FLOOR-q.y)*clamp((x-q.x)/(q.w*.75),0,1)**1.55;
  if(q.behavior==='splash') return FLOOR-2;
+ if(q.kind==='ball'){
+  const edge=clamp((x-q.x-q.w/2)/(q.visualWidth/2),-.85,.85);
+  return q.y+q.height*.42*(1-Math.sqrt(1-edge*edge));
+ }
  return q.y;
 }
 function shadow(x,y,w,alpha=1){
@@ -98,7 +103,24 @@ function ramp(q,x) {
  shadow(x+q.w/2,FLOOR,q.w);
  paintArt('v14_ramp',x,q.y,q.w,FLOOR-q.y);
 }
+function treadmillMotor(belt){
+ const x=belt.x+belt.w, height=belt.height*.47;
+ return {x,y:FLOOR-height,w:belt.visualWidth*.16,h:height,baseX:x,kind:'treadmillMotor'};
+}
+function animateTreadmill(q,left,top){
+ if(reducedMotion()||p.support!==q) return;
+ const phase=(world.cardio?.elapsed??levelTime)*74%9;
+ const first=left+q.visualWidth*.086,last=left+q.visualWidth*.76;
+ const y=top+q.height*.744;
+ ctx.save();
+ ctx.beginPath();ctx.rect(first,y-1,last-first,6);ctx.clip();
+ for(let x=first-phase;x<last;x+=9){
+  line(x,y,x-3,y+4,'#a2b2be65');
+ }
+ ctx.restore();
+}
 function platform(q){
+ if(q.kind==='treadmillMotor') return;
  const x=q.x-renderCam, cx=x+q.artOffset;
  const y=topOf(q,q.x+q.w/2)+(q.behavior==='bridge'&&idx===4?brickAssemblyDrop(q):0);
  if(q.slope){ramp(q,x);return;}
@@ -132,7 +154,13 @@ function platform(q){
   const sink=landing*17;
   ctx.drawImage(image,0,0,image.naturalWidth,cut,left,top+sink,width,seat-sink);
   ctx.drawImage(image,0,cut,image.naturalWidth,image.naturalHeight-cut,left,top+seat,width,height-seat);
+ }else if(q.kind==='ball'){
+  const age=levelTime-(q.impactAt??-2);
+  const squash=age<.21?Math.sin(Math.PI*(.20+.80*age/.21))*(1-age/.21)*.18:0;
+  const wide=width*squash*.47;
+  paintArt(q.key,left-wide,top+q.height*squash,width+wide*2,height*(1-squash));
  }else paintArt(q.key,left,top,width,height);
+ if(q.kind==='treadmill') animateTreadmill(q,left,top);
  if(q.behavior==='beat'&&idx===3){
   const lit=world.stopEffect?.id==='bass'||world.stopEffect?.id==='playback';
   if(lit&&Math.sin(t*14)>.0) rect(cx-width*.22,top+height*.17,2,2,'#ffdf8b');
@@ -271,7 +299,7 @@ function jake() {
  if(moving) frame=(speed>=88?'run':'jake_step')+step;
  const skidding=p.ground&&moving&&p.vx*p.face<0;
  if(skidding) frame='jake_skid';
- if(world.cardio?.height>1) frame='jump1';
+ if(world.cardio) frame=world.cardio.height>1?'jump1':'run'+Math.floor(world.cardio.elapsed*15)%8;
  if(!p.ground) frame=p.vy<-294?'land':p.vy<-110?'jump1':p.vy<25?'jump0':'jump2';
  if(landing>.06&&p.ground) frame=landing>.13?'jake_land_hard':'land';
  if(p.bark>0) frame=p.bark>.22?'jake_bark_ready':p.bark<.065?'jake_bark_close':'bark';
@@ -398,9 +426,9 @@ function motorcycle() {
 }
 function workshopSpot(name){
  const ian=name==='Ian';
- if(renderX>2050) return ian?2474:2314;
- if(renderX>1290) return ian?1558:1412;
- if(renderX>708) return ian?1165:991;
+ if(renderX>2050) return ian?2562:2354;
+ if(renderX>1290) return ian?1335:1380;
+ if(renderX>708) return ian?1147:947;
  return ian?WORKSHOP_START.ian:WORKSHOP_START.dave;
 }
 
@@ -415,11 +443,10 @@ function brickAssemblyDrop(platform){
 }
 
 function workshopProps(){
- for(const [position,key,width] of [[144,'def_coffee_table',59],[144,'workshop_model',30],
-  [1064,'def_coffee_table',50],[1064,'workshop_pieces',29],[1510,'workshop_plans',22]]){
+ for(const [position,key,width] of [[145,'def_coffee_table',43],[145,'workshop_model',25]]){
   const x=position-renderCam;
   if(x<-45||x>W+45) continue;
-  const base=key==='def_coffee_table'?FLOOR:key==='workshop_plans'?FLOOR-1:FLOOR-26;
+  const base=key==='def_coffee_table'?FLOOR:FLOOR-26;
   if(key==='def_coffee_table') shadow(x,FLOOR,width,.69);
   proportional(key,x,base,width);
  }
@@ -441,6 +468,10 @@ function castAndScenes() {
  for(const actor of world.npcs){
   if(opening<0&&fixtureInView&&(actor.name===fixture||actor.name===assistant||fixture==='toolbox'&&actor.name==='Paul')) continue;
   if(idx===9&&boss.toyTaken&&actor.name==='Sandie') continue;
+  if(idx===8&&actor.name==='Louisa'&&world.stops.has('ralph')){
+   person('Louisa',2650-26-renderCam,FLOOR,1,speaker==='Louisa',-1);
+   continue;
+  }
   if(idx===2&&actor.name==='Josh'&&!dialog) continue;
   if(actor.name==='Sandie'&&opening>=0&&opening<5) continue;
   const listener=actor===speakingActor?renderX:speakingActor?.x??renderX;
@@ -503,10 +534,10 @@ function castAndScenes() {
    }
   }
  }
- if(idx>1&&idx<9&&Math.abs(p.x-gate.x)<215){
+ if(idx>1&&idx<9&&idx!==7&&Math.abs(p.x-gate.x)<215){
   const x=gate.x+127-renderCam;
   if(idx===2||idx===8) gull(x+Math.sin(t*1.4)*23,100+Math.sin(t*2.3)*7,Math.sin(t*12)>0?'fly':'dive',true);
-  else feather(x,173+Math.sin(t*1.8)*3);
+  else feather(x,interactionSurface(gate.x+127)-9);
  }
  if(idx===1&&world.basketballUntil>levelTime){
   const sx=1198-renderCam,sy=FLOOR-41;

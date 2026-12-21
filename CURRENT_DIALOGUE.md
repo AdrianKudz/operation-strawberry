@@ -2,7 +2,7 @@
 
 Version 1.5 · Narrative Edition
 
-Jake’s thoughts and the Seagull King’s squawks are interpreted for the player. The family hear animal sounds and respond to what the animals do.
+Jake and Ralph’s thoughts and the Seagull King’s squawks are interpreted for the player. The family hear animal sounds and respond to what the animals do.
 
 Short reactions are listed by trigger. Skipping or exploring can change which lines a player hears.
 
@@ -414,11 +414,11 @@ Short reactions are listed by trigger. Skipping or exploring can change which li
 
 ### Objectives and passing comments
 
-*Step onto Dev’s treadmill*
+*Jump onto Dev’s treadmill*
 
 **Dev** — Good. The belt does go backwards. You don’t have to take it personally.
 
-*Bounce off the exercise ball*
+*Jump onto the exercise ball to bounce*
 
 **Dev** — You’ve got a lovely bounce. We could work on what happens afterwards.
 
@@ -436,7 +436,7 @@ Short reactions are listed by trigger. Skipping or exploring can change which li
 
 **Jake — thoughts** — I’d like to log that as someone else’s workout.
 
-*Get onto the treadmill and jump the rolling foam*
+*Jump onto the treadmill and clear the rolling foam*
 
 **Dev** — Four clear jumps. I was going to say five. We’ll call that generous.
 
@@ -594,6 +594,12 @@ Short reactions are listed by trigger. Skipping or exploring can change which li
 
 **Louisa** — Ralph. Hello only. You’ve got four paws, they don’t all have to be on him.
 
+**Ralph — thoughts** — Run with me. I’ve just run round that tree six times.
+
+**Jake — thoughts** — I’m looking for my strawberry. Try to stay focused.
+
+**Ralph — thoughts** — All right. Which tree’s it behind?
+
 *Sprint with Ralph across the practice lane*
 
 **Jake — thoughts** — Right. This lap is reconnaissance. Ralph can call it whatever he likes.
@@ -644,11 +650,19 @@ Short reactions are listed by trigger. Skipping or exploring can change which li
 
 *Meet Ralph and Louisa by the bench*
 
-**Louisa** — Come on, Ralph. Leave him to finish up. You can tell Amaya all about it.
+**Louisa** — Go on, Ralph. Stay with Jake as far as the gate. I’ll be right here.
 
-### Optional and conditional reactions
+**Ralph — thoughts** — We get another go? Can we go the long way?
 
-**Jake — thoughts** *(Ralph and Jake finish their greeting)* — I like him. You don’t have to explain anything twice.
+**Jake — thoughts** — We’re going straight to the gate. You can run round me if it helps.
+
+### Optional greeting by the bench
+
+**Ralph — thoughts** — Race you to that leaf. Oh, it’s gone. Race you to the next one.
+
+**Jake — thoughts** — You do realise you can just let a leaf go?
+
+**Ralph — thoughts** — I let the first one go. Keep up.
 
 ### Departure
 
@@ -656,7 +670,7 @@ Short reactions are listed by trigger. Skipping or exploring can change which li
 
 **Franklin** — Can he be on my team next time?
 
-**Louisa** — Ask Jake. Ralph’s coming with me before there’s a second half.
+**Louisa** — Ralph, this way. You can both tell me what happened when you see each other later.
 
 ## 10. Bob’s Lost Kingdom & The Seagull King
 

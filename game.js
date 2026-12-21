@@ -74,7 +74,7 @@ function renderParticles(){
 function speak(name,line){dialogueBubble={name,line,until:t+3.5};}
 function react(key){speak(...NARRATIVE_REACTIONS[idx+1][key]);}
 function speechName(name){
- if(name==='Jake') return 'Jake — thoughts';
+ if(name==='Jake'||name==='Ralph') return name+' — thoughts';
  if(name==='Seagull King') return 'Seagull King — squawks';
  return displayName(name);
 }
@@ -138,7 +138,7 @@ function saveProgress({finale=false, completed=false, force=false}={}) {
  if ((!force && (state!=='play'||dialog)) || !world) return;
  const saved = {version:1, trophyEdition:1, idx, treatIds:[...treatIds], ...totals({damage,treats,invoice,runSeconds,storySeconds,secrets:[...secrets],achievements:[...achievements]}),
   chapterStart, introSeen, checkpoint, finale, completed,
-  vocalFirstTake:world.vocalFirstTake||undefined,sockRevealed:world.sockRevealed||undefined, gateDone:gate.done&&world.brickBridgeReady!==false, bossHp:boss?.hp,
+  vocalFirstTake:world.vocalFirstTake||undefined,ralphGreetingDone:world.ralphGreetingDone||undefined,sockRevealed:world.sockRevealed||undefined, gateDone:gate.done&&world.brickBridgeReady!==false, bossHp:boss?.hp,
   binocularsUsed:boss?world.binocularsUsed===true:undefined,bossIntroduced:!!boss?.introduced, bossClean:boss?.cleanAttempt===true, toyTaken:boss?.toyTaken, assist, stops:[...world.stops], returned:[...world.returned], raceStarted:world.raceStart!==undefined, rivalFinished:!!world.rivalFinished, lastEvent:world.lastEvent, reactionCount:world.reactionCount,
   bonusBarks, goalBarks, raceX, ballX:ball?.x, ballSkilled:ball?.skilled, failed,
   items:world.items.map(item=>item.taken), props:world.props.map(prop=>prop.hit), clues:clues.map(clue=>clue.taken)};
@@ -389,7 +389,7 @@ function loadLevel(n,saved=null,{skipIntro=false}={}) {
   const x=CAST_X[n][i];
   if(x) world.npcs.push({name,x,y:FLOOR});
  });
- if(n===8){ralph={x:7,y:FLOOR};ball={x:gate.x-390,y:FLOOR-8,v:0,loft:0,rise:0,goal:gate.x-25};}
+ if(n===8){ralph={x:248,y:FLOOR};ball={x:gate.x-390,y:FLOOR-8,v:0,loft:0,rise:0,goal:gate.x-25};}
  if(n===9){boss={x:world.length-390,y:120,hp:3,phase:0,time:0,dead:false,hit:false};}
  if (saved?.version===1) restoreCheckpoint(saved);
  $('menu').hidden=true;
@@ -430,10 +430,15 @@ function addTreat(group,slot,location,legacyIndex){
  world.items.push({...location,id,taken:treatIds.has(id),legacyIndex});
 }
 function addPlatform(row,group,slot){
+ const legacy=group==='room'?slot:world.layout.length+2+(group==='route'?slot:CHAPTER_ROUTES[idx][1].length+slot);
+ if(row[3]==='trail'){
+  addTreat(group,slot,{x:row[0]+row[2]/2,y:FLOOR-4},legacy);
+  return;
+ }
  const q=arrangedPlatform(row,world.theme), x=q.x+q.w/2;
  world.platforms.push(q);
+ if(q.kind==='treadmill') world.platforms.push(treadmillMotor(q));
  if(q.behavior==='decor') return;
- const legacy=group==='room'?slot:world.layout.length+2+(group==='route'?slot:CHAPTER_ROUTES[idx][1].length+slot);
  const puddle=q.behavior==='splash';
  addTreat(group,slot,puddle?{x:q.x-16,y:FLOOR-4}:{x,y:topOf(q,x)-4,support:q},legacy);
 }
@@ -471,6 +476,7 @@ function restoreCheckpoint(saved) {
  if(idx===2&&(saved.raceStarted||world.stops.has('start'))) world.raceStart=0;
  world.rivalFinished=saved.rivalFinished===true;
  if(idx===3){world.vocalFirstTake=saved.vocalFirstTake===true;AUDIO.setLayers(gate.done?3:clueCount);}
+ if(idx===8) world.ralphGreetingDone=saved.ralphGreetingDone===true;
  if(idx===7) world.sockRevealed=saved.sockRevealed===true&&!secrets.has('Lost Property');
  introSeen=saved.introSeen===true;
  world.lastEvent=Number.isInteger(saved.lastEvent) ? clamp(saved.lastEvent,-1,world.events.length-1) : -1;
@@ -823,9 +829,9 @@ function placeAtCheckpoint() {
  clearInput();
  world.boardAt=undefined;
  Object.assign(p,{x:checkpoint,y:FLOOR,vx:0,vy:0,ground:true,coyote:0,jumpBuffer:0,
-  dash:0,dashCD:0,bark:0,inv:1.25,health:3,support:null,fallBank:null,bounceAt:-Infinity,fanLift:false,rampAt:undefined,rampFlight:0});
+  dash:0,dashCD:0,bark:0,inv:1.25,health:3,support:null,fallBank:null,bounceAt:-Infinity,fanLift:false,rampAt:undefined,rampFlight:0,ballLift:false,rebound:0,sideBall:null});
  cam=clamp(p.x-156,0,world.length-W);
- if (ralph) {ralph.x=Math.max(0,p.x-48);ralph.y=p.y;}
+ resetRalph(p.x);
  landing=0;shake=0;
  snapRender();
 }
@@ -863,7 +869,7 @@ function movePlayer(dt,dir) {
     q.gone=false;q.crumble=0;
    }
   }
-  if (p.support===q&&!q.gone) {p.x+=q.x-oldX;p.y+=q.y-oldY;if(q.kind==='treadmill') p.x+=64*dt;}
+  if (p.support===q&&!q.gone) {p.x+=q.x-oldX;p.y+=q.y-oldY;if(q.kind==='treadmill'&&wasGround) p.x-=34*dt;}
  }
  p.coyote=wasGround?.13:Math.max(0,p.coyote-dt);
  if (p.jumpBuffer>0&&p.coyote>0) {
@@ -876,15 +882,30 @@ function movePlayer(dt,dir) {
  const onPuddle=idx===8&&p.ground&&!p.support&&parkPuddleAt(p.x);
  const launching=p.rampFlight>0&&!p.ground&&dir>=0;
  p.rampFlight=Math.max(0,(p.rampFlight??0)-dt);
- const target=onSpill?dir*63:onPuddle?dir*95:launching?p.launchSpeed:p.dash>0?p.face*310:dir*145;
+ if(p.sideBall&&(!dir||dir!==p.sideBall.direction||
+    Math.abs(p.x-p.sideBall.ball.x)>115)) p.sideBall=null;
+ const rebounding=p.rebound>0;
+ p.rebound=Math.max(0,(p.rebound??0)-dt);
+ const target=rebounding?p.vx:onSpill?dir*63:onPuddle?dir*95:launching?p.launchSpeed:p.dash>0?p.face*310:dir*145;
  const accel=p.ground ? (dir ? 1740 : 1870) : (dir ? 1150 : 720);
  p.vx+=clamp(target-p.vx,-accel*dt,accel*dt);
  const oldX=p.x, oldY=p.y, half=p.w/2;
  let x=clamp(oldX+p.vx*dt,14,world.length-15);
  for (const q of world.platforms) {
   if (q.floating||q.gone||oldY<=q.y+.01) continue;
-  if (p.vx>0&&oldX+half<=q.x+.01&&x+half>q.x) x=q.x-half;
-  if (p.vx<0&&oldX-half>=q.x+q.w-.01&&x-half<q.x+q.w) x=q.x+q.w+half;
+  const direction=Math.sign(p.vx);
+  const edge=direction>0?q.x-half:q.x+q.w+half;
+  if(!direction||(oldX-edge)*direction>.01||(x-edge)*direction<=0) continue;
+  x=edge;
+  if(q.kind==='ball'&&p.sideBall?.ball!==q&&levelTime-(q.impactAt??-1)>.22){
+   q.impactAt=levelTime;
+   p.sideBall={ball:q,direction};
+   p.vx=-direction*210;p.vy=-142;
+   p.rebound=.18;p.dash=0;p.coyote=0;p.jumpBuffer=0;
+   x-=direction*.35;
+   sfx('bounce');puff(edge,oldY-10,'#f6c181',5);
+   break;
+  }
  }
  const obstruction=routeObstruction();
  hintAtBarrier(obstruction,dir>0&&obstruction&&oldX<=obstruction.limit&&x>=obstruction.limit);
@@ -896,10 +917,10 @@ function movePlayer(dt,dir) {
  // Once below the rim Jake cannot walk sideways through the bank.
  if(oldGap&&oldY>FLOOR+2) x=clamp(x,oldGap[0]+1,oldGap[1]-1);
  p.x=x;
- if (Math.abs(x-oldX-p.vx*dt)>.01) p.vx=0;
+ if (p.rebound<=0&&Math.abs(x-oldX-p.vx*dt)>.01) p.vx=0;
  const holdingJump=hasInput('jump')||padJump||testJump||launching;
- p.vy+=(p.vy<0&&!holdingJump&&!p.fanLift?1180:760)*dt;
- if(p.vy>=0) p.fanLift=false;
+ p.vy+=(p.vy<0&&!holdingJump&&!p.fanLift&&!p.ballLift?1180:760)*dt;
+ if(p.vy>=0) p.fanLift=p.ballLift=false;
  p.y+=p.vy*dt;
  p.ground=false;p.support=null;
  if (p.vy<0) return;
@@ -928,7 +949,11 @@ function movePlayer(dt,dir) {
  if (kind==='bounce'&&(!landOn.slope||floor<=landOn.y+1)||kind==='beat') {
   p.bounced=landOn.kind;p.bounceAt=levelTime;
   if(landOn.slope) p.rampAt=levelTime;
-  p.vy=kind==='beat'?-335:-290;p.ground=false;p.support=null;p.coyote=0;
+  if(landOn.kind==='ball'){
+   landOn.impactAt=levelTime;
+   p.ballLift=true;
+  }
+  p.vy=p.ballLift?-405:kind==='beat'?-335:-290;p.ground=false;p.support=null;p.coyote=0;
   sfx('bounce');puff(p.x,p.y,'#f8e2aa',6);
  }
  if(kind==='boost'&&dir){
@@ -1075,7 +1100,7 @@ function update(dt) {
   sfx('checkpoint');notify('Checkpoint');saveProgress();
  }
  if(ball&&!gate.done&&updateFootball(dt)) return;
- if(ralph){
+ if(ralph&&world.stops.has('ralph')){
   const playing=world.ralphPlayUntil>levelTime||levelTime-world.goalAt<1.4;
   const follow=playing?p.x+22:p.x-48;
   ralph.x+=(follow-ralph.x)*Math.min(1,dt*5);
@@ -1087,6 +1112,7 @@ function update(dt) {
    ralph.y=Math.min(ralph.y,FLOOR-24*Math.sin(Math.PI*progress));
   }
   finishRalphGreeting();
+  if(dialog) return;
  }
  if (idx===9&&gate.done&&!world.reachedCoast&&p.x>=COAST_START) {
   world.reachedCoast=true;

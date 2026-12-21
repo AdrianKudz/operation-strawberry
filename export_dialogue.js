@@ -13,23 +13,23 @@ const {
     LEVELS, CHAPTER_STOPS, CAMERA_HANDOFF, IAN_JOKES, RETURN_ITEMS, NARRATIVE_REACTIONS,
     FLAT_CAREFUL_OUTRO, FLAT_DAMAGE_OUTRO, RACE_WIN_OUTRO, DANCE_RECOVERY, FOOTBALL_SKILLED,
     BOSS_INTRO, BEACH_DIALOGUE, INVOICE_DIALOGUE, IRONING_DIALOGUE,
-    CHECKPOINT_RETRY, NIGHT_TITLE, CREDIT_SCENES, CREDIT_GAG,
+    CHECKPOINT_RETRY, NIGHT_TITLE, CREDIT_SCENES, CREDIT_GAG, RALPH_MEET, RALPH_PLAY, RALPH_STAY,
 } = vm.runInContext(`({
     LEVELS, CHAPTER_STOPS, CAMERA_HANDOFF, IAN_JOKES, RETURN_ITEMS, NARRATIVE_REACTIONS,
     FLAT_CAREFUL_OUTRO, FLAT_DAMAGE_OUTRO, RACE_WIN_OUTRO, DANCE_RECOVERY, FOOTBALL_SKILLED,
     BOSS_INTRO, BEACH_DIALOGUE, INVOICE_DIALOGUE, IRONING_DIALOGUE,
-    CHECKPOINT_RETRY, NIGHT_TITLE, CREDIT_SCENES, CREDIT_GAG
+    CHECKPOINT_RETRY, NIGHT_TITLE, CREDIT_SCENES, CREDIT_GAG, RALPH_MEET, RALPH_PLAY, RALPH_STAY
 })`, context);
 const cast = JSON.parse(read('assets/approved_cast/runtime.json'));
 const speakerLabel = name => ({
-    Mum: 'Precious', Jake: 'Jake — thoughts', 'Seagull King': 'Seagull King — squawks',
+    Mum: 'Precious', Jake: 'Jake — thoughts', Ralph: 'Ralph — thoughts', 'Seagull King': 'Seagull King — squawks',
 })[name] ?? name;
 const output = [
     '# Operation Strawberry · The Dialogue Script',
     '',
     'Version 1.5 · Narrative Edition',
     '',
-    'Jake’s thoughts and the Seagull King’s squawks are interpreted for the player. The family hear animal sounds and respond to what the animals do.',
+    'Jake and Ralph’s thoughts and the Seagull King’s squawks are interpreted for the player. The family hear animal sounds and respond to what the animals do.',
     '',
     'Short reactions are listed by trigger. Skipping or exploring can change which lines a player hears.',
     '',
@@ -92,6 +92,8 @@ for (const [index, chapter] of LEVELS.entries()) {
     for (const action of actions.sort((a, b) => a.x - b.x)) {
         output.push(`*${action.instruction}*`, '');
         lines(action.lines);
+        if (action.id === 'ralph') lines(RALPH_MEET);
+        if (action.id === 'goodbye') lines(RALPH_STAY);
         if (action.id === 'gate' && index === 6) {
             output.push('*If Jake misses a cue and finishes the performance*', '');
             lines(DANCE_RECOVERY);
@@ -117,6 +119,10 @@ for (const [index, chapter] of LEVELS.entries()) {
     for (const [key, reaction] of reactions) {
         assert.ok(triggers[key], key);
         lines([reaction], [triggers[key]]);
+    }
+    if (index === 8) {
+        heading(3, 'Optional greeting by the bench');
+        lines(RALPH_PLAY);
     }
     if (index === 9) {
         for (const {label, speaker, words} of RETURN_ITEMS) lines([[speaker, words]], [label]);

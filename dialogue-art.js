@@ -60,6 +60,20 @@ const IRONING_DIALOGUE = [
 const FINALE = [...BEACH_DIALOGUE,...INVOICE_DIALOGUE,...IRONING_DIALOGUE];
 
 const CAMERA_HANDOFF = ['Ian','That’s Dev’s place. If there are sweets out, he’ll know exactly how many.','cheeky'];
+const RALPH_MEET=[
+ ['Ralph','Run with me. I’ve just run round that tree six times.','excited'],
+ ['Jake','I’m looking for my strawberry. Try to stay focused.','concerned'],
+ ['Ralph','All right. Which tree’s it behind?','surprised'],
+];
+const RALPH_PLAY=[
+ ['Ralph','Race you to that leaf. Oh, it’s gone. Race you to the next one.','excited'],
+ ['Jake','You do realise you can just let a leaf go?','concerned'],
+ ['Ralph','I let the first one go. Keep up.','laughing'],
+];
+const RALPH_STAY=[
+ ['Ralph','We get another go? Can we go the long way?','excited'],
+ ['Jake','We’re going straight to the gate. You can run round me if it helps.','calm'],
+];
 const CHECKPOINT_RETRY = ['Jake','If anyone asks, I’ve just come back to check something.'];
 const NIGHT_TITLE = 'Safe and sound.';
 const CREDIT_GAG = ['One last visitor…','The gull lands outside. Jake growls in his sleep, and off it goes.'];
@@ -97,7 +111,6 @@ const NARRATIVE_REACTIONS = {
   barking:['Mali','I heard the first two.'],
  },
  9: {
-  ralph:['Jake','I like him. You don’t have to explain anything twice.'],
  },
  10: {
   remote:['Bob','There it is. Try it. It might start working out of embarrassment.'],

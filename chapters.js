@@ -17,7 +17,7 @@ const CHAPTER_STOPS = [
  ],
  [
   ['start',RACE_START_X,'bark','Bark to start Josh’s race','def_cone_new','Josh','Right. That counts as your starting noise.'],
-  ['ramp',590,'aerial','Jump off the stunt ramp','def_tyre_stack_new','Jake','That’s the first time today I’ve been taller than him.'],
+  ['ramp',590,'aerial','Jump off the stunt ramp','course_tyres','Jake','That’s the first time today I’ve been taller than him.'],
   ['boost',976,'dash','Use Zoomies on the boost lane','def_cone_new','Josh','All right, you can ease up a bit. I am trying, you know.'],
   ['tabletop',2210,'aerial','Clear the tabletop ramp','def_cone_new','Josh','Look where you’re landing, mate. It helps if you haven’t shut your eyes.'],
   ['sprint',3210,'dash','Sprint through the finish approach','def_cone_new','Jake','I’ll decide who won after I’ve stopped.'],
@@ -40,10 +40,10 @@ const CHAPTER_STOPS = [
   ['camera',2360,'bark','Check Dave’s garden camera','def_binoculars','Dave','There. By the gym. The red thing’s in its beak.'],
  ],
  [
-  ['belt',245,'land','Step onto Dev’s treadmill','def_treadmill_new','Dev','Good. The belt does go backwards. You don’t have to take it personally.'],
-  ['ball',397,'bounce','Bounce off the exercise ball','prop_exercise_ball','Dev','You’ve got a lovely bounce. We could work on what happens afterwards.'],
+  ['belt',245,'land','Jump onto Dev’s treadmill','gym_treadmill_belt','Dev','Good. The belt does go backwards. You don’t have to take it personally.'],
+  ['ball',397,'bounce','Jump onto the exercise ball to bounce','gym_stability_ball','Dev','You’ve got a lovely bounce. We could work on what happens afterwards.'],
   ['foam',1165,'dash','Zoom through the foam weights','def_foam_stack_new','Dev','Foam, mate. Use Zoomies through the light weights.'],
-  ['cardio',1788,'cardio','Get onto the treadmill and jump the rolling foam','def_treadmill_new','Dev','Four clear jumps. I was going to say five. We’ll call that generous.'],
+  ['cardio',1788,'cardio','Jump onto the treadmill and clear the rolling foam','gym_treadmill_belt','Dev','Four clear jumps. I was going to say five. We’ll call that generous.'],
   ['packet',2290,'bark','Check on Dev’s sweets','def_sweets','Jake','I’ll check the sweets. If the squeak’s in there, I’ll find it.'],
  ],
  [
@@ -61,10 +61,10 @@ const CHAPTER_STOPS = [
   ['ralph',285,'bark','Greet Ralph at the log','def_football_new','Louisa','Ralph. Hello only. You’ve got four paws, they don’t all have to be on him.'],
   ['practice',725,'dash','Sprint with Ralph across the practice lane','def_cone_new','Jake','Right. This lap is reconnaissance. Ralph can call it whatever he likes.'],
   ['flag',2040,'bark','Find the flag from Bob’s roof','def_feather_new','Bob','That’s my flag, that is. I’ll put it somewhere sensible. Come on.'],
-  ['goodbye',2650,'approach','Meet Ralph and Louisa by the bench','def_football_new','Louisa','Come on, Ralph. Leave him to finish up. You can tell Amaya all about it.'],
+  ['goodbye',2650,'approach','Meet Ralph and Louisa by the bench','def_football_new','Louisa','Go on, Ralph. Stay with Jake as far as the gate. I’ll be right here.'],
  ],
  [
-  ['remote',493,'bark','Check the box by the old television','set_roadcase','Bob','Have a look in that box. The one marked as if I knew what was in it.'],
+  ['remote',493,'bark','Check the box by the old television','v14_games','Bob','Have a look in that box. The one marked as if I knew what was in it.'],
   ['clutter',694,'bark','Look underneath the clutter','def_crate_new','Bob','You’d be surprised how often you need another empty box.'],
   ['scarf',1085,'bark','Sniff behind the scarf','def_feather_new','Bob','That’s the case. There you go. You’ve got better eyes than I have.'],
  ]
@@ -78,8 +78,8 @@ const CHAPTER_ROUTES = [
  [2850,[[1530,43,107,'lowcabinet','oneway'],[1975,28,85,'planter'],[2120,43,127,'ramp','boost'],[2452,24,86,'planter'],[2600,21,75,'planter']]],
  [3700,[[2148,45,130,'ramp','boost'],[2655,35,76,'tyre'],[2760,27,127,'ramp','boost'],[3020,57,105,'shelf','oneway'],[3355,35,103,'ramp','boost']]],
  [2780,[[1890,39,70,'keyboard'],[2020,32,75,'speaker','beat'],[2190,60,85,'stagebox'],[2320,28,78,'keyboard'],[2560,25,80,'speaker']]],
- [2730,[[2040,33,92,'brick_car'],[2165,49,88,'brick','bridge'],[2260,26,75,'brick_bin'],[2450,32,78,'brick']]],
- [2650,[[1730,23,106,'treadmill','move'],[1930,28,82,'ball','bounce'],[2115,32,79,'weight'],[2380,31,106,'treadmill','boost']]],
+ [2730,[[2040,33,92,'brick_car'],[2147,49,88,'brick','bridge'],[2252,26,75,'brick_bin'],[2435,32,78,'brick']]],
+ [2650,[[1755,23,106,'treadmill','belt'],[1901,0,49,'trail'],[2115,32,79,'weight'],[2380,31,106,'treadmill','belt']]],
  [2410,[[1580,35,82,'stage','oneway'],[1730,53,90,'stage','oneway'],[1860,29,90,'stagebox'],[2180,25,86,'stage']]],
  [2290,[[1610,24,87,'pillow','bounce'],[1740,52,100,'shelf','oneway'],[2040,23,78,'laundry']]],
  [2990,[[2182,27,95,'log'],[2355,22,90,'shelf','splash'],[2500,34,100,'bench'],[2770,25,93,'log']]],
@@ -89,7 +89,7 @@ const CHAPTER_ROUTES = [
 const STOP_RANGES={fan:44,power:58,cardio:72,switch:68,bounce:64,land:65,aerial:58,jump:55,route:67,floor:39,dash:61,bark:65,barkTwice:65,touch:25,approach:39};
 const RECORDING_TYPES=['bass','bark','squeak'];
 const BRICK_TYPES=['lift','switch','loose'];
-const WORKSHOP_START={dave:103,ian:184};
+const WORKSHOP_START={dave:91,ian:194};
 const PAW_GREETING_X=2512;
 const IAN_JOKES=[
  [['Dave','Dad, have you seen the grey bits?'],['Ian','I’ve put them somewhere very safe.','puzzled'],['Dave','Have a look in your pocket.'],['Ian','Good. Even I couldn’t get at them.','laughing']],
@@ -151,6 +151,9 @@ function lockBrickBridge(){
  saveProgress();
 }
 
+function resetRalph(x){
+ if(ralph){ralph.x=world.stops.has('ralph')?Math.max(0,x-48):248;ralph.y=FLOOR;}
+}
 function canGreetRalph(){
  return idx===8&&gate.done&&ralph&&!world.ralphGreetingDone&&Math.abs(p.x-PAW_GREETING_X)<54&&
   p.ground&&Math.abs(ralph.y-p.y)<24&&Math.abs(p.x-ralph.x)<65;
@@ -172,10 +175,11 @@ function finishRalphGreeting(){
  world.ralphGreetingAt=undefined;
  if(!canGreetRalph()||Math.abs(p.x-ralph.x)>34) return;
  world.ralphGreetingDone=true;
- react('ralph');
  puff((p.x+ralph.x)/2,p.y-14,'#eacc91',6);
  sfx('bark');
  earnTrophy('mans-best-friend');
+ saveProgress();
+ openDialogue(RALPH_PLAY);
 }
 
 function nextStop() {
@@ -245,12 +249,14 @@ function finishStop(stop) {
   world.ralphPlayUntil=levelTime+1.1;
   ralph.x=p.x+15;ralph.y=FLOOR;sfx('bark');
  }
- if(id==='ralph'&&ralph){ralph.x=p.x+20;ralph.y=p.y;world.ralphPlayUntil=levelTime+2;sfx('bark');}
+ if(id==='ralph'&&ralph) world.ralphPlayUntil=levelTime+2;
  setCheckpoint(x-83);
  saveProgress();
  if(id==='camera') {
   world.cameraScene=[[speaker,words,'surprised'],CAMERA_HANDOFF];
   openDialogue(world.cameraScene);
+ }else if(id==='ralph'||id==='goodbye'){
+  openDialogue([[speaker,words,'happy'],...(id==='ralph'?RALPH_MEET:RALPH_STAY)]);
  }else speak(speaker,words);
  hud();
 }
@@ -321,12 +327,17 @@ function updateStops(dt){
   return;
  }
  if(Math.abs(p.x-x)>STOP_RANGES[method]) return;
- if(method==='cardio'&&p.ground&&p.support?.kind==='treadmill'){
-  world.cardio={elapsed:0,cleared:0,round:0,height:0,velocity:0};
+ if(method==='cardio'&&p.ground&&p.support?.kind==='treadmill'&&p.support.baseX>1700){
+  const belt=p.support;
+  p.x=belt.x+belt.w*.39;
+  p.y=belt.y;p.vx=0;
+  world.cardio={elapsed:0,cleared:0,round:0,height:0,velocity:0,
+   rollerRun:Math.max(32,belt.x+belt.w-p.x-9)};
+  snapRender();
   sfx('engine');
   return;
  }
- const onRaisedSurface=p.y<FLOOR-14;
+ const onRaisedSurface=p.y<FLOOR-14&&(id!=='belt'||p.support?.kind==='treadmill');
  const rampLaunch=idx!==2||p.support?.slope||levelTime-(p.rampAt??-10)<.9;
  const launch=p.vy<-100&&levelTime-p.bounceAt<.45&&p.bounced===({0:'cushion',3:'speaker',5:'ball'}[idx]);
  const zoomContact=method==='dash'&&p.dash>0&&(!['loose','foam'].includes(id)||Math.abs(p.x-x)<24);
@@ -379,14 +390,7 @@ function drawCardio(){
  if(!exercise) return;
  const sx=renderX-renderCam, ground=renderY;
  const toward=(exercise.elapsed%2.35)/2.35;
- const rollerX=sx+126*(1-toward);
- const phoneX=sx-52;
- shadow(phoneX,ground,17,.68);
- rect(phoneX-6,ground-3,12,3,'#665361');
- rect(phoneX-1,ground-23,3,22,'#706779');
- rect(phoneX-9,ground-24,18,3,'#a199a8');
- proportional('v13_phone',phoneX,ground-24,18);
- rect(phoneX-7,ground-22,3,1,toward>.82?'#b8f39c':'#e8bc7f');
+ const rollerX=sx+exercise.rollerRun*(1-toward);
  proportional('def_foam_stack_new',rollerX,ground,25);
  const feedback=exercise.feedbackUntil>exercise.elapsed?exercise.feedback:null;
  text(feedback??(toward>.82?'JUMP NOW!':'Watch the foam')+' · '+exercise.cleared+'/4',

@@ -22,7 +22,7 @@ Jake narrates to himself in the language of territorial disputes, staffed operat
 | Franklin | Wants the ball and the next go. Concrete language, quick excitement. |
 | Louisa | Manages the walk while the others discover a match. Warm, quietly amused, keeps the dogs and the children together. |
 | Amaya | One word or a physical reaction can carry the beat. |
-| Ralph | Play comes before plans. Communicates through proximity, barks and a willingness to chase the ball. |
+| Ralph | Play comes before plans. His thoughts move quickly from one thing to chase to the next. The family hear his barks. |
 | Bob | His belongings all have a reason to be there. The reason makes particular sense to Bob. Takes the trouble to lead Jake to the coast. |
 | Seagull King | An officious pier resident with an expansive definition of salvage. The player reads his squawks as grand declarations. |
 
