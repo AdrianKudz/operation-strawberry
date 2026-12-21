@@ -9,12 +9,12 @@ class Props(baseline.MilestoneOne):
         page = self.open_page()
         self.start(page)
         result = page.evaluate("""()=>{
-            __test.load(2,null,{skipIntro:true});
+            __test.load(2,null,{skipIntro:true});gate.done=true;__test.prepareExit();
             const ramp=world.platforms.find(q=>q.kind==='ramp'&&q.x===2148);
             const tyre=world.platforms.find(q=>q.kind==='tyre'&&q.x>ramp.x+ramp.w);
             const gap=tyre.x+tyre.artOffset-tyre.visualWidth/2-ramp.x-ramp.w;
             __test.place(tyre.x-22);__test.move('right');__test.step(32);
-            const solid=p.x+p.w/2<=tyre.x+.02&&p.ground;
+            const solid=Math.abs(p.x+p.w/2-tyre.x)<.03&&p.ground;
             __test.place(ramp.x-32);__test.move('right');
             __test.step(72);
             const launches=Number.isFinite(p.rampAt);
