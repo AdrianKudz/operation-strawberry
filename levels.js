@@ -22,15 +22,18 @@ const LEVELS=[
     "speech": [
      [
       "Paul",
-      "How on earth did they get there?"
+      "Van keys. Right. I’ll put them somewhere they can’t get lost.",
+      "attentive"
      ],
      [
       "Jake",
-      "No idea."
+      "I give him till lunch.",
+      "calm"
      ],
      [
       "Sandie",
-      "That gull’s heading towards ours. Paul, can you drop us off?"
+      "He’s heading towards our flat. Paul, can we get a lift?",
+      "gentle"
      ]
     ]
    }
@@ -38,73 +41,89 @@ const LEVELS=[
   "intro": [
    [
     "Grandma",
-    "Emma, can you move him? I’ve ironed these twice now."
+    "Emma, would you lift him? The crease is in the shape of a dog.",
+    "concerned"
    ],
    [
     "Emma",
-    "Jake. You’ve got your own bed."
+    "He’s got three beds. I washed the covers on all of them yesterday.",
+    "calm"
    ],
    [
     "Jake",
-    "This one’s warm."
+    "And I appreciate the effort.",
+    "calm"
    ],
    [
     "Paul",
-    "Anyone seen my tape measure?"
+    "Has anyone seen my tape measure?",
+    "attentive"
    ],
    [
     "Emma",
-    "Where you left it, Paul."
+    "Were you using it to see how big his fourth bed needed to be?",
+    "laughing"
    ],
    [
     "Sandie",
-    "Where’s Jakey?!"
+    "Where’s Jakey?",
+    "happy"
    ],
    [
     "Jake",
-    "SANDIE!"
+    "Right. Everyone else can carry on.",
+    "excited"
    ],
    [
     "Jake",
-    "Oi."
+    "That’s a very confident walk for someone on my patio."
    ],
    [
     "Jake",
-    "OI!"
+    "Excuse me. You’ve picked up the wrong strawberry.",
+    "surprised"
    ],
    [
     "Sandie",
-    "Oh, Jake! Has that bird got your strawberry?"
+    "Oh, Jakey. I heard it squeak. I saw him take it.",
+    "surprised"
    ],
    [
     "Paul",
-    "What’s he kicking off about now?"
+    "Right, I’ll get the van. Who’s moved my keys?",
+    "concerned"
+   ],
+   [
+    "Grandma",
+    "Where did you leave them?",
+    "calm"
+   ],
+   [
+    "Paul",
+    "I’ve already had this conversation with myself. It didn’t help.",
+    "unimpressed"
    ],
    [
     "Emma",
-    "A seagull’s nicked his toy."
-   ],
-   [
-    "Paul",
-    "Right. Has anyone seen my keys?"
-   ],
-   [
-    "Paul",
-    "Can’t go anywhere until I find those keys."
+    "Try the toolbox. I laid the van keys beside it yesterday.",
+    "happy"
    ],
    [
     "Sandie",
-    "Come on, Jake. Let’s have a look."
+    "Come on, my old man. We’ll have a look together.",
+    "gentle"
    ]
   ],
   "outro": [
    [
     "Paul",
-    "Oh. You’re coming as well, are you?"
+    "There’s a clean seat. I’d like there to still be a clean seat when we get there.",
+    "unimpressed"
    ],
    [
     "Jake",
-    "Shotgun."
+    "I won’t be using the seat. I’ll be using Paul.",
+    "happy"
    ]
   ],
   "layout": [
@@ -194,12 +213,12 @@ const LEVELS=[
    [
     390,
     "Grandma",
-    "Don’t even think about it."
+    "That pile’s for people with drawers."
    ],
    [
     1250,
     "Jake",
-    "Run."
+    "It’s got a cable. It can’t go far."
    ]
   ],
   "tip": "Find Paul’s van keys"
@@ -221,11 +240,13 @@ const LEVELS=[
     "speech": [
      [
       "Sandie",
-      "Is that Josh?"
+      "That’s Josh out on the course. He might be able to keep up with it.",
+      "happy"
      ],
      [
       "Jake",
-      "Need to be faster."
+      "I’ll let him try.",
+      "excited"
      ]
     ]
    }
@@ -233,43 +254,38 @@ const LEVELS=[
   "intro": [
    [
     "Adrian",
-    "Shoes off, please."
-   ],
-   [
-    "Adrian",
-    "Not you. Obviously."
-   ],
-   [
-    "Adrian",
-    "Brilliant."
+    "Shoes off. He can keep his on. I’ve given up.",
+    "unimpressed"
    ],
    [
     "Sandie",
-    "That’s the bird! It’s got his strawberry."
+    "There he is. Look at his face.",
+    "gentle"
    ],
    [
     "Adrian",
-    "A seagull?"
+    "Look at the size of him. Big boy.",
+    "happy"
    ],
    [
     "Sandie",
-    "He’s really upset."
-   ],
-   [
-    "Adrian",
-    "So I can see."
-   ],
-   [
-    "Adrian",
-    "Come on, big boy. Let’s get you off the furniture."
-   ],
-   [
-    "Sandie",
-    "Hey, he’s fluffy! Come here, my old man."
+    "Hey, he’s fluffy!",
+    "happy"
    ],
    [
     "Jake",
-    "Thank you. Someone in this flat understands upholstery."
+    "Finally, a witness.",
+    "calm"
+   ],
+   [
+    "Sandie",
+    "The gull’s out back. That’s his strawberry you can hear.",
+    "concerned"
+   ],
+   [
+    "Adrian",
+    "Right. Can we do this with the same number of vases we started with?",
+    "concerned"
    ]
   ],
   "outro": [],
@@ -370,7 +386,7 @@ const LEVELS=[
    [
     825,
     "Sandie",
-    "Try barking at the fan."
+    "Bark by the fan, then steer towards the top shelf."
    ]
   ],
   "tip": "Investigate the patio window"
@@ -394,37 +410,40 @@ const LEVELS=[
   "intro": [
    [
     "Josh",
-    "Alright, Jake?"
+    "All right? You look like you’re about to report a crime.",
+    "happy"
    ],
    [
     "Josh",
-    "You chasing that bird?"
-   ],
-   [
-    "Josh",
-    "Come on, then. Let’s see what you’ve got."
+    "I saw the bird cut across the course. I’ll show you where he went.",
+    "smirk"
    ],
    [
     "Jake",
-    "Right. Ears back."
+    "Good. I’ve been running into the wind to make it fair.",
+    "calm"
    ],
    [
     "Josh",
-    "Bet you can’t keep up."
+    "One run. You bark, I’ll start the countdown.",
+    "happy"
    ]
   ],
   "outro": [
    [
     "Josh",
-    "Not bad for an old boy."
+    "I had you on the straights. All right, there weren’t many straights.",
+    "smirk"
    ],
    [
     "Jake",
-    "Could’ve gone faster."
+    "I was saving my legs for something I actually want.",
+    "calm"
    ],
    [
     "Josh",
-    "Go on. See if Brendan’s actually awake."
+    "He went towards Brendan’s. If the curtains are shut, he’s in.",
+    "happy"
    ]
   ],
   "layout": [
@@ -514,12 +533,12 @@ const LEVELS=[
    [
     610,
     "Josh",
-    "Keep to the ramps, mate."
+    "Let the ramp do the jump."
    ],
    [
     1000,
     "Jake",
-    "Four-paw drive."
+    "He brought a motorbike. That’s quite sweet, really."
    ]
   ],
   "tip": "Zoomies through the foam barrier"
@@ -540,11 +559,18 @@ const LEVELS=[
     "speech": [
      [
       "Brendan",
-      "Right, let’s hear it back."
+      "I put the squeak right after your bark. Listen.",
+      "happy"
      ],
      [
       "Brendan",
-      "There he goes. Dave’s got all sorts of gadgets. Try him."
+      "That’s annoying. It’s going to be in my head all day.",
+      "unimpressed"
+     ],
+     [
+      "Jake",
+      "I’d like a copy for the van.",
+      "happy"
      ]
     ]
    }
@@ -552,29 +578,35 @@ const LEVELS=[
   "intro": [
    [
     "Brendan",
-    "Oh, is that daylight under the curtains?"
+    "I thought you were the bloke with the microphone stand.",
+    "concerned"
    ],
    [
     "Brendan",
-    "Nearly noon, is it?"
+    "Actually, I’m one noise short. Fancy making it?",
+    "calm"
+   ],
+   [
+    "Jake",
+    "Depends what you’re offering.",
+    "calm"
    ],
    [
     "Brendan",
-    "Horrible."
-   ],
-   [
-    "Brendan",
-    "Give me a couple of barks so I know where you are."
-   ],
-   [
-    "Brendan",
-    "If you’re staying, you’re doing backing vocals."
+    "Biscuit? Right. We’ll call it a session fee.",
+    "happy"
    ]
   ],
   "outro": [
    [
     "Brendan",
-    "Shut the curtains on your way out."
+    "Dave’s got a camera on the garden. Try him.",
+    "calm"
+   ],
+   [
+    "Brendan",
+    "If anyone asks, we agreed one biscuit and no interviews.",
+    "happy"
    ]
   ],
   "layout": [
@@ -656,7 +688,7 @@ const LEVELS=[
    [
     600,
     "Brendan",
-    "Come round to the mic when you’re ready."
+    "Come round to the mic when you’ve finished playing the keys."
    ]
   ],
   "tip": "Collect three samples, then bark"
@@ -678,22 +710,22 @@ const LEVELS=[
     "speech": [
      [
       "Dave",
-      "Blue first. Dad, press that red one down.",
+      "Hold that end down, Dad. I’m putting the red one in.",
       "calm"
      ],
      [
       "Ian",
-      "I used to build bridges. Couldn’t get over it.",
-      "laughing"
+      "With the instructions the right way up, I’m surprised you still need me.",
+      "cheeky"
      ],
      [
       "Dave",
-      "There. That should hold.",
-      "happy"
+      "Your end’s the one that keeps lifting.",
+      "concerned"
      ],
      [
       "Ian",
-      "Look at that, Dave. You’ve made it work. Nice one, son.",
+      "There. That’s a lovely bit of work, Dave.",
       "proud"
      ]
     ]
@@ -702,55 +734,45 @@ const LEVELS=[
   "intro": [
    [
     "Ian",
-    "This wheel won’t go on. I’m following the instructions and everything.",
+    "The wheel’s missing a hole. I don’t think that’s on me.",
     "puzzled"
    ],
    [
     "Dave",
-    "Dad. They’re upside down.",
+    "You’re trying to put it on the roof.",
     "concerned"
    ],
    [
     "Ian",
-    "So’s the car. I planned that.",
+    "Oh good. It looked high, even for a four-by-four.",
     "cheeky"
    ],
    [
     "Ian",
-    "Oh! All right, Jake? Where’s your strawberry?",
-    "surprised"
-   ],
-   [
-    "Jake",
-    "A seagull nicked it.",
-    "concerned"
-   ],
-   [
-    "Ian",
-    "Hang on, Dave. What about your garden camera?",
+    "Look who’s here. He normally brings his strawberry.",
     "friendly"
    ],
    [
     "Dave",
-    "It might’ve caught him. It’s on the other side of the bridge.",
+    "The bird might be on my garden camera. It’s across the workshop.",
     "calm"
    ],
    [
     "Dave",
-    "Find three bricks and we’ll finish it. Blue one’s on the lift.",
+    "I need three bricks for the bridge. Blue one first, on the lift.",
     "happy"
    ]
   ],
   "outro": [
    [
     "Dave",
-    "Think he liked the bridge, Dad?",
+    "We could make it fold away next time.",
     "happy"
    ],
    [
     "Ian",
-    "Well, he crossed it. That’s a glowing review from Jake.",
-    "cheeky"
+    "Let’s wait till he’s off it before we start taking notes.",
+    "friendly"
    ]
   ],
   "layout": [
@@ -853,11 +875,13 @@ const LEVELS=[
     "speech": [
      [
       "Dev",
-      "Absolute unit."
+      "The weights are foam. I tell people that after they’ve helped me move them.",
+      "laughing"
      ],
      [
       "Jake",
-      "Finished."
+      "I’d like to log that as someone else’s workout.",
+      "calm"
      ]
     ]
    }
@@ -865,33 +889,35 @@ const LEVELS=[
   "intro": [
    [
     "Dev",
-    "What do you reckon, mate?"
+    "Go on, have a sniff. It’s an exercise ball. It isn’t food.",
+    "confident"
    ],
    [
     "Jake",
-    "Needs a haircut."
+    "He could’ve led with that.",
+    "calm"
    ],
    [
     "Dev",
-    "Nah, not for you."
+    "You can have a go on the treadmill. Nobody’s touching the sweets.",
+    "determined"
    ],
    [
-    "Dev",
-    "These are for bulking."
-   ],
-   [
-    "Dev",
-    "Come on, let’s see your cardio."
+    "Jake",
+    "I’d like to hear the other membership options.",
+    "concerned"
    ]
   ],
   "outro": [
    [
     "Dev",
-    "Oi! That was a full bag!"
+    "Those aren’t for sharing. Not even with other birds.",
+    "surprised"
    ],
    [
     "Dev",
-    "Go get him."
+    "He’s taken them towards the theatre. Go on. I’ll save your place on the belt.",
+    "determined"
    ]
   ],
   "layout": [
@@ -960,7 +986,7 @@ const LEVELS=[
    [
     815,
     "Dev",
-    "That’s a proper warm-up."
+    "That’s the warm-up. Yes, the warm-up."
    ]
   ],
   "tip": "Dash through the foam weights"
@@ -982,15 +1008,18 @@ const LEVELS=[
     "speech": [
      [
       "George",
-      "That was actually quite good!"
+      "You hit every cue. I can’t get people to do that.",
+      "happy"
      ],
      [
-      "George",
-      "Right, that was the warm-up."
+      "Katie",
+      "Keep that bit where he stands there waiting to be applauded.",
+      "gentle"
      ],
      [
       "Jake",
-      "That was the show."
+      "That’s the bit I worked on.",
+      "happy"
      ]
     ]
    }
@@ -998,33 +1027,40 @@ const LEVELS=[
   "intro": [
    [
     "George",
-    "Hello, mate! You joining in?"
-   ],
-   [
-    "George",
-    "Come on. Even you can do that."
-   ],
-   [
-    "George",
-    "Start on the light. I’ll count you in."
+    "Could you stand on that mark? I’m rehearsing the entrance.",
+    "happy"
    ],
    [
     "Katie",
-    "I’ll mark my page for this."
+    "You mean the mark he’s just licked?",
+    "gentle"
    ],
    [
     "George",
-    "What’s up there?"
+    "Yes. I’m willing to work with that. Jump on the light and I’ll count you in.",
+    "focused"
+   ],
+   [
+    "Jake",
+    "I’ll do one rehearsal. I don’t want to lose the spontaneity.",
+    "calm"
    ],
    [
     "George",
-    "Oh! Well, let’s get his attention."
+    "Was that a squeak in the rig? Never mind. From the top.",
+    "surprised"
    ]
   ],
   "outro": [
    [
     "George",
-    "Cheers for that, then!"
+    "That feather’s come down through the lights. Ask Mali if she heard anything.",
+    "focused"
+   ],
+   [
+    "Katie",
+    "Come on, then. I’ve got my finger on the page.",
+    "gentle"
    ]
   ],
   "layout": [
@@ -1072,7 +1108,7 @@ const LEVELS=[
    [
     660,
     "George",
-    "Copy me, Jake."
+    "Watch the cue. I’ll leave room for your entrance."
    ]
   ],
   "tip": "Dance with George"
@@ -1094,15 +1130,18 @@ const LEVELS=[
     "speech": [
      [
       "Mali",
-      "Is this what you’re looking for?"
+      "Take the feather. The gull was heading for the park when I filmed it.",
+      "unimpressed"
+     ],
+     [
+      "Jake",
+      "Excellent. Surveillance and a willing informant.",
+      "happy"
      ],
      [
       "Mali",
-      "It’s a feather. Calm down."
-     ],
-     [
-      "Mali",
-      "Go on, then."
+      "Go on, then. I won’t tell anyone you came asking for help.",
+      "amused"
      ]
     ]
    }
@@ -1110,57 +1149,55 @@ const LEVELS=[
   "intro": [
    [
     "Mali",
-    "No."
-   ],
-   [
-    "Mali",
-    "Still no."
-   ],
-   [
-    "Mali",
-    "What do you want?"
-   ],
-   [
-    "Mum",
-    "Mali? Is that a dog?"
-   ],
-   [
-    "Mali",
-    "Unfortunately."
-   ],
-   [
-    "Mum",
-    "Mali, please get him away from my feet!"
-   ],
-   [
-    "Mali",
-    "Mum, he’s literally the size of a cushion."
+    "Move your nose. I’m trying to type.",
+    "unimpressed"
    ],
    [
     "Jake",
-    "Finally."
+    "It’ll be quicker if I come in.",
+    "calm"
+   ],
+   [
+    "Mum",
+    "Mali, is the dog in there? Can you keep him that side of the door?",
+    "frightened"
    ],
    [
     "Mali",
-    "Don’t touch my stuff."
+    "Yeah. Stay there, Mum. He’s busy looking important.",
+    "smirk"
+   ],
+   [
+    "Jake",
+    "At last, my reputation precedes me.",
+    "happy"
+   ],
+   [
+    "Mum",
+    "Thank you, love. He can look as important as he likes from over there.",
+    "happy"
+   ],
+   [
+    "Mali",
+    "I caught the squeak on my phone. Over there. Try not to unlock it with your tongue.",
+    "unimpressed"
    ]
   ],
   "outro": [
    [
-    "Mali",
-    "Idiot."
-   ],
-   [
     "Mum",
-    "Has he gone?"
+    "Has he gone?",
+    "concerned"
    ],
    [
     "Mali",
-    "Yeah, Mum."
+    "Yeah. He’s probably taken it as permission to come back.",
+    "smirk"
    ],
    [
-    "Mum",
-    "MALI!"
+    "Jake",
+    "I’ll go back when she’s had a chance to miss me.",
+    "happy"
    ]
   ],
   "layout": [
@@ -1214,7 +1251,7 @@ const LEVELS=[
    [
     350,
     "Mali",
-    "They’re clean."
+    "That’s the clean side of the rug, if you were wondering."
    ]
   ],
   "tip": "Find the seagull’s feather"
@@ -1240,27 +1277,23 @@ const LEVELS=[
     "speech": [
      [
       "Franklin",
-      "GOAL!"
-     ],
-     [
-      "Bob",
-      "Get him signed for Pompey!"
-     ],
-     [
-      "Bob",
-      "That bird was on my roof earlier."
+      "It went in! Did you see, Dad?",
+      "excited"
      ],
      [
       "Adam",
-      "Back again, is it?"
+      "I did. He’s the only one here who’s passed to you all afternoon.",
+      "happy"
      ],
      [
       "Bob",
-      "Left something down the path."
+      "We could do with him at Pompey. That gull’s been sitting on my roof, by the way.",
+      "amused"
      ],
      [
       "Bob",
-      "Come on. I know where that bird’s been going."
+      "Bark by the flag down the path. Then I’ll show you where he goes.",
+      "confused"
      ]
     ]
    }
@@ -1268,33 +1301,40 @@ const LEVELS=[
   "intro": [
    [
     "Louisa",
-    "Oh, hello, Jake!"
+    "Hello, Jake. Ralph, just say hello. We’re not stopping.",
+    "happy"
    ],
    [
     "Amaya",
-    "Jake!"
+    "Dog!",
+    "happy"
    ],
    [
     "Jake",
-    "Bit busy, mate."
+    "Ralph looks like a dog who knows where the good smells are.",
+    "calm"
    ],
    [
     "Louisa",
-    "There they go."
+    "We’re stopping, then.",
+    "laughing"
    ]
   ],
   "outro": [
    [
     "Adam",
-    "We’ll have to get another game in before Australia."
+    "One more match before you’re taking penalties in Australia?",
+    "enthusiastic"
    ],
    [
     "Franklin",
-    "With Jake as well!"
+    "Can he be on my team next time?",
+    "excited"
    ],
    [
     "Louisa",
-    "Come on, Ralph. Leave Jake to it."
+    "Ask Jake. Ralph’s coming with me before there’s a second half.",
+    "happy"
    ]
   ],
   "layout": [
@@ -1354,27 +1394,27 @@ const LEVELS=[
    [
     1200,
     "Franklin",
-    "Jake! Come and play!"
+    "Dad, let him take it. He won’t put it over the hedge."
    ],
    [
     1260,
     "Adam",
-    "Get him in goal."
+    "I did that once, and there was a wind."
    ],
    [
     1320,
     "Bob",
-    "Go on, boy!"
+    "Pompey could do with a bit of wind, then."
    ],
    [
     1380,
     "Franklin",
-    "You can take the penalty!"
+    "Bark by the ball to have a shot. I’ll get it if you miss."
    ],
    [
     1440,
     "Jake",
-    "Right."
+    "I’m appointing him my assistant."
    ]
   ],
   "tip": "Nose the football into the goal"
@@ -1397,19 +1437,23 @@ const LEVELS=[
     "speech": [
      [
       "Bob",
-      "There they are! Exactly where I thought they were."
+      "The scarf. Of course. I put it over the lenses so I wouldn’t lose them.",
+      "happy"
      ],
      [
       "Bob",
-      "Well, that’s a bloody cheek."
+      "There he is. On the pier. See the little red thing?",
+      "surprised"
      ],
      [
       "Bob",
-      "That’s my other pair of binoculars!"
+      "Those are my spare binoculars beside it. He’s got a better system than I have.",
+      "amused"
      ],
      [
       "Bob",
-      "Come on. Through the back, down to the seafront."
+      "Come on, round the back. You’re all right, Jake. I know the way.",
+      "happy"
      ]
     ]
    }
@@ -1417,57 +1461,45 @@ const LEVELS=[
   "intro": [
    [
     "Bob",
-    "Come in. Mind that box."
-   ],
-   [
-    "Bob",
-    "And that one."
+    "Come in. There’s a clear run down the middle if you turn sideways.",
+    "happy"
    ],
    [
     "Jake",
-    "Good grief."
+    "Finally. A room built to my dimensions.",
+    "calm"
    ],
    [
     "Bob",
-    "I’ve got some binoculars somewhere. We’ll be able to see where that bird’s nesting."
+    "I can usually see the gull’s nest from here. There’s a pair of binoculars by the old telly.",
+    "confused"
    ],
    [
     "Bob",
-    "Have a look round the old telly."
+    "No, that’s where I keep the things I need to find. Try the boxes.",
+    "amused"
    ],
    [
     "Bob",
-    "It packed up years ago."
-   ],
-   [
-    "Bob",
-    "I kept the remote, mind."
-   ],
-   [
-    "Bob",
-    "Have a look over there, Jake. They’re probably underneath something."
+    "The telly’s staying. I’ve still got the remote somewhere.",
+    "happy"
    ]
   ],
   "outro": [
    [
     "Sandie",
-    "You silly old boy. All that for your strawberry."
-   ],
-   [
-    "Sandie",
-    "Oh, is that for me?"
-   ],
-   [
-    "Sandie",
-    "Apparently not."
+    "Let me see. Is it all right?",
+    "gentle"
    ],
    [
     "Jake",
-    "Home now?"
+    "It’s had a fright. I’d better carry it.",
+    "concerned"
    ],
    [
     "Sandie",
-    "Come on, baby. You’ve had enough adventures for today."
+    "Go on, then. Home, my old man?",
+    "gentle"
    ]
   ],
   "layout": [
@@ -1544,28 +1576,14 @@ const LEVELS=[
    [
     570,
     "Bob",
-    "Careful! There’s good stuff in there."
+    "That box is Christmas. Any Christmas, really."
    ],
    [
     760,
     "Bob",
-    "Put that by the others, would you?"
+    "Don’t put that down anywhere you might remember."
    ]
   ],
   "tip": "Find Bob’s binoculars"
  }
 ];
-const BEACH_DIALOGUE=[
- ['Paul','There it is! I’ve bought another one now.','happy'],['Bob','I’ll have that one, then.','amused'],
- ['Dev','He’s eaten all the good ones.','surprised'],['Brendan','That’s a decent sound, actually.','happy'],
- ['George','Still got it!','happy'],['Ian','That routine was brilliant, George. I’d have put my back out.','proud'],
- ['Dave','Look. I made you.','happy'],['Jake','Bit small.'],
- ['Ian','Well, Jake. That was a fruitful adventure.','cheeky'],['Katie','Ian.','concerned'],
- ['Franklin','Come on, Jake!','excited'],['Mali','You’re actually quite cute when you’re quiet.','amused'],
- ['Mali','Never mind.','unimpressed']
-];
-const INVOICE_DIALOGUE=[
- ['Adrian','Right. I’ve finished the calculations.','unimpressed'],['Adrian','That does not include my time.','unimpressed'],
- ['Sandie','Adrian.','gentle'],['Adrian','I’ll put it through as a loss.','happy']
-];
-const FINALE=[...BEACH_DIALOGUE,...INVOICE_DIALOGUE,['Grandma','Emma.','concerned'],['Grandma','He’s on my ironing again.','laughing']];

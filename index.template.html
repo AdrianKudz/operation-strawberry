@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2b2030">
-<meta name="application-version" content="1.4">
+<meta name="application-version" content="1.5">
 <meta name="application-edition" content="Level Design &amp; Final Polish">
 <link rel="icon" type="image/png" href="/*__ICON__*/">
-<title>Jake the Dog: Operation Strawberry | Version 1.4 — Level Design &amp; Final Polish</title>
+<title>Jake the Dog: Operation Strawberry | Version 1.5 — Narrative Edition</title>
 <style>
 :root{color-scheme:dark;--plum:#302633;--panel:#453243;--gold:#e9bd7c;--cream:#fff0d8;--dock:64px;--dialogue-height:clamp(104px,17dvh,144px);--stage-max:1728px}
 *,*::before,*::after{box-sizing:border-box}
@@ -275,7 +275,7 @@ canvas:focus-visible{outline-offset:-3px}
    <div class="menuPanel">
     <img class="pixelIcon menuTitleIcon" data-icon="ui_berry" alt="">
     <h1 aria-label="Jake the Dog: Operation Strawberry"><span>Jake the Dog</span><span>Operation Strawberry</span></h1>
-    <p class="edition">Version 1.4 — Level Design &amp; Final Polish</p>
+    <p class="edition">Version 1.5 — Narrative Edition</p>
     <p class="tagline">Small dog. Big ego. Missing strawberry.</p>
     <div class="actions">
      <button class="primary" id="start">New game</button>
@@ -339,7 +339,7 @@ canvas:focus-visible{outline-offset:-3px}
    <div class="panel endPanel">
     <div class="resultHeader"><img class="pixelIcon" data-icon="ui_berry" alt=""><h1>Operation complete!</h1></div>
     <img id="endJake" alt="Jake reunited with strawberry">
-    <p>Strawberry recovered. Seagull defeated. Ironing ruined.</p>
+    <p>One strawberry home safe. One pile of ironing back in the wash.</p>
     <div class="statrow">
      <div>Damage invoice<br><strong id="finalBill"></strong></div>
      <div>Treats collected<br><strong id="finalTreats"></strong><span> / <span data-treat-total></span></span></div>
@@ -347,11 +347,10 @@ canvas:focus-visible{outline-offset:-3px}
     </div>
     <p class="small">Adventure time including dialogue <b id="adventureTime"></b></p>
     <dl class="small" id="invoiceRows" aria-label="Itemised damage invoice" tabindex="0"></dl>
-    <p class="small" id="invoiceDiscount">Puppy-eyes discount 100% · Amount due £0</p>
+    <p class="small" id="invoiceDiscount">Family rate · Amount due £0</p>
     <p class="small"><img class="pixelIcon" data-icon="ui_paw" alt=""> Secrets found <b id="secretTotal"></b></p>
     <p class="small" id="trophyResultsCount"></p>
-    <p class="small" id="bonusEnd" hidden>Head of Loss Prevention — Jake falls asleep on his employment contract.</p>
-    <p class="small">Payment terms: unlimited puppy eyes.</p>
+    <p class="small" id="bonusEnd" hidden>All ten secrets found. Jake will take the credit when he wakes up.</p>
     <div class="actions">
      <button id="watchCredits">Credits</button><button id="finishHome">Main menu</button><button id="again" class="primary">Play again</button>
      <button type="button" id="endTrophies" data-open-trophies>Trophy Cabinet</button>

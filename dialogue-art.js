@@ -1,27 +1,132 @@
-// Direction for the existing script. Indices are zero-based within each scene.
-// A blank entry uses the approved portrait. Runtime-only scenes carry moods
-// directly in their dialogue tuples.
-const BOSS_INTRO=[
- ['Jake','You’re doing that on purpose.'],['Jake','Bit bigger up close, aren’t you?'],
- ['Sandie','Jake! There you are. I’ve been looking everywhere for you.','gentle'],
- ['Sandie','Oh, you found it!','happy'],['Jake','Watch this.','excited']
+/* Conditional scenes and short reactions. Speaker tuples carry portrait moods
+   explicitly. Staging and sound use scene identity instead of dialogue wording. */
+const FLAT_DAMAGE_OUTRO = [
+ ['Adrian','I’ll send him the invoice. Presumably you deal with his post.','unimpressed'],
+ ['Sandie','Can you imagine how upset he’d have to be to do all that?','gentle'],
+ ['Adrian','Yes. I’ve itemised it.','concerned'],
+ ['Sandie','Go on, Jakey. I’ll talk to him.','happy'],
 ];
-const SCENE_MOODS = [
- {intro:['concerned','concerned',null,'attentive',null,'happy','excited',null,'excited','surprised','unimpressed','surprised','attentive','unimpressed','gentle'], gate:['attentive',null,'happy'], outro:['unimpressed','happy']},
- {intro:[null,'unimpressed','unimpressed','surprised','surprised','gentle','unimpressed'],gate:['surprised',null]},
- {intro:['happy','smirk','happy','excited','smirk'],outro:['happy',null,'smirk']},
- {intro:['concerned',null,'unimpressed','calm','happy'],gate:['unimpressed','happy'],outro:['unimpressed']},
- {},
- {intro:['confident',null,'confident','laughing','determined'],gate:['confident',null],outro:['surprised','determined']},
- {intro:['happy','laughing','focused','gentle','surprised','focused'],gate:['happy','laughing',null],outro:['happy']},
- {intro:['unimpressed','unimpressed','annoyed','frightened','smirk','frightened','unimpressed','happy','annoyed'],gate:['smirk','unimpressed','amused'],outro:['amused','frightened','smirk','frightened']},
- {intro:['happy','happy',null,'laughing'],gate:['excited','happy','surprised','surprised','amused','happy'],outro:['enthusiastic','excited','happy']},
- {intro:[null,null,null,'confused','surprised',null,'amused','confused'],gate:['happy','surprised','surprised','amused'],outro:['gentle','happy','laughing',null,'gentle']},
+const FLAT_CAREFUL_OUTRO = [
+ ['Adrian','Nothing broken. I’d cleared a whole column for you.','surprised'],
+ ['Sandie','You can use it for an apology.','happy'],
 ];
+const RACE_WIN_OUTRO = [
+ ['Josh','If Brendan asks, that was a warm-up.','smirk'],
+ ['Jake','It’s generous of him to let me win by exactly that much.','happy'],
+ ['Josh','Go on. That’s his place past the finish. Don’t tell him what you beat.','happy'],
+];
+const DANCE_RECOVERY = [
+ ['George','I like the bit where we both pretended that was the cue.','laughing'],
+ ['Katie','You got back in together. That’s the bit worth keeping.','gentle'],
+ ['Jake','I’ll make it look accidental again tomorrow.','calm'],
+];
+const FOOTBALL_SKILLED = [
+ ['Franklin','Dad, he got it in from back there!','excited'],
+ ['Adam','I saw. Give him a minute before you ask him for lessons.','happy'],
+ ['Bob','We could do with him at Pompey. That gull’s been sitting on my roof, by the way.','amused'],
+ ['Bob','Bark by the flag down the path. Then I’ll show you where he goes.','confused'],
+];
+const BOSS_INTRO = [
+ ['Seagull King','Everything on this pier is mine. That includes things I’ve just brought here.'],
+ ['Jake','It’s got my teeth marks in it. I can show you the ones they came from.','concerned'],
+ ['Seagull King','The squeaker is my seal of office.'],
+ ['Sandie','Jakey. Let him come down. You don’t need to go in the water.','gentle'],
+ ['Jake','I wasn’t going in the water. I’ve got a whole other plan.','excited'],
+];
+const BEACH_DIALOGUE = [
+ ['Franklin','He got it! Can I see? I won’t squeak it.','excited'],
+ ['Sandie','Let him keep it for a minute, love.','gentle'],
+ ['Paul','Anyone seen a tape measure? Don’t answer if it’s another bird.','attentive'],
+ ['Bob','I’ll have a look. I know one or two places it could be.','amused'],
+ ['Brendan','I got that last squeak. I’ll clear it with his agent.','happy'],
+ ['Mali','Good luck. He doesn’t take calls. He licks the screen.','smirk'],
+ ['Dave','You know the bridge didn’t even bend when he ran across?','happy'],
+ ['Ian','Course it didn’t. You built it.','proud'],
+ ['Katie','He did. I’ll witness that, if it comes to it.','gentle'],
+ ['George','If there’s a next show, I’d quite like him back.','happy'],
+ ['Sandie','You can ask him when he wakes up. He’s leaning on my leg already.','gentle'],
+ ['Jake','I’m just putting my weight somewhere it’s wanted.','calm'],
+];
+const INVOICE_DIALOGUE = [
+ ['Adrian','I’ve done the invoice. There’s a column for everything.','unimpressed'],
+ ['Sandie','And what does he owe you?','gentle'],
+ ['Adrian','Nothing. I just wanted someone to see how nicely it all lined up.','happy'],
+];
+const IRONING_DIALOGUE = [
+ ['Grandma','Would you look at that. He’s gone and found the warm pile again.','laughing'],
+ ['Sandie','Leave him for a bit. He’s had a long day.','gentle'],
+ ['Jake','So has the strawberry.','happy'],
+];
+const FINALE = [...BEACH_DIALOGUE,...INVOICE_DIALOGUE,...IRONING_DIALOGUE];
 
-const PORTRAIT_MOODS = new WeakMap();
-LEVELS.forEach((level,i)=>{
- const direction=SCENE_MOODS[i];
- for(const [lines,moods] of [[level.intro,direction.intro],[level.gates[0].speech,direction.gate],[level.outro,direction.outro]])
-  if(lines&&moods) PORTRAIT_MOODS.set(lines,moods);
-});
+const CAMERA_HANDOFF = ['Ian','That’s Dev’s place. If there are sweets out, he’ll know exactly how many.','cheeky'];
+const CHECKPOINT_RETRY = ['Jake','If anyone asks, I’ve just come back to check something.'];
+const NIGHT_TITLE = 'Safe and sound.';
+const CREDIT_GAG = ['One last visitor…','The gull lands outside. Jake growls in his sleep, and off it goes.'];
+
+const NARRATIVE_REACTIONS = {
+ 1: {
+  ironing:['Grandma','A minute ago, that was folded.'],
+ },
+ 2: {
+  basketball:['Adrian','Leave that on. I was recording it. How did you even get to it?'],
+  lightDamage:['Adrian','I heard that. I’m having a little think before I turn round.'],
+  expensiveDamage:['Adrian','Please tell me that was the box it came in.'],
+  secondDamage:['Adrian','Right. I’m going to need the receipts.'],
+  sandieDamage:['Sandie','He’s trying very hard, Adrian. Just in a different direction.'],
+ },
+ 4: {
+  knock:['Brendan','Was that the door or the track? Do it again.'],
+  keyboard:['Brendan','That’s live. Carry on. I want to hear where you’re going with it.'],
+  vocal:['Brendan','One more for the vocals. This time like you mean it.'],
+  encore:['Brendan','Three takes. Suddenly he’s got opinions about the mix.'],
+ },
+ 5: {
+  trolley:['Dave','Follow the trolley. Please don’t make it go any faster.'],
+  brickDog:['Jake','I see you’ve done me to scale. Wrong scale.'],
+ },
+ 6: {
+  cardioRetry:['Dev','Wait till the foam’s at your feet. Then jump. There’s no rush.'],
+  gymPhoto:['Dev','That’s the pose. Hold it like you’ve just opened the fridge.'],
+ },
+ 7: {
+  danceRetry:['George','Hold it. Watch the cue first. We’ll take it from there.'],
+ },
+ 8: {
+  sock:['Mali','I’ve got the other one. You can keep that if you promise never to show me.'],
+  barking:['Mali','I heard the first two.'],
+ },
+ 9: {
+  ralph:['Jake','I like him. You don’t have to explain anything twice.'],
+ },
+ 10: {
+  remote:['Bob','There it is. Try it. It might start working out of embarrassment.'],
+  arena:['Sandie','I’m right here, Jakey. Watch his wings.'],
+  firstHit:['Seagull King','That was a ceremonial landing.'],
+  secondHit:['Sandie','He’s heading out. Use your Zoomies, then bark!'],
+  recovered:['Jake','Hello. I’ve been looking everywhere for you.'],
+ },
+};
+const CREDIT_SCENES = [
+ ['Jake','Starring as the dog in charge.'],
+ ['Sandie','Found him. Usually by following the noise.'],
+ ['Adrian','All invoices settled in full at £0.'],
+ ['Josh','Would like the race footage taken from the other angle.'],
+ ['Brendan','Recorded Jake live, in as few takes as Jake would allow.'],
+ ['Dave','Built the bridge. The roof is still waiting for its wheels.'],
+ ['Ian','Helped with the bridge. Provided commentary without being asked.'],
+ ['Dev','Rest day pending. Sweets under review.'],
+ ['George','Still holding a spot on the mark.'],
+ ['Mali','Would prefer the dog’s visit to stay off the record.'],
+ ['Paul','Last seen choosing a safe place for his keys.'],
+ ['Emma','Finally sat down with a Coke.'],
+ ['Grandma','Would like her ironing board back.'],
+ ['Bob','There’s room for the nest if you move the telly.'],
+ ['Katie','Stayed for the bow. Found her page.'],
+ ['Mum','Enjoying a perfectly reasonable amount of personal space.'],
+ ['Adam','Has already picked the teams for the next match.'],
+ ['Franklin','Called first go.'],
+ ['Louisa','Completed a ten-minute walk. It took considerably longer.'],
+ ['Amaya','Dog!'],
+ ['Ralph','Available for the next walk immediately.'],
+];

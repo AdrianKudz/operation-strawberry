@@ -91,6 +91,7 @@ class DefinitiveArtwork(baseline.MilestoneOne):
         page.evaluate("""()=>{dialog.i=15;showLine();__test.draw()}""")
         page.screenshot(path=baseline.OUT/'cinema-ironing-callback.png')
         page.click('#skip')
+        page.click('#skipGoodnight')
         self.assertTrue(page.locator('#end').is_visible())
 
 

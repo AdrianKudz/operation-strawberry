@@ -394,7 +394,7 @@ class MilestoneOne(unittest.TestCase):
             }
             h.place(fallenToy().x);
             h.action('bark');
-            h.place(h.level().length-52);h.step();h.action('bark');h.skip();h.skip();
+            h.place(h.level().length-52);h.step();h.action('bark');h.skip();h.skip();h.step(340);
             return {careful,high,damage,lostRace,wonRace,gated,wrongDance,scored,snapshot:h.snapshot()};
         }''')
         self.assertIn('Nothing broken', result['careful'])

@@ -36,6 +36,7 @@ class ReleaseSaves(baseline.MilestoneOne):
         page.locator('#continue').click()
         self.assertTrue(page.locator('#dialog').is_visible())
         page.locator('#skip').click()
+        page.locator('#skipGoodnight').click()
         self.assertTrue(page.locator('#end').is_visible())
         self.assertTrue(page.evaluate('readSave().completed'))
         page.reload()

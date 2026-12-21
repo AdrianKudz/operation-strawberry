@@ -120,6 +120,7 @@ class EndingPolish(baseline.MilestoneOne):
             staged.length=0;__test.draw();return staged.map(([name])=>name);
         }"""), ['Grandma', 'Adrian', 'Sandie', 'Jake'])
         page.locator('#skip').tap()
+        page.click('#skipGoodnight')
         self.assertTrue(page.locator('#end').is_visible())
 
     def test_polish_runtime_rider_and_ralph_cels(self):
