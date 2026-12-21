@@ -63,7 +63,7 @@ class Narrative(baseline.MilestoneOne):
                 __test.load(2,null,{skipIntro:true});
                 __test.place(RACE_START_X);
                 action('bark');
-                __test.step(110);
+                __test.step(180);
                 __test.prepareGate();
                 __test.place(gate.x);
                 action('dash');

@@ -27,7 +27,7 @@ const FOOTBALL_SKILLED = [
  ['Bob','Bark by the flag down the path. Then I’ll show you where he goes.','confused'],
 ];
 const BOSS_INTRO = [
- ['Seagull King','Everything on this pier is mine. That includes things I’ve just brought here.'],
+ ['Seagull King','I claim everything the tide brings in. Also everything I bring in.'],
  ['Jake','It’s got my teeth marks in it. I can show you the ones they came from.','concerned'],
  ['Seagull King','The squeaker is my seal of office.'],
  ['Sandie','Jakey. Let him come down. You don’t need to go in the water.','gentle'],
@@ -44,8 +44,8 @@ const BEACH_DIALOGUE = [
  ['Ian','Course it didn’t. You built it.','proud'],
  ['Katie','He did. I’ll witness that, if it comes to it.','gentle'],
  ['George','If there’s a next show, I’d quite like him back.','happy'],
- ['Sandie','You can ask him when he wakes up. He’s leaning on my leg already.','gentle'],
- ['Jake','I’m just putting my weight somewhere it’s wanted.','calm'],
+ ['Sandie','Ask him tomorrow. Look at him. He’s nearly asleep standing up.','gentle'],
+ ['Jake','I’m keeping one eye open. I’m fairly sure it’s this one.','calm'],
 ];
 const INVOICE_DIALOGUE = [
  ['Adrian','I’ve done the invoice. There’s a column for everything.','unimpressed'],

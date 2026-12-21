@@ -706,7 +706,7 @@ Short reactions are listed by trigger. Skipping or exploring can change which li
 
 ### The Seagull King
 
-**Seagull King — squawks** — Everything on this pier is mine. That includes things I’ve just brought here.
+**Seagull King — squawks** — I claim everything the tide brings in. Also everything I bring in.
 
 **Jake — thoughts** — It’s got my teeth marks in it. I can show you the ones they came from.
 
@@ -770,9 +770,9 @@ Short reactions are listed by trigger. Skipping or exploring can change which li
 
 **George** — If there’s a next show, I’d quite like him back.
 
-**Sandie** — You can ask him when he wakes up. He’s leaning on my leg already.
+**Sandie** — Ask him tomorrow. Look at him. He’s nearly asleep standing up.
 
-**Jake — thoughts** — I’m just putting my weight somewhere it’s wanted.
+**Jake — thoughts** — I’m keeping one eye open. I’m fairly sure it’s this one.
 
 ### The invoice
 
