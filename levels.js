@@ -46,12 +46,12 @@ const LEVELS=[
    ],
    [
     "Emma",
-    "He’s got three beds. I washed the covers on all of them yesterday.",
+    "Jake, come on. Grandma’s trying to iron.",
     "calm"
    ],
    [
     "Jake",
-    "And I appreciate the effort.",
+    "But that’s the warmest spot in the house.",
     "calm"
    ],
    [
@@ -61,7 +61,7 @@ const LEVELS=[
    ],
    [
     "Emma",
-    "Were you using it to see how big his fourth bed needed to be?",
+    "Have you checked your pockets, Paul?",
     "laughing"
    ],
    [
@@ -117,12 +117,12 @@ const LEVELS=[
   "outro": [
    [
     "Paul",
-    "There’s a clean seat. I’d like there to still be a clean seat when we get there.",
+    "Come on, Jake. In you get. We’re off!",
     "unimpressed"
    ],
    [
     "Jake",
-    "I won’t be using the seat. I’ll be using Paul.",
+    "A car ride! Best day ever. Apart from the strawberry situation.",
     "happy"
    ]
   ],
@@ -218,7 +218,7 @@ const LEVELS=[
    [
     1250,
     "Jake",
-    "It’s got a cable. It can’t go far."
+    "Vacuums are evil. I’ve been saying this for years."
    ]
   ],
   "tip": "Find Paul’s van keys"
@@ -254,37 +254,37 @@ const LEVELS=[
   "intro": [
    [
     "Adrian",
-    "Shoes off. He can keep his on. I’ve given up.",
+    "Hello, big boy!",
     "unimpressed"
    ],
    [
     "Sandie",
-    "There he is. Look at his face.",
+    "Hey!",
     "gentle"
    ],
    [
     "Adrian",
-    "Look at the size of him. Big boy.",
+    "He’s a big boy. I would know.",
     "happy"
    ],
    [
     "Sandie",
-    "Hey, he’s fluffy!",
+    "Shush, he’s fluffy!",
     "happy"
    ],
    [
     "Jake",
-    "Finally, a witness.",
+    "I prefer the term extra fluffy.",
     "calm"
    ],
    [
     "Sandie",
-    "The gull’s out back. That’s his strawberry you can hear.",
+    "You wanna go for a walk, Jakey? We’ll find your toy!",
     "concerned"
    ],
    [
     "Adrian",
-    "Right. Can we do this with the same number of vases we started with?",
+    "Come on then, mate. Let’s find your strawberry.",
     "concerned"
    ]
   ],
@@ -410,22 +410,22 @@ const LEVELS=[
   "intro": [
    [
     "Josh",
-    "All right? You look like you’re about to report a crime.",
+    "All right, Jake? What’s wrong?",
     "happy"
    ],
    [
     "Josh",
-    "I saw the bird cut across the course. I’ll show you where he went.",
+    "Looking for that bird? It flew right over my bike.",
     "smirk"
    ],
    [
     "Jake",
-    "Good. I’ve been running into the wind to make it fair.",
+    "Finally. Someone with wheels.",
     "calm"
    ],
    [
     "Josh",
-    "One run. You bark, I’ll start the countdown.",
+    "Why don’t we race? We’ll go on your bark.",
     "happy"
    ]
   ],
@@ -442,7 +442,7 @@ const LEVELS=[
    ],
    [
     "Josh",
-    "He went towards Brendan’s. If the curtains are shut, he’s in.",
+    "Look, feathers! Follow those past the finish.",
     "happy"
    ]
   ],
@@ -583,7 +583,7 @@ const LEVELS=[
    ],
    [
     "Brendan",
-    "Actually, I’m one noise short. Fancy making it?",
+    "Oh, I’ve been brought a sample! Why don’t you come in?",
     "calm"
    ],
    [
@@ -593,19 +593,20 @@ const LEVELS=[
    ],
    [
     "Brendan",
-    "Biscuit? Right. We’ll call it a session fee.",
+    "I’m making some chicken breast.",
     "happy"
-   ]
+   ],
+   ["Jake","You should start with that next time.","happy"]
   ],
   "outro": [
    [
     "Brendan",
-    "Dave’s got a camera on the garden. Try him.",
+    "Adrian’s at the door. Wait, how did you get here?",
     "calm"
    ],
    [
     "Brendan",
-    "If anyone asks, we agreed one biscuit and no interviews.",
+    "Cheers for the vocals, mate. Your chicken’s on me.",
     "happy"
    ]
   ],
@@ -734,27 +735,27 @@ const LEVELS=[
   "intro": [
    [
     "Ian",
-    "The wheel’s missing a hole. I don’t think that’s on me.",
+    "Dave, how many pieces have we got left?",
     "puzzled"
    ],
    [
     "Dave",
-    "You’re trying to put it on the roof.",
+    "About a thousand, Dad.",
     "concerned"
    ],
    [
     "Ian",
-    "Oh good. It looked high, even for a four-by-four.",
+    "Right. So we’re nearly done, then?",
     "cheeky"
    ],
    [
     "Ian",
-    "Look who’s here. He normally brings his strawberry.",
+    "Oh, hello Jake! Fancy helping us build?",
     "friendly"
    ],
    [
     "Dave",
-    "The bird might be on my garden camera. It’s across the workshop.",
+    "Looking for your strawberry? We can check my garden camera.",
     "calm"
    ],
    [
@@ -766,12 +767,12 @@ const LEVELS=[
   "outro": [
    [
     "Dave",
-    "We could make it fold away next time.",
+    "Go on, Jake! Don’t let that bird get away.",
     "happy"
    ],
    [
     "Ian",
-    "Let’s wait till he’s off it before we start taking notes.",
+    "And mind your paws. Standing on LEGO is no joke.",
     "friendly"
    ]
   ],
@@ -861,7 +862,7 @@ const LEVELS=[
  },
  {
   "name": "Dev’s Cheat Day",
-  "place": "THE GYM",
+  "place": "VK GYM",
   "theme": "gym",
   "length": 2000,
   "cast": [
@@ -904,7 +905,7 @@ const LEVELS=[
    ],
    [
     "Jake",
-    "I’d like to hear the other membership options.",
+    "No sweets? I’m cancelling my membership.",
     "concerned"
    ]
   ],
