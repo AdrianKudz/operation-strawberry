@@ -1,19 +1,19 @@
 /* Conditional scenes and short reactions. Speaker tuples carry portrait moods
    explicitly. Staging and sound use scene identity instead of dialogue wording. */
 const FLAT_DAMAGE_OUTRO = [
- ['Adrian','I’ll send him the invoice. Presumably you deal with his post.','unimpressed'],
+ ['Adrian','What’s his email? jake@barkmail.com?','unimpressed'],
  ['Sandie','Can you imagine how upset he’d have to be to do all that?','gentle'],
  ['Adrian','Yes. I’ve itemised it.','concerned'],
- ['Sandie','Go on, Jakey. I’ll talk to him.','happy'],
+ ['Sandie','Go on, Jakey. Ignore him. Go get your strawb!','happy'],
 ];
 const FLAT_CAREFUL_OUTRO = [
- ['Adrian','Nothing broken. I’d cleared a whole column for you.','surprised'],
- ['Sandie','You can use it for an apology.','happy'],
+ ['Adrian','Good boy! You can come round again.','surprised'],
+ ['Sandie','See? I told you he’d be good.','happy'],
 ];
 const RACE_WIN_OUTRO = [
- ['Josh','If Brendan asks, that was a warm-up.','smirk'],
+ ['Josh','You’re pretty quick for an old man!','smirk'],
  ['Jake','It’s generous of him to let me win by exactly that much.','happy'],
- ['Josh','Go on. That’s his place past the finish. Don’t tell him what you beat.','happy'],
+ ['Josh','I wonder where that trail of feathers leads.','happy'],
 ];
 const DANCE_RECOVERY = [
  ['George','I like the bit where we both pretended that was the cue.','laughing'],
@@ -59,7 +59,7 @@ const IRONING_DIALOGUE = [
 ];
 const FINALE = [...BEACH_DIALOGUE,...INVOICE_DIALOGUE,...IRONING_DIALOGUE];
 
-const CAMERA_HANDOFF = ['Ian','That’s Dev’s place. If there are sweets out, he’ll know exactly how many.','cheeky'];
+const CAMERA_HANDOFF = ['Ian','That’s VK Gym. Looks like that’s your next stop, Jake.','cheeky'];
 const CHECKPOINT_RETRY = ['Jake','If anyone asks, I’ve just come back to check something.'];
 const NIGHT_TITLE = 'Safe and sound.';
 const CREDIT_GAG = ['One last visitor…','The gull lands outside. Jake growls in his sleep, and off it goes.'];
@@ -69,7 +69,7 @@ const NARRATIVE_REACTIONS = {
   ironing:['Grandma','A minute ago, that was folded.'],
  },
  2: {
-  basketball:['Adrian','Leave that on. I was recording it. How did you even get to it?'],
+  basketball:['Adrian','You wanna play GTA, Jakey?'],
   lightDamage:['Adrian','I heard that. I’m having a little think before I turn round.'],
   expensiveDamage:['Adrian','Please tell me that was the box it came in.'],
   secondDamage:['Adrian','Right. I’m going to need the receipts.'],
@@ -113,7 +113,7 @@ const CREDIT_SCENES = [
  ['Adrian','All invoices settled in full at £0.'],
  ['Josh','Would like the race footage taken from the other angle.'],
  ['Brendan','Recorded Jake live, in as few takes as Jake would allow.'],
- ['Dave','Built the bridge. The roof is still waiting for its wheels.'],
+ ['Dave','Built a bridge strong enough for one very fluffy dog.'],
  ['Ian','Helped with the bridge. Provided commentary without being asked.'],
  ['Dev','Rest day pending. Sweets under review.'],
  ['George','Still holding a spot on the mark.'],
