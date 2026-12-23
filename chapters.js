@@ -6,8 +6,8 @@ const CHAPTER_STOPS = [
   ['cushion',372,'bounce','Bounce on the loose cushion','def_sofa_new','Paul','Did you hear that? Something’s got in under the cushions.'],
   ['toolbox',760,'bark','Ask Paul to check his toolbox','prop_toolbox','Paul','That’s the spare. Check the cushion in the hall. I could’ve sworn the proper set was in there.'],
   ['hall',920,'bark','Check the hall cushion','set_cushion','Sandie','There. Pick them up and take them to Paul before he buys another set.'],
-  ['garden',1853,'aerial','Jump the flowerpots to lose the vacuum','set_plant','Emma','Keep going. I’ve got the vacuum. It knows what it did.'],
-  ['transit',2415,'bark','Bark to Paul to open the Transit','def_transit','Paul','Side door. Mind the step. If anyone asks, you’ve been helping all morning.'],
+  ['garden',1853,'aerial','Jump the flowerpots to lose the vacuum','set_plant','Jake','Stupid creature. Can’t even jump a flowerpot.'],
+  ['transit',2415,'bark','Bark to Paul to open the Transit','def_transit','Paul','Come on, mate. Jump in the van!'],
  ],
  [
   ['furniture',1011,'fan','Bark beside the fan, then steer onto the bookcase','def_katie_books','Adrian','All right, you can live up there. I’m not putting the fan on again.'],
@@ -16,19 +16,19 @@ const CHAPTER_STOPS = [
   ['driveway',2490,'touch','Follow the feather at the end of the driveway','def_feather_new','Jake','It’s going that way. Whoever put a drain here can expect a letter.'],
  ],
  [
-  ['start',RACE_START_X,'bark','Bark to start Josh’s race','def_cone_new','Josh','Right. That counts as your starting noise.'],
+  ['start',RACE_START_X,'bark','Bark to start Josh’s race','def_cone_new','Josh','Right. Try to keep up!'],
   ['ramp',590,'aerial','Jump off the stunt ramp','def_tyre_stack_new','Jake','That’s the first time today I’ve been taller than him.'],
   ['boost',976,'dash','Use Zoomies on the boost lane','def_cone_new','Josh','All right, you can ease up a bit. I am trying, you know.'],
   ['tabletop',2210,'aerial','Clear the tabletop ramp','def_cone_new','Josh','Look where you’re landing, mate. It helps if you haven’t shut your eyes.'],
   ['sprint',3210,'dash','Sprint through the finish approach','def_cone_new','Jake','I’ll decide who won after I’ve stopped.'],
  ],
  [
-  ['curtains',176,'barkTwice','Bark twice to get Brendan’s attention','def_headphones_new','Brendan','It is you. Come in. Mind the cable you’ve already trodden on.'],
+  ['curtains',176,'barkTwice','Bark twice to get Brendan’s attention','def_headphones_new','Brendan','Let’s get a few takes recorded. Start with the bass.'],
   ['bass',281,'bounce','Bounce on the speaker to record bass','def_speaker_single_new','Brendan','That’s the bass. It was meant to come in there anyway.'],
-  ['bark',867,'bark','Bark into the recording mic','prop_microphone','Brendan','Yeah. That’s the take. You can stop looking at the biscuit now.'],
+  ['bark',867,'bark','Bark into the recording mic','prop_microphone','Brendan','Yeah. That’s the take. You can stop looking at the chicken now.'],
   ['squeak',1265,'bark','Record the toy squeak at the window','def_feather_new','Brendan','Got it. That’s almost the same note as the kettle.'],
   ['playback',2054,'bounce','Bounce on the playback monitor','def_speaker_single_new','Brendan','That squeak’s better in time than either of us.'],
-  ['curtainExit',2450,'bark','Call to Brendan at the exit curtains','def_feather_new','Brendan','Give that curtain a second. It’s had a speaker in front of it since Christmas.'],
+  ['curtainExit',2450,'bark','Call to Brendan at the exit curtains','def_feather_new','Brendan','Hang on, mate. I’ll open the curtain for you.'],
  ],
  [
   ['lift',603,'land','Ride the moving lift to the blue brick','def_brick_blue_new','Dave','That’s the blue. Right. Come down before Dad calls it a finished model.'],
@@ -92,10 +92,10 @@ const BRICK_TYPES=['lift','switch','loose'];
 const WORKSHOP_START={dave:103,ian:184};
 const PAW_GREETING_X=2512;
 const IAN_JOKES=[
- [['Dave','Dad, have you seen the grey bits?'],['Ian','I’ve put them somewhere very safe.','puzzled'],['Dave','Have a look in your pocket.'],['Ian','Good. Even I couldn’t get at them.','laughing']],
- [['Ian','I sorted all your bricks by colour.','cheeky'],['Dave','They’re all back in one tub.'],['Ian','Yeah. I wanted you to see them all together.','laughing'],['Dave','I’m going to get a smaller tub.']],
- [['Ian','Your mum said I needed a hobby that got me out of the house.','puzzled'],['Dave','What did you tell her?'],['Ian','Took the roof off that one. I’m halfway there.','laughing']],
- [['George','Can you help me practise my lines?'],['Ian','Come on, then. I’ll do the other part.','proud'],['George','There’s no other part. It’s a monologue.'],['Ian','Good. I’ve already learnt all of mine.','laughing']],
+ [['Dave','Dad, why are you looking at Jake?'],['Ian','I’m trying to think of a dog joke.','puzzled'],['Dave','Please don’t.'],['Ian','Never mind. It was a bit far-fetched.','laughing']],
+ [['Ian','What did the strawberry say when it got stepped on?','cheeky'],['Dave','What?'],['Ian','Nothing. It just let out a little jam.','laughing'],['Dave','Dad. Please.']],
+ [['Ian','Why did the LEGO builder go to the doctor?','puzzled'],['Dave','Why?'],['Ian','He had a blocked nose.','laughing']],
+ [['Dave','Dad, who are you talking to?'],['Ian','The person playing the game.','proud'],['Dave','What person?'],['Ian','The one who keeps pressing bark to hear my jokes.','laughing']],
 ];
 
 function startIanJoke(){
