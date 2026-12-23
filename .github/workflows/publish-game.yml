@@ -36,3 +36,5 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+# Publish reviewed family dialogue (23 December 2026).
